@@ -1,0 +1,99 @@
+{
+  "name": "progress",
+  "title": "Progress",
+  "category": "Feedback",
+  "description": "Determinate or indeterminate progress bar.",
+  "use": "Uploads, multi-step jobs.",
+  "avoid": "Unknown short waits; use Spinner.",
+  "a11y": "role=\"progressbar\" with value.",
+  "motion": "Value width eases on --haki-duration-slow ease-out; indeterminate bar sweeps (haki-indeterminate, stops under motion none). Honors data-haki-motion.",
+  "recipes": [
+    "haki-indeterminate"
+  ],
+  "related": [
+    "spinner",
+    "skeleton"
+  ],
+  "import": {
+    "react": "import { Progress } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/progress",
+    "svelte": "import { Progress } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Progress",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "color",
+          "type": "ProgressColor",
+          "required": false,
+          "default": "primary",
+          "description": ""
+        },
+        {
+          "name": "indeterminate",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": "full",
+          "description": ""
+        },
+        {
+          "name": "showValue",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Show the percentage next to the label."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "md",
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "0–100. Ignored when `indeterminate` is set."
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Progress.svelte",
+    "props": [
+      "value",
+      "max",
+      "label",
+      "color",
+      "size",
+      "className"
+    ],
+    "notInReact": [
+      "max"
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "name": "tool-calls",
+  "title": "ToolCalls",
+  "category": "AI",
+  "description": "Badge row of tool invocations with live status.",
+  "use": "Agent transcripts.",
+  "avoid": "Generic lists.",
+  "a11y": "Status conveyed by text and icon, not color alone.",
+  "motion": "Status icon swaps running → done/error (haki-swap); details collapse (haki-collapse). Honors data-haki-motion.",
+  "recipes": [
+    "haki-swap",
+    "haki-collapse",
+    "haki-spin"
+  ],
+  "related": [
+    "thinking-steps",
+    "chat-message"
+  ],
+  "import": {
+    "react": "import { ToolCalls } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/tool-calls",
+    "svelte": "import { ToolCalls } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "ToolCalls",
+      "props": [
+        {
+          "name": "calls",
+          "type": "ToolCall[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "Tools used",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/ToolCalls.svelte",
+    "props": [
+      "className",
+      "as"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

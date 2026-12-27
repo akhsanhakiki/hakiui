@@ -1,0 +1,108 @@
+{
+  "name": "search-field",
+  "title": "SearchField",
+  "category": "Inputs",
+  "description": "Search field with an icon and a clear button.",
+  "use": "Filtering a list or page.",
+  "avoid": "General text; use Input.",
+  "a11y": "Clear button is labelled. The field uses type=search.",
+  "motion": "Ring transitions on --haki-duration-fast; clear button presses. Honors data-haki-motion.",
+  "recipes": [
+    "haki-press"
+  ],
+  "related": [
+    "input",
+    "autocomplete"
+  ],
+  "import": {
+    "react": "import { SearchField } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/search-field",
+    "svelte": "import { SearchField } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "SearchField",
+      "props": [
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "endContent",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Content shown at the end when the search is empty."
+        },
+        {
+          "name": "errorMessage",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Replaces the description while invalid."
+        },
+        {
+          "name": "isInvalid",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Applies the invalid visual state without changing native form validation."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "labelPlacement",
+          "type": "\"top\" | \"left\" | \"inside\" | \"border\"",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onClear",
+          "type": "(() => void)",
+          "required": false,
+          "default": null,
+          "description": "Called after the field is cleared."
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/SearchField.svelte",
+    "props": [
+      "label",
+      "labelPlacement",
+      "value",
+      "placeholder",
+      "disabled",
+      "className"
+    ],
+    "notInReact": [
+      "value",
+      "placeholder",
+      "disabled"
+    ]
+  }
+}

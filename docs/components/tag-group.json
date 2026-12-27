@@ -1,0 +1,88 @@
+{
+  "name": "tag-group",
+  "title": "TagGroup",
+  "category": "Inputs",
+  "description": "A row of selectable tags, single or multiple.",
+  "use": "Filters and short multi-select sets.",
+  "avoid": "Long lists; use Dropdown or Autocomplete.",
+  "a11y": "Group or radiogroup; each tag is a toggle button.",
+  "motion": "Selected check slides open; tags press. Honors data-haki-motion.",
+  "recipes": [
+    "haki-press",
+    "haki-collapse-x"
+  ],
+  "related": [
+    "chip",
+    "checkbox"
+  ],
+  "import": {
+    "react": "import { TagGroup } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/tag-group",
+    "svelte": "import { TagGroup } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "TagGroup",
+      "props": [
+        {
+          "name": "options",
+          "type": "TagOption[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "defaultValue",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onChange",
+          "type": "((value: string[]) => void)",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "selectionMode",
+          "type": "\"single\" | \"multiple\"",
+          "required": false,
+          "default": "multiple",
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "string[]",
+          "required": false,
+          "default": null,
+          "description": "Selected values. One entry in single mode."
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/TagGroup.svelte",
+    "props": [
+      "label",
+      "className",
+      "selectionMode"
+    ],
+    "notInReact": []
+  }
+}

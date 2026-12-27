@@ -1,0 +1,132 @@
+{
+  "name": "date-picker",
+  "title": "DatePicker",
+  "category": "Inputs",
+  "description": "Single-date field with a calendar popover.",
+  "use": "Form dates.",
+  "avoid": "Ranges (not supported).",
+  "a11y": "Trigger is a button, popover closes on Escape.",
+  "motion": "Popover pops from the field (haki-pop), months slide by direction, exit is shorter with ease-in. Honors data-haki-motion.",
+  "recipes": [
+    "haki-pop-t",
+    "haki-page-next",
+    "haki-page-prev"
+  ],
+  "related": [
+    "calendar",
+    "input"
+  ],
+  "import": {
+    "react": "import { DatePicker } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/date-picker",
+    "svelte": "import { DatePicker } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "DatePicker",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Allow clearing the selection with an inline × button."
+        },
+        {
+          "name": "defaultValue",
+          "type": "Date | null",
+          "required": false,
+          "default": "null",
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "formatValue",
+          "type": "((date: Date) => string)",
+          "required": false,
+          "default": "(date: Date) =>\n  date.toLocaleDateString(undefined, {\n    year: \"numeric\",\n    month: \"short\",\n    day: \"numeric\",\n  })",
+          "description": "Format the value shown in the trigger."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "maxDate",
+          "type": "Date",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "minDate",
+          "type": "Date",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onChange",
+          "type": "((date: Date | null) => void)",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "default": "Pick a date",
+          "description": ""
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "md",
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "Date | null",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/DatePicker.svelte",
+    "props": [
+      "className",
+      "as"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

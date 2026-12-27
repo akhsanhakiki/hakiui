@@ -1,0 +1,31 @@
+name: Bug
+description: Something looks wrong or does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: Add a picture or a short code sample if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: dropdown
+    id: framework
+    attributes:
+      label: Framework
+      options: [React, Next.js, Svelte, SvelteKit, HTML, Other]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: HakiUI version
+      placeholder: 2.13.1
+    validations:
+      required: true

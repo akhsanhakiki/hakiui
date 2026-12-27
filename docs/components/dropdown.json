@@ -1,0 +1,130 @@
+{
+  "name": "dropdown",
+  "title": "Dropdown",
+  "category": "Inputs",
+  "description": "Select control with a styled option menu.",
+  "use": "Choosing one of 3-15 options.",
+  "avoid": "Long searchable lists; use Autocomplete.",
+  "a11y": "Keyboard operable; selected option is marked.",
+  "motion": "Menu pops from the trigger (haki-pop: scale + blur from --haki-scale-enter/--haki-blur-enter) and exits faster; chevron rotates. Honors data-haki-motion.",
+  "recipes": [
+    "haki-pop-t",
+    "haki-stagger"
+  ],
+  "related": [
+    "autocomplete",
+    "menu"
+  ],
+  "import": {
+    "react": "import { Dropdown } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/dropdown",
+    "svelte": "import { Dropdown } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Dropdown",
+      "props": [
+        {
+          "name": "options",
+          "type": "DropdownOption[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "default": "start",
+          "description": "Aligns the popup to the trailing edge of the trigger."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name for a trigger without a visible field label."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onChange",
+          "type": "((value: string) => void)",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "default": "Select an option",
+          "description": ""
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "md",
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Dropdown.svelte",
+    "props": [
+      "className",
+      "as",
+      "options",
+      "size",
+      "value",
+      "onChange",
+      "placeholder",
+      "disabled"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

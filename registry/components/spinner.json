@@ -1,0 +1,39 @@
+{
+  "name": "spinner",
+  "title": "Spinner",
+  "description": "Indeterminate loading indicator.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [],
+  "tokens": [
+    "--ui-primary"
+  ],
+  "recipes": [
+    "haki-spin",
+    "haki-swap",
+    "haki-draw"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/spinner.tsx",
+        "content": "\nexport interface SpinnerProps {\n  size?: \"sm\" | \"md\" | \"lg\";\n  /** \"primary\" uses the brand color; \"current\" inherits text color. */\n  color?: \"primary\" | \"current\";\n  label?: string;\n  className?: string;\n  /** Morphs the spinner into a drawn check (success state). */\n  done?: boolean;\n}\n\nconst SIZES = { sm: 16, md: 22, lg: 30 } as const;\n\nexport const Spinner = ({\n  size = \"md\",\n  color = \"primary\",\n  label = \"Loading\",\n  className = \"\",\n  done = false,\n}: SpinnerProps) => {\n  const px = SIZES[size];\n  const stroke = color === \"primary\" ? \"var(--ui-primary)\" : \"currentColor\";\n\n  return (\n    <span\n      role=\"status\"\n      aria-label={done ? \"Done\" : label}\n      className={`haki-swap ${className}`}\n    >\n      <svg\n        data-active={!done}\n        className=\"haki-orbit haki-spin\"\n        width={px}\n        height={px}\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        aria-hidden\n      >\n        <circle\n          cx=\"12\"\n          cy=\"12\"\n          r=\"10\"\n          stroke={stroke}\n          strokeOpacity=\"0.25\"\n          strokeWidth=\"2\"\n        />\n        <path\n          d=\"M22 12a10 10 0 0 0-10-10\"\n          stroke={stroke}\n          strokeWidth=\"2\"\n          strokeLinecap=\"round\"\n        />\n      </svg>\n      <svg data-active={done} className=\"haki-draw\" data-state={done ? \"on\" : \"off\"} width={px} height={px} viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden>\n        <path d=\"M5 12.5l4.5 4.5L19 7.5\" pathLength={1} stroke={stroke} strokeWidth=\"2\" strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n      </svg>\n    </span>\n  );\n};\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Spinner.svelte",
+        "content": "<script lang=\"ts\">export let size: \"sm\" | \"md\" | \"lg\" = \"md\"; export let label = \"Loading\"; export let done = false; export let className = \"\";</script>\n<span class={`haki-spinner ${size === \"md\" ? \"\" : `haki-spinner--${size}`} ${done ? \"haki-spinner--done\" : \"\"} ${className}`.trim()} role=\"status\" aria-label={done ? \"Done\" : label} {...$$restProps}></span>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": false
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

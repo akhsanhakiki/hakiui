@@ -1,0 +1,48 @@
+{
+  "name": "avatar",
+  "title": "Avatar",
+  "description": "User image with initials fallback; AvatarGroup stacks several.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [],
+  "tokens": [
+    "--bg",
+    "--border",
+    "--hover",
+    "--text",
+    "--ui-font",
+    "--ui-primary",
+    "--ui-radius"
+  ],
+  "recipes": [
+    "haki-fade",
+    "haki-lift-group"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/avatar.tsx",
+        "content": "import React, { useState, type ReactNode } from \"react\";\nimport { getRadiusStyle, type Radius } from \"../../lib/radius\";\n\nexport type AvatarSize = \"sm\" | \"md\" | \"lg\" | \"xl\";\n\nexport interface AvatarProps {\n  src?: string;\n  alt?: string;\n  /** Used for the initials fallback and, if `alt` is absent, the alt text. */\n  name?: string;\n  size?: AvatarSize;\n  radius?: Radius;\n  className?: string;\n}\n\nconst SIZE_META: Record<AvatarSize, { box: string; text: string; px: number }> =\n  {\n    sm: { box: \"h-7 w-7\", text: \"text-[10px]\", px: 28 },\n    md: { box: \"h-9 w-9\", text: \"text-xs\", px: 36 },\n    lg: { box: \"h-11 w-11\", text: \"text-sm\", px: 44 },\n    xl: { box: \"h-14 w-14\", text: \"text-base\", px: 56 },\n  };\n\nconst initialsOf = (name: string): string =>\n  name\n    .trim()\n    .split(/\\s+/)\n    .slice(0, 2)\n    .map((part) => part[0]?.toUpperCase() ?? \"\")\n    .join(\"\");\n\nexport const Avatar = ({\n  src,\n  alt,\n  name = \"\",\n  size = \"md\",\n  radius = \"full\",\n  className = \"\",\n}: AvatarProps) => {\n  const [failed, setFailed] = useState(false);\n  const meta = SIZE_META[size];\n  const showImage = !!src && !failed;\n\n  return (\n    <span\n      className={`inline-flex shrink-0 select-none items-center justify-center overflow-hidden font-medium ${meta.box} ${meta.text} ${className}`}\n      style={{\n        ...getRadiusStyle(radius),\n        fontFamily: \"var(--ui-font)\",\n        backgroundColor: showImage\n          ? \"var(--bg-soft)\"\n          : \"color-mix(in srgb, var(--ui-primary) 18%, var(--bg-soft))\",\n        color: \"var(--haki-accent-ink)\",\n        border: \"1px solid var(--border)\",\n      }}\n    >\n      {showImage ? (\n        <img\n          src={src}\n          alt={alt ?? name}\n          className=\"haki-fade h-full w-full object-cover\"\n          onError={() => setFailed(true)}\n        />\n      ) : name ? (\n        initialsOf(name)\n      ) : (\n        <svg\n          viewBox=\"0 0 24 24\"\n          width={meta.px * 0.55}\n          height={meta.px * 0.55}\n          fill=\"currentColor\"\n          aria-hidden\n        >\n          <path d=\"M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4 0-8 2-8 5.5V21h16v-1.5c0-3.5-4-5.5-8-5.5Z\" />\n        </svg>\n      )}\n    </span>\n  );\n};\n\nexport interface AvatarGroupProps {\n  children: ReactNode;\n  /** Show at most this many avatars, folding the rest into a +N counter. */\n  max?: number;\n  size?: AvatarSize;\n  radius?: Radius;\n  className?: string;\n}\n\nexport const AvatarGroup = ({\n  children,\n  max = 4,\n  size = \"md\",\n  radius = \"full\",\n  className = \"\",\n}: AvatarGroupProps) => {\n  const items = React.Children.toArray(children);\n  const visible = items.slice(0, max);\n  const hidden = items.length - visible.length;\n  const meta = SIZE_META[size];\n\n  return (\n    <div className={`haki-lift-group flex items-center ${className}`}>\n      {visible.map((child, i) => (\n        <span\n          key={i}\n          className={`inline-flex ${i > 0 ? \"-ml-2.5\" : \"\"}`}\n          style={{\n            borderRadius: \"9999px\",\n            boxShadow: \"0 0 0 2px var(--bg)\",\n          }}\n        >\n          {child}\n        </span>\n      ))}\n      {hidden > 0 && (\n        <span\n          className={`-ml-2.5 inline-flex shrink-0 items-center justify-center font-medium ${meta.box} ${meta.text}`}\n          style={{\n            ...getRadiusStyle(radius),\n            fontFamily: \"var(--ui-font)\",\n            backgroundColor: \"var(--hover)\",\n            color: \"var(--text-muted)\",\n            boxShadow: \"0 0 0 2px var(--bg)\",\n          }}\n        >\n          +{hidden}\n        </span>\n      )}\n    </div>\n  );\n};\n"
+      },
+      {
+        "path": "lib/radius.ts",
+        "content": "import type { CSSProperties } from \"react\";\n\nexport type Radius = \"none\" | \"sm\" | \"md\" | \"lg\" | \"full\";\n\nexport const getRadiusStyle = (radius: Radius | undefined = undefined, role: \"control\" | \"card\" | \"panel\" | \"sm\" | \"chip\" = \"control\"): CSSProperties => {\n  if (radius === undefined) return { borderRadius: role === \"chip\" ? \"calc(var(--ui-radius) * .6)\" : `var(--haki-radius-${role})` };\n  if (radius === \"none\") return { borderRadius: 0 };\n  if (radius === \"sm\") return { borderRadius: \"calc(var(--ui-radius) * 0.5)\" };\n  if (radius === \"lg\") return { borderRadius: \"calc(var(--ui-radius) * 1.5)\" };\n  if (radius === \"full\") return { borderRadius: \"9999px\" };\n  return { borderRadius: \"var(--ui-radius)\" };\n};\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Avatar.svelte",
+        "content": "<script lang=\"ts\">export let name = \"\"; export let src = \"\"; export let className = \"\";</script><span class={`haki-avatar ${className}`.trim()} aria-label={name} {...$$restProps}>{#if src}<img {src} alt={name} />{:else}{name.slice(0, 2).toUpperCase()}{/if}</span>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": false
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

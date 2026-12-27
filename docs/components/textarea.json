@@ -1,0 +1,88 @@
+{
+  "name": "textarea",
+  "title": "Textarea",
+  "category": "Inputs",
+  "description": "Multi-line text field with the same filled shell as Input.",
+  "use": "Notes, descriptions, messages outside a chat composer.",
+  "avoid": "Chat prompts; use PromptInput. Single-line values; use Input.",
+  "a11y": "Label is associated with the textarea; error text is announced.",
+  "motion": "Ring transitions on --haki-duration-fast. Honors data-haki-motion.",
+  "recipes": [
+    "color"
+  ],
+  "related": [
+    "input",
+    "prompt-input"
+  ],
+  "import": {
+    "react": "import { Textarea } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/textarea",
+    "svelte": "import { Textarea } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Textarea",
+      "props": [
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "errorMessage",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Replaces the description while invalid."
+        },
+        {
+          "name": "isInvalid",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Applies the invalid visual state without changing native form validation."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "md",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Textarea.svelte",
+    "props": [
+      "label",
+      "value",
+      "placeholder",
+      "disabled",
+      "rows",
+      "className"
+    ],
+    "notInReact": [
+      "value",
+      "placeholder",
+      "disabled",
+      "rows"
+    ]
+  }
+}

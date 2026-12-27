@@ -1,0 +1,57 @@
+{
+  "name": "sidebar",
+  "title": "Sidebar",
+  "description": "Collapsible app navigation with sections and items.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [
+    "lucide-react"
+  ],
+  "tokens": [
+    "--bg",
+    "--border",
+    "--hover",
+    "--surface",
+    "--text",
+    "--ui-font",
+    "--ui-on-primary",
+    "--ui-primary",
+    "--ui-primary-bg",
+    "--ui-radius"
+  ],
+  "recipes": [
+    "haki-swap",
+    "haki-fade"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/sidebar.tsx",
+        "content": "import React, { type ReactNode } from \"react\";\nimport { PanelLeftClose, PanelLeftOpen } from \"lucide-react\";\nimport { getRadiusStyle, type Radius } from \"../../lib/radius\";\n\nexport interface SidebarProps {\n  children: ReactNode;\n  /** Brand / new-chat area at the top. */\n  header?: ReactNode;\n  /** Account / settings area pinned to the bottom. */\n  footer?: ReactNode;\n  /** Rail mode: 56px wide, items show icons only. */\n  collapsed?: boolean;\n  onCollapsedChange?: (collapsed: boolean) => void;\n  width?: number;\n  className?: string;\n  \"aria-label\"?: string;\n}\n\ninterface SidebarContextValue {\n  collapsed: boolean;\n}\nconst SidebarContext = React.createContext<SidebarContextValue>({ collapsed: false });\n\n/**\n * The app-shell navigation column of an AI product: brand + new chat on top,\n * grouped history in the middle, account at the bottom. Collapses to an\n * icon rail. Children are `SidebarSection`s of `SidebarItem`s.\n */\nexport const Sidebar = ({\n  children,\n  header,\n  footer,\n  collapsed = false,\n  onCollapsedChange,\n  width = 260,\n  className = \"\",\n  \"aria-label\": ariaLabel = \"Sidebar\",\n}: SidebarProps) => (\n  <SidebarContext.Provider value={{ collapsed }}>\n    <aside\n      aria-label={ariaLabel}\n      className={`haki-sidebar-surface flex h-full min-h-0 shrink-0 flex-col transition-[width] duration-(--haki-duration-base) ease-(--haki-ease-out) ${className}`}\n      style={{\n        width: collapsed ? 60 : width,\n        fontFamily: \"var(--ui-font)\",\n        backgroundColor: \"var(--bg-soft)\",\n        color: \"var(--text)\",\n        border: \"1px solid var(--surface)\",\n      }}\n    >\n      <div className={`flex h-14 shrink-0 items-center gap-1 ${collapsed ? \"justify-center px-2\" : \"px-3\"}`}>\n        {!collapsed && <div className=\"haki-fade min-w-0 flex-1\">{header}</div>}\n        {onCollapsedChange && (\n          <button\n            type=\"button\"\n            onClick={() => onCollapsedChange(!collapsed)}\n            aria-label={collapsed ? \"Expand sidebar\" : \"Collapse sidebar\"}\n            className=\"haki-press shrink-0 rounded-md p-1.5 text-(--text-muted) transition-[background-color,color,transform] duration-(--haki-duration-fast) hover:bg-(--hover) hover:text-(--text) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-primary)/35\"\n          >\n            <span className=\"haki-swap\">\n              <PanelLeftOpen size={16} data-active={collapsed} />\n              <PanelLeftClose size={16} data-active={!collapsed} />\n            </span>\n          </button>\n        )}\n      </div>\n      <div className={`min-h-0 flex-1 overflow-y-auto ${collapsed ? \"px-2\" : \"px-2\"}`}>{children}</div>\n      {footer && (\n        <div className={`shrink-0 ${collapsed ? \"p-2\" : \"p-3\"}`} style={{ borderTop: \"1px solid var(--border)\" }}>\n          {footer}\n        </div>\n      )}\n    </aside>\n  </SidebarContext.Provider>\n);\n\nexport interface SidebarSectionProps {\n  /** Group title, e.g. \"Pinned\", \"Today\". Hidden in rail mode. */\n  title?: string;\n  action?: ReactNode;\n  children: ReactNode;\n}\n\nexport const SidebarSection = ({ title, action, children }: SidebarSectionProps) => {\n  const { collapsed } = React.useContext(SidebarContext);\n  return (\n    <section className=\"py-2\">\n      {title && !collapsed && (\n        <div className=\"flex items-center justify-between px-2 pb-1\">\n          <span className=\"text-[10px] font-semibold uppercase tracking-wider text-(--text-muted)\">{title}</span>\n          {action}\n        </div>\n      )}\n      <div className=\"flex flex-col gap-0.5\">{children}</div>\n    </section>\n  );\n};\n\nexport interface SidebarItemProps {\n  children: ReactNode;\n  icon?: ReactNode;\n  active?: boolean;\n  /** Secondary line, e.g. a relative date. Hidden in rail mode. */\n  meta?: ReactNode;\n  /** Hover-revealed controls, e.g. a Menu. */\n  actions?: ReactNode;\n  onClick?: () => void;\n  href?: string;\n  radius?: Radius;\n}\n\nexport const SidebarItem = ({ children, icon, active = false, meta, actions, onClick, href, radius }: SidebarItemProps) => {\n  const { collapsed } = React.useContext(SidebarContext);\n  const Tag = href ? \"a\" : \"button\";\n  const radiusStyle = radius ? getRadiusStyle(radius) : { borderRadius: \"var(--haki-radius-sm)\" };\n  return (\n    <div\n      className=\"haki-sidebar-row group relative flex items-center\"\n      data-active={active || undefined}\n      style={{ ...radiusStyle, background: active ? \"var(--ui-primary-bg)\" : undefined }}\n    >\n      <Tag\n        href={href}\n        type={href ? undefined : \"button\"}\n        onClick={onClick}\n        aria-current={active ? \"page\" : undefined}\n        title={collapsed && typeof children === \"string\" ? children : undefined}\n        className={`flex min-w-0 flex-1 items-center gap-2.5 text-left text-sm transition-colors duration-(--haki-duration-fast) hover:bg-(--hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-primary)/35 ${collapsed ? \"justify-center px-0 py-2\" : \"px-2 py-2\"}`}\n        style={{ ...radiusStyle, color: active ? \"var(--ui-on-primary)\" : \"var(--text)\" }}\n      >\n        {icon && <span className={`shrink-0 ${active ? \"text-(--ui-on-primary)\" : \"text-(--text-muted)\"}`}>{icon}</span>}\n        {!collapsed && (\n          <span className=\"haki-fade min-w-0 flex-1\">\n            <span className={`block truncate leading-tight ${active ? \"font-medium\" : \"\"}`}>{children}</span>\n            {meta && <span className={`mt-0.5 block truncate text-[10px] ${active ? \"text-(--ui-on-primary)\" : \"text-(--text-muted)\"}`}>{meta}</span>}\n          </span>\n        )}\n      </Tag>\n      {actions && !collapsed && (\n        <span className=\"absolute right-1 top-1/2 -translate-y-1/2 opacity-0 transition-opacity duration-(--haki-duration-fast) group-hover:opacity-100 focus-within:opacity-100 [&:has([aria-expanded=true])]:opacity-100\">\n          {actions}\n        </span>\n      )}\n    </div>\n  );\n};\n"
+      },
+      {
+        "path": "lib/radius.ts",
+        "content": "import type { CSSProperties } from \"react\";\n\nexport type Radius = \"none\" | \"sm\" | \"md\" | \"lg\" | \"full\";\n\nexport const getRadiusStyle = (radius: Radius | undefined = undefined, role: \"control\" | \"card\" | \"panel\" | \"sm\" | \"chip\" = \"control\"): CSSProperties => {\n  if (radius === undefined) return { borderRadius: role === \"chip\" ? \"calc(var(--ui-radius) * .6)\" : `var(--haki-radius-${role})` };\n  if (radius === \"none\") return { borderRadius: 0 };\n  if (radius === \"sm\") return { borderRadius: \"calc(var(--ui-radius) * 0.5)\" };\n  if (radius === \"lg\") return { borderRadius: \"calc(var(--ui-radius) * 1.5)\" };\n  if (radius === \"full\") return { borderRadius: \"9999px\" };\n  return { borderRadius: \"var(--ui-radius)\" };\n};\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Sidebar.svelte",
+        "content": "<script lang=\"ts\">import Base from \"./_Base.svelte\"; export let className = \"\"; export let as = \"aside\";</script><Base component=\"sidebar\" {as} {className} {...$$restProps}><slot /></Base>\n"
+      },
+      {
+        "path": "svelte/_Base.svelte",
+        "content": "<script lang=\"ts\">\n  /**\n   * Shared shell for structural Svelte components. It deliberately only owns\n   * HakiUI's semantic class and leaves the element/attributes to the consumer.\n   */\n  export let component: string;\n  export let as: string = \"div\";\n  export let className = \"\";\n</script>\n\n<svelte:element this={as} class={`haki-${component} ${className}`.trim()} {...$$restProps}>\n  <slot />\n</svelte:element>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": true
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

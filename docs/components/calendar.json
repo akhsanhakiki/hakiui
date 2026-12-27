@@ -1,0 +1,47 @@
+{
+  "name": "calendar",
+  "title": "Calendar",
+  "category": "Inputs",
+  "description": "Month grid for viewing and picking a day.",
+  "use": "Standalone date display or inside DatePicker.",
+  "avoid": "Form fields; use DatePicker.",
+  "a11y": "Day buttons are focusable; selected day exposes aria-selected.",
+  "motion": "Month grid slides in the navigation direction (haki-page-next / haki-page-prev); day buttons press. Honors data-haki-motion.",
+  "recipes": [
+    "haki-page-next",
+    "haki-page-prev",
+    "haki-press"
+  ],
+  "related": [
+    "date-picker"
+  ],
+  "import": {
+    "react": "import { Calendar } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/calendar",
+    "svelte": "import { Calendar } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Calendar",
+      "props": [
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Calendar.svelte",
+    "props": [
+      "className",
+      "as"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

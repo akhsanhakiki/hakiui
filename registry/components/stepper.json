@@ -1,0 +1,50 @@
+{
+  "name": "stepper",
+  "title": "Stepper",
+  "description": "Numeric input with plus and minus buttons.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [
+    "lucide-react"
+  ],
+  "tokens": [
+    "--text",
+    "--ui-font",
+    "--ui-radius"
+  ],
+  "recipes": [
+    "haki-num-in",
+    "haki-press"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/stepper.tsx",
+        "content": "import { useId, useState } from \"react\";\nimport { Minus, Plus } from \"lucide-react\";\nimport { getRadiusStyle, type Radius } from \"../../lib/radius\";\n\nexport interface StepperProps {\n  value?: number;\n  defaultValue?: number;\n  onChange?: (value: number) => void;\n  min?: number;\n  max?: number;\n  step?: number;\n  label?: string;\n  labelPlacement?: \"top\" | \"left\";\n  size?: \"sm\" | \"md\" | \"lg\";\n  radius?: Radius;\n  disabled?: boolean;\n  formatValue?: (value: number) => string;\n  className?: string;\n  \"aria-label\"?: string;\n}\n\nconst SIZE_STYLES = {\n  sm: { height: 32, button: 32, font: \"text-[13px] font-medium\", icon: 14, minW: 28, radius: \"12px\" },\n  md: { height: 40, button: 36, font: \"text-sm font-medium\", icon: 14, minW: 32, radius: \"var(--haki-radius-card)\" },\n  lg: { height: 44, button: 40, font: \"text-sm font-medium\", icon: 16, minW: 40, radius: \"18px\" },\n} as const;\n\nexport const Stepper = ({\n  value,\n  defaultValue = 0,\n  onChange,\n  min = -Infinity,\n  max = Infinity,\n  step = 1,\n  label,\n  labelPlacement = \"top\",\n  size = \"md\",\n  radius,\n  disabled = false,\n  formatValue = (v) => String(v),\n  className = \"\",\n  \"aria-label\": ariaLabel,\n}: StepperProps) => {\n  const id = useId();\n  const [internalValue, setInternalValue] = useState(defaultValue);\n  const current = value ?? internalValue;\n  const s = SIZE_STYLES[size];\n\n  const clamp = (n: number) => Math.min(max, Math.max(min, n));\n\n  const commit = (next: number) => {\n    const clamped = clamp(next);\n    if (value === undefined) setInternalValue(clamped);\n    onChange?.(clamped);\n  };\n\n  const decrement = () => commit(current - step);\n  const increment = () => commit(current + step);\n\n  const atMin = current <= min;\n  const atMax = current >= max;\n\n  const control = (\n    <div\n      className={`haki-stepper-shell inline-flex w-fit max-w-full items-stretch overflow-hidden ${className}`}\n      data-disabled={disabled || undefined}\n      style={{\n        ...(radius ? getRadiusStyle(radius) : { borderRadius: s.radius }),\n        height: s.height,\n        fontFamily: \"var(--ui-font)\",\n      }}\n    >\n      <button\n        type=\"button\"\n        aria-label=\"Decrease value\"\n        tabIndex={-1}\n        disabled={disabled || atMin}\n        onClick={decrement}\n        className=\"haki-press flex shrink-0 cursor-pointer items-center justify-center text-(--text-muted) transition-[color,transform] duration-(--haki-duration-fast) hover:text-(--text) disabled:cursor-not-allowed disabled:opacity-40\"\n        style={{ width: s.button }}\n      >\n        <Minus size={s.icon} />\n      </button>\n      <div\n        role=\"spinbutton\"\n        tabIndex={disabled ? -1 : 0}\n        aria-valuenow={current}\n        aria-valuemin={Number.isFinite(min) ? min : undefined}\n        aria-valuemax={Number.isFinite(max) ? max : undefined}\n        aria-label={ariaLabel ?? label}\n        onKeyDown={(e) => {\n          if (disabled) return;\n          if (e.key === \"ArrowUp\") {\n            e.preventDefault();\n            increment();\n          } else if (e.key === \"ArrowDown\") {\n            e.preventDefault();\n            decrement();\n          }\n        }}\n        id={id}\n        className={`flex shrink-0 select-none items-center justify-center px-1 tabular-nums text-(--text) outline-none ${s.font}`}\n        style={{ minWidth: s.minW }}\n      >\n        <span key={current} className=\"haki-num-in\">{formatValue(current)}</span>\n      </div>\n      <button\n        type=\"button\"\n        aria-label=\"Increase value\"\n        tabIndex={-1}\n        disabled={disabled || atMax}\n        onClick={increment}\n        className=\"haki-press flex shrink-0 cursor-pointer items-center justify-center text-(--text-muted) transition-[color,transform] duration-(--haki-duration-fast) hover:text-(--text) disabled:cursor-not-allowed disabled:opacity-40\"\n        style={{ width: s.button }}\n      >\n        <Plus size={s.icon} />\n      </button>\n    </div>\n  );\n\n  if (!label) return control;\n\n  return (\n    <div\n      className={`inline-flex max-w-full ${labelPlacement === \"left\" ? \"flex-row items-center gap-4\" : \"flex-col items-start gap-1\"}`}\n    >\n      <label htmlFor={id} className=\"haki-label whitespace-nowrap\">\n        {label}\n      </label>\n      {control}\n    </div>\n  );\n};\n"
+      },
+      {
+        "path": "lib/radius.ts",
+        "content": "import type { CSSProperties } from \"react\";\n\nexport type Radius = \"none\" | \"sm\" | \"md\" | \"lg\" | \"full\";\n\nexport const getRadiusStyle = (radius: Radius | undefined = undefined, role: \"control\" | \"card\" | \"panel\" | \"sm\" | \"chip\" = \"control\"): CSSProperties => {\n  if (radius === undefined) return { borderRadius: role === \"chip\" ? \"calc(var(--ui-radius) * .6)\" : `var(--haki-radius-${role})` };\n  if (radius === \"none\") return { borderRadius: 0 };\n  if (radius === \"sm\") return { borderRadius: \"calc(var(--ui-radius) * 0.5)\" };\n  if (radius === \"lg\") return { borderRadius: \"calc(var(--ui-radius) * 1.5)\" };\n  if (radius === \"full\") return { borderRadius: \"9999px\" };\n  return { borderRadius: \"var(--ui-radius)\" };\n};\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Stepper.svelte",
+        "content": "<script lang=\"ts\">import Base from \"./_Base.svelte\"; export let className = \"\"; export let as = \"div\";</script><Base component=\"stepper\" {as} {className} {...$$restProps}><slot /></Base>\n"
+      },
+      {
+        "path": "svelte/_Base.svelte",
+        "content": "<script lang=\"ts\">\n  /**\n   * Shared shell for structural Svelte components. It deliberately only owns\n   * HakiUI's semantic class and leaves the element/attributes to the consumer.\n   */\n  export let component: string;\n  export let as: string = \"div\";\n  export let className = \"\";\n</script>\n\n<svelte:element this={as} class={`haki-${component} ${className}`.trim()} {...$$restProps}>\n  <slot />\n</svelte:element>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": true
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

@@ -1,0 +1,48 @@
+{
+  "name": "divider",
+  "title": "Divider",
+  "category": "Data display",
+  "description": "Hairline rule, with an optional centered label.",
+  "use": "Separating sections or an or choice.",
+  "avoid": "Decorative boxes.",
+  "a11y": "role=separator with aria-orientation.",
+  "motion": "No motion.",
+  "recipes": [],
+  "related": [
+    "button-group"
+  ],
+  "import": {
+    "react": "import { Divider } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/divider",
+    "svelte": "import { Divider } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Divider",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false,
+          "default": "horizontal",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Divider.svelte",
+    "props": [
+      "orientation",
+      "className"
+    ],
+    "notInReact": []
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "name": "progress",
+  "title": "Progress",
+  "description": "Determinate or indeterminate progress bar.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [],
+  "tokens": [
+    "--hover",
+    "--text",
+    "--ui-danger",
+    "--ui-font",
+    "--ui-primary-bg",
+    "--ui-radius",
+    "--ui-success",
+    "--ui-warning"
+  ],
+  "recipes": [
+    "haki-indeterminate"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/progress.tsx",
+        "content": "import { getRadiusStyle, type Radius } from \"../../lib/radius\";\n\nexport type ProgressColor = \"primary\" | \"success\" | \"warning\" | \"danger\";\n\nexport interface ProgressProps {\n  /** 0–100. Ignored when `indeterminate` is set. */\n  value?: number;\n  size?: \"sm\" | \"md\" | \"lg\";\n  color?: ProgressColor;\n  label?: string;\n  /** Show the percentage next to the label. */\n  showValue?: boolean;\n  indeterminate?: boolean;\n  radius?: Radius;\n  className?: string;\n}\n\nconst COLOR_HEX: Record<ProgressColor, string> = {\n  primary: \"var(--ui-primary-bg)\",\n  success: \"var(--ui-success, #0CA30C)\",\n  warning: \"var(--ui-warning, #B87A00)\",\n  danger: \"var(--ui-danger, #D03B3B)\",\n};\n\nconst HEIGHTS = { sm: \"h-1\", md: \"h-2\", lg: \"h-3\" } as const;\n\nexport const Progress = ({\n  value = 0,\n  size = \"md\",\n  color = \"primary\",\n  label,\n  showValue = false,\n  indeterminate = false,\n  radius = \"full\",\n  className = \"\",\n}: ProgressProps) => {\n  const clamped = Math.min(100, Math.max(0, value));\n\n  return (\n    <div\n      className={`w-full ${className}`}\n      style={{ fontFamily: \"var(--ui-font)\" }}\n    >\n      {(label || showValue) && (\n        <div className=\"mb-1.5 flex items-center justify-between gap-3\">\n          {label && (\n            <span className=\"text-sm font-medium text-(--text)\">{label}</span>\n          )}\n          {showValue && !indeterminate && (\n            <span className=\"text-xs tabular-nums text-(--text-muted)\">\n              {Math.round(clamped)}%\n            </span>\n          )}\n        </div>\n      )}\n      <div\n        role=\"progressbar\"\n        aria-valuemin={0}\n        aria-valuemax={100}\n        aria-valuenow={indeterminate ? undefined : Math.round(clamped)}\n        aria-label={label}\n        className={`haki-progress-track w-full overflow-hidden ${HEIGHTS[size]}`}\n        style={{\n          ...getRadiusStyle(radius),\n          backgroundColor: \"var(--hover)\",\n        }}\n      >\n        {indeterminate ? (\n          <div\n            className=\"haki-indeterminate h-full w-2/5\"\n            style={{ ...getRadiusStyle(radius), background: COLOR_HEX[color] }}\n          />\n        ) : (\n          <div\n            className=\"h-full transition-[width,background-color] duration-(--haki-duration-slow) ease-(--haki-ease-out)\"\n            style={{\n              ...getRadiusStyle(radius),\n              width: `${clamped}%`,\n              background: COLOR_HEX[color],\n            }}\n          />\n        )}\n      </div>\n    </div>\n  );\n};\n"
+      },
+      {
+        "path": "lib/radius.ts",
+        "content": "import type { CSSProperties } from \"react\";\n\nexport type Radius = \"none\" | \"sm\" | \"md\" | \"lg\" | \"full\";\n\nexport const getRadiusStyle = (radius: Radius | undefined = undefined, role: \"control\" | \"card\" | \"panel\" | \"sm\" | \"chip\" = \"control\"): CSSProperties => {\n  if (radius === undefined) return { borderRadius: role === \"chip\" ? \"calc(var(--ui-radius) * .6)\" : `var(--haki-radius-${role})` };\n  if (radius === \"none\") return { borderRadius: 0 };\n  if (radius === \"sm\") return { borderRadius: \"calc(var(--ui-radius) * 0.5)\" };\n  if (radius === \"lg\") return { borderRadius: \"calc(var(--ui-radius) * 1.5)\" };\n  if (radius === \"full\") return { borderRadius: \"9999px\" };\n  return { borderRadius: \"var(--ui-radius)\" };\n};\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Progress.svelte",
+        "content": "<script lang=\"ts\">\n  export let value = 0;\n  export let max = 100;\n  export let label = \"\";\n  export let color: \"primary\" | \"success\" | \"warning\" | \"danger\" = \"primary\";\n  export let size: \"sm\" | \"md\" | \"lg\" = \"md\";\n  export let className = \"\";\n  $: percent = Math.max(0, Math.min(100, (value / max) * 100));\n</script>\n\n<div class={`haki-progress ${color === \"primary\" ? \"\" : `haki-progress--${color}`} ${size === \"md\" ? \"\" : `haki-progress--${size}`} ${className}`.trim()} {...$$restProps}>\n  {#if label}<div class=\"haki-progress__head\"><span class=\"haki-progress__label\">{label}</span><span class=\"haki-progress__value\">{Math.round(percent)}%</span></div>{/if}\n  <div class=\"haki-progress__track\" role=\"progressbar\" aria-valuemin=\"0\" aria-valuemax={max} aria-valuenow={value}><div class=\"haki-progress__bar\" style={`width: ${percent}%`}></div></div>\n</div>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": false
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

@@ -1,0 +1,79 @@
+{
+  "name": "skeleton",
+  "title": "Skeleton",
+  "category": "Feedback",
+  "description": "Placeholder shape while content loads.",
+  "use": "Known layouts that are loading.",
+  "avoid": "Unknown content shape; use Spinner.",
+  "a11y": "aria-hidden.",
+  "motion": "Pulses while loading (off under reduced/none); with loaded=true the content fades in (haki-fade). Honors data-haki-motion.",
+  "recipes": [
+    "haki-fade"
+  ],
+  "related": [
+    "spinner",
+    "progress"
+  ],
+  "import": {
+    "react": "import { Skeleton } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/skeleton",
+    "svelte": "import { Skeleton } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Skeleton",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "string | number",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "loaded",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "When true, cross-fades from the placeholder to `children`."
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": "md",
+          "description": ""
+        },
+        {
+          "name": "variant",
+          "type": "\"rect\" | \"text\" | \"circle\"",
+          "required": false,
+          "default": "rect",
+          "description": "Shape shortcut: text renders a short rounded line, circle a disc."
+        },
+        {
+          "name": "width",
+          "type": "string | number",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Skeleton.svelte",
+    "props": [
+      "variant",
+      "className"
+    ],
+    "notInReact": []
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "textarea",
+  "title": "Textarea",
+  "description": "Multi-line text field with the same filled shell as Input.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [],
+  "tokens": [
+    "--ui-radius"
+  ],
+  "recipes": [
+    "color"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/textarea.tsx",
+        "content": "import React, { useId, type ReactNode } from \"react\";\nimport { getRadiusStyle, type Radius } from \"../../lib/radius\";\n\nexport interface TextareaProps extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, \"size\"> {\n  size?: \"sm\" | \"md\" | \"lg\";\n  label?: string;\n  description?: ReactNode;\n  /** Applies the invalid visual state without changing native form validation. */\n  isInvalid?: boolean;\n  /** Replaces the description while invalid. */\n  errorMessage?: ReactNode;\n  radius?: Radius;\n}\n\nexport const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(\n  ({ className = \"\", size = \"md\", label, description, isInvalid = false, errorMessage, radius, id: suppliedId, disabled, required, \"aria-invalid\": ariaInvalid, \"aria-describedby\": describedBy, rows = 4, ...props }, ref) => {\n    const generatedId = useId();\n    const id = suppliedId ?? generatedId;\n    const invalid = isInvalid || ariaInvalid === true || ariaInvalid === \"true\";\n    const help = invalid && errorMessage != null ? errorMessage : description;\n    const helpId = help != null ? `${id}-description` : undefined;\n    return (\n      <div className=\"haki-field\">\n        {label && (\n          <label htmlFor={id} className=\"haki-label\">\n            {label}\n            {required && <span className=\"haki-label__required\" aria-hidden>*</span>}\n          </label>\n        )}\n        <div className=\"haki-field__control\">\n          <div\n            className={`haki-input-shell haki-textarea haki-input--${size}`}\n            data-invalid={invalid || undefined}\n            data-disabled={disabled || undefined}\n            style={radius ? getRadiusStyle(radius) : undefined}\n          >\n            <textarea\n              {...props}\n              ref={ref}\n              id={id}\n              rows={rows}\n              disabled={disabled}\n              required={required}\n              aria-invalid={invalid ? true : ariaInvalid}\n              aria-describedby={[describedBy, helpId].filter(Boolean).join(\" \") || undefined}\n              className={`haki-input__value ${className}`}\n            />\n          </div>\n          {help != null && (\n            <span id={helpId} className=\"haki-help\" data-invalid={invalid || undefined}>\n              {help}\n            </span>\n          )}\n        </div>\n      </div>\n    );\n  },\n);\nTextarea.displayName = \"Textarea\";\n"
+      },
+      {
+        "path": "lib/radius.ts",
+        "content": "import type { CSSProperties } from \"react\";\n\nexport type Radius = \"none\" | \"sm\" | \"md\" | \"lg\" | \"full\";\n\nexport const getRadiusStyle = (radius: Radius | undefined = undefined, role: \"control\" | \"card\" | \"panel\" | \"sm\" | \"chip\" = \"control\"): CSSProperties => {\n  if (radius === undefined) return { borderRadius: role === \"chip\" ? \"calc(var(--ui-radius) * .6)\" : `var(--haki-radius-${role})` };\n  if (radius === \"none\") return { borderRadius: 0 };\n  if (radius === \"sm\") return { borderRadius: \"calc(var(--ui-radius) * 0.5)\" };\n  if (radius === \"lg\") return { borderRadius: \"calc(var(--ui-radius) * 1.5)\" };\n  if (radius === \"full\") return { borderRadius: \"9999px\" };\n  return { borderRadius: \"var(--ui-radius)\" };\n};\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Textarea.svelte",
+        "content": "<script lang=\"ts\">\n  export let label = \"\";\n  export let value = \"\";\n  export let placeholder = \"\";\n  export let disabled = false;\n  export let rows = 4;\n  export let className = \"\";\n</script>\n\n<label class={`haki-field ${className}`.trim()}>\n  {#if label}<span class=\"haki-label\">{label}</span>{/if}\n  <span class=\"haki-input-shell haki-textarea\">\n    <textarea class=\"haki-input__value\" {rows} {placeholder} {disabled} bind:value {...$$restProps}></textarea>\n  </span>\n</label>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": false
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

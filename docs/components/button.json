@@ -1,0 +1,131 @@
+{
+  "name": "button",
+  "title": "Button",
+  "category": "Actions",
+  "description": "Primary interactive control with primary, gradient, secondary, outline, and ghost variants. Primary is the solid brand color; gradient blends brand colors with an adjustable start, end, and direction.",
+  "use": "Any user-triggered action.",
+  "avoid": "Navigation to another page; use a link.",
+  "a11y": "Native button, visible focus ring, label color auto-contrasts the brand color via --ui-on-primary.",
+  "motion": "Press scales to --haki-press-scale with a restrained ease. status=\"loading|success\" opens a leading slot (haki-collapse-x) and swaps spinner to a drawn check (haki-swap + haki-draw). Honors data-haki-motion.",
+  "recipes": [
+    "haki-press",
+    "haki-swap",
+    "haki-draw",
+    "haki-collapse-x"
+  ],
+  "related": [
+    "chip",
+    "menu"
+  ],
+  "import": {
+    "react": "import { Button } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/button",
+    "svelte": "import { Button } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Button",
+      "props": [
+        {
+          "name": "download",
+          "type": "string | boolean",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "gradientDirection",
+          "type": "string | number",
+          "required": false,
+          "default": null,
+          "description": "Gradient variant: angle in degrees (`135`) or any CSS direction (`\"to right\"`, `\"45deg\"`). Defaults to 180 (top to bottom)."
+        },
+        {
+          "name": "gradientFrom",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Gradient variant: start color. Defaults to the theme primary color."
+        },
+        {
+          "name": "gradientTo",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Gradient variant: end color. Defaults to the theme gradient color."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Renders a link with the same look. With `disabled` it keeps the look and drops the address."
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "rel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "md",
+          "description": ""
+        },
+        {
+          "name": "status",
+          "type": "\"idle\" | \"loading\" | \"success\"",
+          "required": false,
+          "default": "idle",
+          "description": "\"loading\" shows a spinner; \"success\" morphs it into a drawn check."
+        },
+        {
+          "name": "target",
+          "type": "HTMLAttributeAnchorTarget",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "variant",
+          "type": "ButtonVariant",
+          "required": false,
+          "default": "primary",
+          "description": "`primary` is the solid brand color; `gradient` blends the brand colors."
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Button.svelte",
+    "props": [
+      "variant",
+      "size",
+      "className",
+      "type",
+      "radius",
+      "href",
+      "disabled",
+      "target",
+      "rel",
+      "status",
+      "gradientFrom",
+      "gradientTo",
+      "gradientDirection"
+    ],
+    "notInReact": [
+      "type",
+      "disabled"
+    ]
+  }
+}

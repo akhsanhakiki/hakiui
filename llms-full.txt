@@ -1,0 +1,2279 @@
+# @hakistudio/hakiui v2.13.1: reference for AI coding agents
+
+> Read this whole file before writing any code that uses HakiUI. Every prop
+> listed here is the complete public API — if a prop is not listed, it does
+> not exist. Do not guess props from other libraries (shadcn, MUI, Chakra).
+
+HakiUI provides themed React, Svelte, and HTML components that
+share one set of design tokens. Find copyable framework examples at
+https://hakiui.akhsanhakiki.com/install.
+
+## 1. Setup
+
+### 1a. Install
+Install the package from npm. No login is required.
+
+```bash
+npm install @hakistudio/hakiui@2.13.1
+```
+
+pnpm, yarn, and bun accept the same package specifier. React requires React and React DOM 18
+or 19. In Next.js App Router, import components directly from the package.
+Svelte 4.2+ and 5 use `@hakistudio/hakiui/svelte` and the prebuilt CSS.
+For plain HTML, use the standalone CSS and script from the install guide.
+
+### 1b. Global stylesheet
+Import `@hakistudio/hakiui/hakiui.css` once in React or Svelte. In a
+React project with Tailwind CSS v4, use these global imports instead:
+```css
+@import "tailwindcss";
+@import "@hakistudio/hakiui/styles.css";
+```
+`styles.css` contains an `@source` directive that makes your Tailwind build
+scan the package's compiled components. Without it your build generates none
+of the utility classes the components use, and you will see exactly these
+symptoms: inputs show the browser's default black/blue focus outline, buttons
+have no height or padding, focus rings are missing. If you see those, the
+stylesheet import is missing or `@import "tailwindcss"` is absent.
+
+Import `hakiui.css` after the app's own global CSS. Starters such as Vite
+define `--text`, `--bg` and `--border` too, and the last file wins. Put your own
+token overrides in a file that loads after it. If the page turns dark with
+the system, also import `@hakistudio/hakiui/system.css`, without
+`HakiProvider`, palettes or styles. Put a global `* { margin: 0; padding: 0 }` inside
+`@layer base`, or it removes component padding. `npx @hakistudio/hakiui setup`
+does all of this.
+
+### 1c. Load the font
+The default theme uses Inter but the package does not load fonts. Add
+to `index.html` `<head>` (or Next.js layout):
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700" rel="stylesheet" />
+```
+Or pass a font you already load: `initialTheme={{ ...defaultTheme, fontFamily: "'Inter', sans-serif" }}`.
+
+### 1d. Use components directly and paint the page background
+```tsx
+import { Button } from "@hakistudio/hakiui";
+
+export default function App() {
+  return (
+    <div className="min-h-screen" style={{ background: "var(--bg)" }}>
+      <Button variant="primary">Continue</Button>
+    </div>
+  );
+}
+```
+The stylesheet sets the default tokens on `:root`; no provider is required.
+Paint the root with `var(--bg)` if you want the full page to use the neutral light
+background (#FFFFFF).
+
+For runtime theme switching, `HakiProvider` and `useTheme` remain available.
+In Next.js App Router, put that optional provider in a `"use client"` component.
+
+## 2. Theme tokens
+
+The stylesheet sets these CSS custom properties on `:root`; the optional
+`HakiProvider` can override them on its wrapper. Use them —
+never hard-code hex colours or Tailwind palette colours (`bg-orange-500`,
+`text-gray-500`, `border-gray-300`) in app code that sits next to HakiUI
+components, or the app will not retheme and will not match the components.
+
+| Variable | Meaning | Light | Dark |
+|---|---|---|---|
+| `--ui-primary` | brand colour | `#F05423` | same |
+| `--ui-primary-rgb` | `240 84 35` for `rgb(var(--ui-primary-rgb) / 0.12)` | | |
+| `--ui-primary-bg` | primary fill (solid or gradient) | | |
+| `--ui-on-primary` | text colour on the brand fill | `#ffffff` on the default orange | same |
+| `--haki-accent-ink` | brand foreground for text and focus outlines on neutral surfaces | darkened accent | lightened accent |
+| `--ui-font` | font stack | `'Inter', ui-sans-serif, system-ui, sans-serif` | |
+| `--ui-radius` | base radius | `10px` | |
+| `--bg` | page background | `#FFFFFF` | `#121212` |
+| `--bg-soft` | subtle fill (code blocks, inset panels) | `#F7F7F7` | `#171717` |
+| `--surface` | cards, modals, popovers | `#FFFFFF` | `#262626` |
+| `--border` | 1px borders | `#EBEBEB` | `#404040` |
+| `--input` | alt input fill | `#F7F7F7` | `#262626` |
+| `--text` | primary text | `#0A0A0A` | `#FAFAFA` |
+| `--text-muted` | secondary text | `#656565` | `#A3A3A3` |
+| `--hover` | hover fill for rows/ghost buttons | `#EBEBEB` | `#333333` |
+| `--ui-success` / `--ui-warning` / `--ui-danger` | status colours used by Alert, Badge, Progress, Toast, ToolCalls | `#3F6212` / `#854D0E` / `#DC2626` | `#A3E635` / `#FACC15` / `#F87171` |
+| `--chart-1`…`--chart-8` | categorical chart palette | | |
+| `--haki-duration-instant/fast/base/slow` | motion durations (80/150/220/360ms x speed) | | |
+| `--haki-ease-standard/emphasized/spring` | motion easings | | |
+| `--haki-motion-distance` | travel of slide/fade presets (8px; 0 when reduced) | | |
+| `--haki-motion-speed` | duration multiplier (1 normal, 0 none) | | |
+
+In Tailwind v4 use them as `bg-(--surface)`, `text-(--text-muted)`,
+`border-(--border)`, `text-(--ui-primary)`. In inline styles use
+`var(--surface)`. For a card:
+`<div className="bg-(--surface) border border-(--border) rounded-[var(--ui-radius)] p-4">`.
+
+### Theme type
+```ts
+type Theme = {
+  primaryColor: string;   // hex
+  gradientColor: string;  // hex, used only when useGradient
+  useGradient: boolean;
+  fontFamily: string;     // CSS font-family value
+  borderRadius: number;   // px
+  mode?: "light" | "dark";
+  motion?: "full" | "reduced" | "none"; // default "full"; "reduced" = fades only
+  motionSpeed?: number;   // duration multiplier, default 1
+  successColor?: string;  // optional status overrides
+  warningColor?: string;
+  dangerColor?: string;
+};
+```
+`defaultTheme` = `{ primaryColor: "#F05423", gradientColor: "#FF8C42",
+useGradient: true, fontFamily: "'Inter', ui-sans-serif, system-ui, sans-serif", borderRadius: 10,
+mode: "light", motion: "full", motionSpeed: 1 }`.
+
+### Runtime theming
+```tsx
+const { theme, setTheme } = useTheme(); // must be inside HakiProvider
+setTheme({ ...theme, mode: theme.mode === "dark" ? "light" : "dark" });
+setTheme({ ...theme, primaryColor: "#2A78D6", borderRadius: 8 });
+```
+
+### Palettes, accents and UI styles
+`Theme` also takes `palette` (for example `"nord"`, `"catppuccin-mocha"`),
+`accent` (for example `"blue"`) and `style` (`"glass"`, `"liquid"`, `"clay"`,
+`"brutal"`, `"noir"`), plus `styleOptions` to tune the style:
+```tsx
+setTheme({ ...theme, style: "glass", palette: "nord", styleOptions: { glass: { blur: 16 } } });
+```
+See the "Themes" section below and ai/THEMES.md for every option and
+ai/styles/<style>/SKILL.md for each style's rules.
+
+### Radius prop (shared by most components)
+`type Radius = "none" | "sm" | "md" | "lg" | "full"` — relative to
+`--ui-radius` (`sm` = ×0.5, `md` = ×1, `lg` = ×1.5, `full` = 9999px).
+Default is `"md"` unless stated.
+
+## 3. Imports
+
+Barrel: `import { Button, Input, … } from "@hakistudio/hakiui"`.
+Per-component (smaller bundles): `import { Button } from "@hakistudio/hakiui/button"`.
+Subpaths: `theme-provider`, `button`, `input`, `pagination`, `switch`,
+`tooltip`, `table`, `tabs`, `accordion`, `checkbox`, `radio`, `calendar`,
+`modal`, `drawer`, `dropdown`, `autocomplete`, `bar-chart`, `line-chart`,
+`pie-chart`, `donut-chart`,
+`date-picker`, `toast`, `alert`, `badge`, `avatar`, `progress`, `skeleton`,
+`spinner`, `slider`, `stepper`, `breadcrumbs`, `chip`, `kbd`, `menu`, `otp-input`,
+`sidebar`, `model-selector`, `prompt-input`, `chat-message`, `thinking-steps`,
+`tool-calls`, `prompt-suggestions`, `radius`, `hex-to-rgb`, `tokens`.
+
+Icons: the library uses `lucide-react`; use it for icons in app code too.
+
+### 2b. Motion
+All built-in animation reads the motion tokens. Retune or disable it with the
+theme (`motion: "reduced" | "none"`, `motionSpeed`) or, without React, by
+setting `data-haki-motion="reduced|none"` on `<html>` or any wrapper. The OS
+`prefers-reduced-motion` setting is honored automatically. For your own
+animation use `transition: transform var(--haki-duration-base) var(--haki-ease-emphasized)`
+and animate `transform`/`opacity` only. Preset classes: `haki-anim-fade-in`,
+`-scale-in`, `-slide-up|down|left|right`, `-collapse`, `-shimmer`.
+
+### 2c. React, Svelte, or plain HTML
+Every component exists in all three. React: this file. Svelte:
+`import { Button } from "@hakistudio/hakiui/svelte"` plus
+`@import "@hakistudio/hakiui/hakiui.css"`. HTML: link `hakiui.css` and
+`hakiui.js`, use the `.haki-*` classes and `data-haki-*` attributes (see the docs
+site HTML tab per component).
+
+## 4. Components: complete API
+
+Components that extend a native element (Button, Input, …) also accept that element's normal attributes and event handlers. Props below are the HakiUI-specific ones.
+
+Conventions: every `size` is `"sm" | "md" | "lg"` unless stated; default
+`"md"`. `className` on components that extend native elements lands on the
+INNER native element, not the wrapper — do not use it to add borders,
+backgrounds or focus rings; the component already draws those.
+
+### Disclosure
+
+#### Accordion
+
+Vertically stacked sections that expand to reveal content.
+
+```tsx
+import { Accordion, AccordionItem } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/accordion`. Svelte: `import { Accordion } from "@hakistudio/hakiui/svelte";`.
+
+**Accordion** props:
+- `className?`: `string`
+
+**AccordionItem** props:
+- `title`: `string`
+
+- Use when: FAQs, settings groups, long forms split into sections.
+- Avoid when: Content users must see at once; use Tabs for peer views.
+- Accessibility: Trigger is a native button with aria-expanded; chevron is decorative.
+- Motion: Panel height collapses with haki-collapse (grid rows, --haki-duration-base, ease-out); chevron rotates; closed panels are inert. Honors data-haki-motion. Recipes: `haki-collapse`.
+- Related: tabs, drawer
+
+Each item toggles independently; no `type="single"`, no `defaultValue`.
+
+### AI
+
+#### AgentThinking
+
+A compact agent status with four indicators, a shimmer label, and an optional elapsed timer.
+
+```tsx
+import { AgentThinking } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/agent-thinking`. Svelte: `import { AgentThinking } from "@hakistudio/hakiui/svelte";`.
+
+**AgentThinking** props:
+- `active?`: `boolean` (default true)
+- `className?`: `string`
+- `elapsedSeconds?`: `number`
+- `label?`: `string` (default Thinking)
+- `shimmer?`: `boolean` (default true)
+- `showTimer?`: `boolean` (default true)
+- `tone?`: `"neutral" | "subtle" | "accent"` (default variant === "stars" ? "subtle" : "neutral)
+- `variant?`: `AgentThinkingVariant` (default wave)
+
+- Use when: Show waiting or processing above a chat composer.
+- Avoid when: Determinate progress; use Progress when a total is known.
+- Accessibility: The status text is announced. Decorative motion and timer ticks are hidden from screen readers.
+- Motion: Dot wave, dot spin, stars, and infinity use token-based loops. Reduced motion uses static indicators.
+- Related: prompt-input, thinking-steps, tool-calls
+
+Place AgentThinking immediately above PromptInput while a request is pending.
+Choose `wave`, `spin`, `stars` or `infinity`. Use `label` for the current
+activity. The timer starts when active; pass `elapsedSeconds` when your app
+tracks request timing or `showTimer={false}` for a label alone.
+
+```tsx
+{waiting && <AgentThinking variant="wave" label="Searching the docs" />}
+<PromptInput value={draft} onChange={setDraft} onSubmit={send}
+  streaming={waiting} onStop={stop} />
+```
+
+For HTML, use `.haki-agent-thinking` with `data-variant` and
+`data-active="true"`. Add `data-haki-agent-thinking` and a
+`.haki-agent-thinking__time` child to enable the elapsed clock with hakiui.js.
+Use a separate ThinkingSteps or ToolCalls block when you have actual steps
+or tool results to display.
+
+#### ChatMessage
+
+Message bubble for user or assistant turns, with streaming caret.
+
+```tsx
+import { ChatMessage } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/chat-message`. Svelte: `import { ChatMessage } from "@hakistudio/hakiui/svelte";`.
+
+**ChatMessage** props:
+- `role`: `"user" | "assistant"`
+- `actions?`: `ReactNode`
+- `avatar?`: `ReactNode`
+- `className?`: `string`
+- `name?`: `string`
+- `radius?`: `Radius`
+- `streaming?`: `boolean` (default false)
+- `time?`: `string`
+
+- Use when: Chat transcripts.
+- Avoid when: Generic cards.
+- Accessibility: Streaming caret is decorative and stops under reduced motion.
+- Motion: Message rises in (haki-rise); assistant blocks stagger; streaming caret blinks (haki-caret, off under reduced/none). Honors data-haki-motion. Recipes: `haki-rise`, `haki-stagger`, `haki-caret`.
+- Related: prompt-input, thinking-steps, tool-calls
+
+User turns: right-aligned tinted bubble. Assistant turns: full width under a sender line; `streaming` appends a blinking caret. Rich content (Markdown, tables, charts) goes in `children`.
+
+#### ModelSelector
+
+Picker for choosing an AI model.
+
+```tsx
+import { ModelSelector } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/model-selector`. Svelte: `import { ModelSelector } from "@hakistudio/hakiui/svelte";`.
+
+**ModelSelector** props:
+- `onChange`: `(value: string) => void`
+- `options`: `ModelOption[]`
+- `value`: `string`
+- `className?`: `string`
+- `disabled?`: `boolean` (default false)
+- `icon?`: `ReactNode`
+- `placement?`: `"top" | "bottom"` (default top)
+- `radius?`: `Radius` (default full)
+- `size?`: `"sm" | "md"` (default sm)
+
+- Use when: Chat headers and prompt bars.
+- Avoid when: Generic selection; use Dropdown.
+- Accessibility: Button with aria-expanded and listbox options.
+- Motion: Same as Menu: pop from the trigger side, staggered options, fast exit. Honors data-haki-motion. Recipes: `haki-pop`, `haki-stagger`.
+- Related: prompt-input, dropdown
+
+Chip-sized picker for a composer toolbar; the list opens upward by default so it fits above a bottom-anchored PromptInput.
+
+#### PromptInput
+
+Auto-growing prompt box with send/stop.
+
+```tsx
+import { PromptInput } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/prompt-input`. Svelte: `import { PromptInput } from "@hakistudio/hakiui/svelte";`.
+
+**PromptInput** props:
+- `onChange`: `(value: string) => void`
+- `onSubmit`: `(value: string) => void`
+- `value`: `string`
+- `aria-label?`: `string` (default Message)
+- `attachments?`: `ReactNode`
+- `autoFocus?`: `boolean` (default false)
+- `className?`: `string`
+- `disabled?`: `boolean` (default false)
+- `hint?`: `ReactNode`
+- `layout?`: `"stacked" | "compact"` (default stacked)
+- `leading?`: `ReactNode`
+- `maxRows?`: `number` (default 8)
+- `onStop?`: `(() => void)`
+- `placeholder?`: `string` (default Ask anything…)
+- `radius?`: `Radius`
+- `streaming?`: `boolean` (default false)
+- `trailing?`: `ReactNode`
+
+- Use when: Chat and agent surfaces.
+- Avoid when: Single-line fields; use Input.
+- Accessibility: Textarea labelled; send button disabled when empty.
+- Motion: Send and Stop swap in place (haki-swap, scale + blur); buttons press. Honors data-haki-motion. Recipes: `haki-swap`, `haki-press`.
+- Related: chat-message, model-selector, prompt-suggestions
+
+The chat composer. Enter sends (Shift+Enter = newline); while `streaming` the send button becomes Stop (`onStop`). Put `ModelSelector` and attach buttons in `leading`.
+```tsx
+<PromptInput value={draft} onChange={setDraft} onSubmit={send} streaming={busy} onStop={stop}
+  leading={<ModelSelector options={models} value={model} onChange={setModel} />}
+  hint="Enter to send · Shift+Enter for a new line" />
+```
+
+#### PromptSuggestions
+
+Starter prompts shown before a conversation.
+
+```tsx
+import { PromptSuggestions } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/prompt-suggestions`. Svelte: `import { PromptSuggestions } from "@hakistudio/hakiui/svelte";`.
+
+**PromptSuggestions** props:
+- `items`: `PromptSuggestion[]`
+- `onPick`: `(prompt: string) => void`
+- `className?`: `string`
+- `columns?`: `1 | 2 | 3` (default 2)
+- `radius?`: `Radius`
+
+- Use when: Empty chat states.
+- Avoid when: Navigation menus.
+- Accessibility: Each suggestion is a button.
+- Motion: Cards stagger in (haki-stagger) and press; arrow nudges on hover. Honors data-haki-motion. Recipes: `haki-stagger`, `haki-press`.
+- Related: prompt-input
+
+Empty-state starter cards; `onPick` hands the prompt to the composer.
+
+#### ThinkingSteps
+
+Collapsible reasoning trail with a shimmering label while streaming.
+
+```tsx
+import { ThinkingSteps } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/thinking-steps`. Svelte: `import { ThinkingSteps } from "@hakistudio/hakiui/svelte";`.
+
+**ThinkingSteps** props:
+- `steps`: `string[]`
+- `className?`: `string`
+- `defaultOpen?`: `boolean` (default true)
+- `label?`: `string`
+- `streaming?`: `boolean` (default false)
+
+- Use when: Showing agent reasoning.
+- Avoid when: Final answers.
+- Accessibility: Disclosure button with aria-expanded.
+- Motion: Panel collapses (haki-collapse); each new step rises in. Honors data-haki-motion. Recipes: `haki-collapse`, `haki-rise`.
+- Related: tool-calls, chat-message
+
+Collapsible reasoning trail; shimmering "Thinking…" while streaming.
+
+#### ToolCalls
+
+Badge row of tool invocations with live status.
+
+```tsx
+import { ToolCalls } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/tool-calls`. Svelte: `import { ToolCalls } from "@hakistudio/hakiui/svelte";`.
+
+**ToolCalls** props:
+- `calls`: `ToolCall[]`
+- `className?`: `string`
+- `defaultOpen?`: `boolean` (default false)
+- `label?`: `string` (default Tools used)
+
+- Use when: Agent transcripts.
+- Avoid when: Generic lists.
+- Accessibility: Status conveyed by text and icon, not color alone.
+- Motion: Status icon swaps running → done/error (haki-swap); details collapse (haki-collapse). Honors data-haki-motion. Recipes: `haki-swap`, `haki-collapse`, `haki-spin`.
+- Related: thinking-steps, chat-message
+
+Badge row with live status (running spins, error in `--ui-danger`) plus a fold-out trail.
+
+### Feedback
+
+#### Alert
+
+Inline, persistent message with success, warning, or danger tone.
+
+```tsx
+import { Alert } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/alert`. Svelte: `import { Alert } from "@hakistudio/hakiui/svelte";`.
+
+**Alert** props:
+- `className?`: `string`
+- `onClose?`: `(() => void)`
+- `radius?`: `Radius`
+- `title?`: `string`
+- `variant?`: `AlertVariant` (default info)
+
+- Use when: Form-level errors, page notices, inline confirmations.
+- Avoid when: Transient confirmations; use Toast.
+- Accessibility: role="alert"; status colors meet AA on their tinted surface.
+- Motion: Enters with haki-rise; dismiss plays the rise exit (--haki-duration-exit, ease-in) before onClose. Honors data-haki-motion. Recipes: `haki-rise`.
+- Related: toast, badge
+
+`onClose` present ⇒ close button shown.
+
+#### Progress
+
+Determinate or indeterminate progress bar.
+
+```tsx
+import { Progress } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/progress`. Svelte: `import { Progress } from "@hakistudio/hakiui/svelte";`.
+
+**Progress** props:
+- `className?`: `string`
+- `color?`: `ProgressColor` (default primary)
+- `indeterminate?`: `boolean` (default false)
+- `label?`: `string`
+- `radius?`: `Radius` (default full)
+- `showValue?`: `boolean` (default false)
+- `size?`: `"sm" | "md" | "lg"` (default md)
+- `value?`: `number` (default 0)
+
+- Use when: Uploads, multi-step jobs.
+- Avoid when: Unknown short waits; use Spinner.
+- Accessibility: role="progressbar" with value.
+- Motion: Value width eases on --haki-duration-slow ease-out; indeterminate bar sweeps (haki-indeterminate, stops under motion none). Honors data-haki-motion. Recipes: `haki-indeterminate`.
+- Related: spinner, skeleton
+
+#### Skeleton
+
+Placeholder shape while content loads.
+
+```tsx
+import { Skeleton } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/skeleton`. Svelte: `import { Skeleton } from "@hakistudio/hakiui/svelte";`.
+
+**Skeleton** props:
+- `className?`: `string`
+- `height?`: `string | number`
+- `loaded?`: `boolean` (default false)
+- `radius?`: `Radius` (default md)
+- `variant?`: `"rect" | "text" | "circle"` (default rect)
+- `width?`: `string | number`
+
+- Use when: Known layouts that are loading.
+- Avoid when: Unknown content shape; use Spinner.
+- Accessibility: aria-hidden.
+- Motion: Pulses while loading (off under reduced/none); with loaded=true the content fades in (haki-fade). Honors data-haki-motion. Recipes: `haki-fade`.
+- Related: spinner, progress
+
+#### Spinner
+
+Indeterminate loading indicator.
+
+```tsx
+import { Spinner } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/spinner`. Svelte: `import { Spinner } from "@hakistudio/hakiui/svelte";`.
+
+**Spinner** props:
+- `className?`: `string`
+- `color?`: `"primary" | "current"` (default primary)
+- `done?`: `boolean` (default false)
+- `label?`: `string` (default Loading)
+- `size?`: `"sm" | "md" | "lg"` (default md)
+
+- Use when: Short waits.
+- Avoid when: Page-level loads with known layout; use Skeleton.
+- Accessibility: Pair with visible or sr-only text.
+- Motion: Rotates with haki-spin (tokenized, stops under none); done=true swaps to a drawn check. Honors data-haki-motion. Recipes: `haki-spin`, `haki-swap`, `haki-draw`.
+- Related: skeleton, progress
+
+#### ToastProvider
+
+Transient notification via ToastProvider and useToast.
+
+```tsx
+import { ToastProvider } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/toast`. Svelte: `import { Toast } from "@hakistudio/hakiui/svelte";`.
+
+**ToastProvider** props:
+- `position?`: `"top-right" | "top-left" | "bottom-right" | "bottom-left"` (default bottom-right)
+- `radius?`: `Radius`
+
+- Use when: Confirmations that need no action.
+- Avoid when: Errors the user must act on; use Alert.
+- Accessibility: role="status" region; dismiss button labelled.
+- Motion: Toast rises in from its edge (haki-rise, data-from); on dismiss it exits and its slot collapses so the stack reflows smoothly. Honors data-haki-motion. Recipes: `haki-rise`, `haki-collapse`.
+- Related: alert
+
+```tsx
+<ToastProvider position="bottom-right"><App /></ToastProvider>
+// in a component:
+const { toast, dismiss } = useToast();
+const id = toast({ title: "Saved", variant: "success" }); // returns id
+// dismiss(id) to close early
+```
+`ToastProvider` works without `HakiProvider`; it reads the stylesheet's theme tokens.
+
+### Inputs
+
+#### Autocomplete
+
+Text field with a filtered option list (combobox).
+
+```tsx
+import { Autocomplete } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/autocomplete`. Svelte: `import { Autocomplete } from "@hakistudio/hakiui/svelte";`.
+
+**Autocomplete** props:
+- `options`: `AutocompleteOption[]`
+- `className?`: `string`
+- `defaultValue?`: `string`
+- `disabled?`: `boolean` (default false)
+- `emptyMessage?`: `string` (default No options found)
+- `label?`: `string`
+- `onChange?`: `((value: string) => void)`
+- `onInputChange?`: `((value: string) => void)`
+- `placeholder?`: `string` (default Search...)
+- `radius?`: `Radius`
+- `size?`: `"sm" | "md" | "lg"` (default md)
+- `value?`: `string`
+
+- Use when: Large option sets where users know what they are looking for.
+- Avoid when: Short fixed lists; use Dropdown.
+- Accessibility: combobox/listbox roles, arrow-key navigation, Enter to select, Escape to close.
+- Motion: List pops in from the input with haki-pop (scale --haki-scale-enter, ease-out) and exits faster with ease-in; options stagger by --haki-duration-stagger. Honors data-haki-motion. Recipes: `haki-pop-t`, `haki-stagger`.
+- Related: dropdown, input
+
+#### Calendar
+
+Month grid for viewing and picking a day.
+
+```tsx
+import { Calendar } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/calendar`. Svelte: `import { Calendar } from "@hakistudio/hakiui/svelte";`.
+
+**Calendar** props:
+- `radius?`: `Radius`
+
+- Use when: Standalone date display or inside DatePicker.
+- Avoid when: Form fields; use DatePicker.
+- Accessibility: Day buttons are focusable; selected day exposes aria-selected.
+- Motion: Month grid slides in the navigation direction (haki-page-next / haki-page-prev); day buttons press. Honors data-haki-motion. Recipes: `haki-page-next`, `haki-page-prev`, `haki-press`.
+- Related: date-picker
+
+Uncontrolled month view with internal selection — demo/decorative only. For
+a form field use `DatePicker`.
+
+#### Checkbox
+
+Binary or multi-select choice.
+
+```tsx
+import { Checkbox } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/checkbox`. Svelte: `import { Checkbox } from "@hakistudio/hakiui/svelte";`.
+
+**Checkbox** props:
+- `checked`: `boolean`
+- `onChange`: `(val: boolean) => void`
+- `radius?`: `Radius`
+
+- Use when: Independent options.
+- Avoid when: Immediate on/off settings; use Switch.
+- Accessibility: Real input is visually hidden but keyboard focusable; focus ring is shown on the box.
+- Motion: Checkmark and selected gradient cross-fade in the shared semantic CSS. Honors data-haki-motion. Recipes: `haki-draw`.
+- Related: radio, switch
+
+Controlled only. Label is `children`. No `onCheckedChange`, `label`,
+`indeterminate`, `disabled`.
+```tsx
+<Checkbox checked={agree} onChange={setAgree}>I agree to the terms</Checkbox>
+```
+
+#### DatePicker
+
+Single-date field with a calendar popover.
+
+```tsx
+import { DatePicker } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/date-picker`. Svelte: `import { DatePicker } from "@hakistudio/hakiui/svelte";`.
+
+**DatePicker** props:
+- `className?`: `string`
+- `clearable?`: `boolean` (default false)
+- `defaultValue?`: `Date | null` (default null)
+- `disabled?`: `boolean` (default false)
+- `formatValue?`: `((date: Date) => string)` (default (date: Date) =>
+  date.toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  }))
+- `label?`: `string`
+- `maxDate?`: `Date`
+- `minDate?`: `Date`
+- `onChange?`: `((date: Date | null) => void)`
+- `placeholder?`: `string` (default Pick a date)
+- `radius?`: `Radius`
+- `size?`: `"sm" | "md" | "lg"` (default md)
+- `value?`: `Date | null`
+
+- Use when: Form dates.
+- Avoid when: Ranges (not supported).
+- Accessibility: Trigger is a button, popover closes on Escape.
+- Motion: Popover pops from the field (haki-pop), months slide by direction, exit is shorter with ease-in. Honors data-haki-motion. Recipes: `haki-pop-t`, `haki-page-next`, `haki-page-prev`.
+- Related: calendar, input
+
+Single date only; no range.
+
+#### Document Editor
+
+A lightweight rich-text and template document editor with a formatting toolbar, paper canvas, zoom, and live word count.
+
+```tsx
+import { DocumentEditorTool, DocumentEditor } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/document-editor`. Svelte: `import { DocumentEditor } from "@hakistudio/hakiui/svelte";`.
+
+**DocumentEditorTool** props:
+- (only native element attributes)
+
+**DocumentEditor** props:
+- `autoFocus?`: `boolean` (default false)
+- `className?`: `string`
+- `defaultValue?`: `string`
+- `documentTitle?`: `string`
+- `label?`: `string` (default Document)
+- `minHeight?`: `string | number`
+- `name?`: `string`
+- `onChange?`: `((html: string) => void)`
+- `onImageUpload?`: `((file: File) => string | Promise<string>)`
+- `placeholder?`: `string` (default Start writing…)
+- `plainText?`: `boolean` (default false)
+- `radius?`: `Radius`
+- `readOnly?`: `boolean` (default false)
+- `showCount?`: `boolean` (default true)
+- `style?`: `CSSProperties`
+- `template?`: `DocumentEditorTemplate`
+- `tools?`: `readonly DocumentEditorTool[]`
+- `value?`: `string`
+- `variant?`: `DocumentEditorVariant` (default page)
+
+- Use when: Writing long-form content (notes, reports, articles, briefs) and editing fixed-layout templates such as rendered Word documents or structured forms while preserving tables and page layout.
+- Avoid when: Short plain text such as a comment or a title; use Textarea or Input. Chat composers; use PromptInput.
+- Accessibility: The writing surface is a multiline textbox with an accessible name. The toolbar is one Tab stop with arrow-key, Home, and End navigation; toggles expose aria-pressed and every button has a label and shortcut hint. Escape in the toolbar returns to the document.
+- Motion: Toolbar buttons press and fade their background; the link popover slides up. Both stop in reduced motion.
+- Related: textarea, prompt-input, code-block
+
+The editor emits sanitized HTML: paragraphs, three heading levels, quotes,
+code blocks, lists, links, images, dividers, and bold, italic, underline,
+strikethrough, and inline code. Pasted or loaded HTML is reduced to that
+schema, so scripts, styles, event handlers, and `javascript:` links never
+reach the page. `onChange` receives `""` when the document is empty.
+
+Images default to inline data URLs. Pass `onImageUpload` to store files and
+return a URL. Paste, drop, and the toolbar button all use it. The print button
+opens the browser print dialog with only the document, where users can save as
+PDF.
+
+Font size is a dropdown of preset sizes (12 to 48 px). It sizes the selected
+text, or the current paragraph when nothing is selected. Other pasted sizes are
+dropped, so pasted documents keep the editor's own type scale.
+
+Pick tools with `tools`. `"|"` draws a separator, and `print` sits at the right
+end. Type `#`, `##`, `###`, `>`, `-`, `1.`, or a triple backtick followed by a
+space to format a line, or `---` followed by Enter for a divider. The ref (or
+`bind:editor` in Svelte) exposes `getHTML`, `getText`, `setHTML`, `focus`,
+`run`, and `print`.
+
+```tsx
+const [html, setHtml] = useState("<h1>Launch brief</h1><p>Goals for Q3…</p>");
+
+<DocumentEditor value={html} onChange={setHtml} className="h-[640px]" />
+<DocumentEditor
+  variant="plain"
+  name="body"
+  tools={["bold", "italic", "link", "|", "bulletList", "orderedList"]}
+  placeholder="Write a description"
+/>
+```
+
+Give the editor a height (e.g. `h-[640px]`) to scroll the page under a sticky
+toolbar. Without one, it grows with the document.
+
+For plain HTML, load hakiui.css and hakiui.js and put initial HTML inside a
+`data-haki-document-editor` element. Configure it with `data-placeholder`,
+`data-tools`, `data-variant="plain"`, `data-read-only`, `data-show-count="false"`,
+`data-name`, `data-title`, `data-template`, and `data-zoom="false"`. Edits fire
+`hakiui:change` with `detail.value`, and the element's `hakiDocumentEditor`
+property is the controller.
+
+Use template mode for fixed-layout documents such as rendered Word (`.docx`)
+templates, audit working papers, or table-based forms where tables, merged
+cells, headers, and page geometry must stay intact while designated regions
+remain directly editable (`contenteditable="true"` or a custom
+`editableSelector`):
+
+- **React**: pass `template={{ content, actions, toolbarLabel, editableSelector, zoomLevels }}`.
+- **Svelte**: pass `template` (or `template={{ ... }}`) and put the layout in the default slot (and optional extra controls in `slot="actions"`).
+- **HTML**: add `data-template` to `[data-haki-document-editor]`.
+
+In template mode, HakiUI provides the full sticky document toolbar (undo, redo,
+text style, font size, bold, italic, underline, strikethrough, inline code,
+link, lists, quote, code block, alignment, image, divider, clear formatting, and
+print by default, customizable via `tools`), active-state synchronization,
+keyboard shortcuts, roving-tabindex toolbar navigation, optional zoom selector
+(`zoomLevels`), single-paragraph Enter line breaks, and plain-text paste.
+Setting `readOnly` hides the formatting tools while keeping optional actions or
+zoom.
+
+Use `plainText` in React, Svelte, or `data-plain-text` in HTML when the document
+stores strings. The editor preserves line breaks and offers undo and redo.
+Its value, change events, and form field carry plain text.
+
+#### Dropdown
+
+Select control with a styled option menu.
+
+```tsx
+import { Dropdown } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/dropdown`. Svelte: `import { Dropdown } from "@hakistudio/hakiui/svelte";`.
+
+**Dropdown** props:
+- `options`: `DropdownOption[]`
+- `align?`: `"start" | "end"` (default start)
+- `aria-label?`: `string`
+- `className?`: `string`
+- `defaultValue?`: `string`
+- `disabled?`: `boolean` (default false)
+- `label?`: `string`
+- `onChange?`: `((value: string) => void)`
+- `placeholder?`: `string` (default Select an option)
+- `radius?`: `Radius`
+- `size?`: `"sm" | "md" | "lg"` (default md)
+- `value?`: `string`
+
+- Use when: Choosing one of 3-15 options.
+- Avoid when: Long searchable lists; use Autocomplete.
+- Accessibility: Keyboard operable; selected option is marked.
+- Motion: Menu pops from the trigger (haki-pop: scale + blur from --haki-scale-enter/--haki-blur-enter) and exits faster; chevron rotates. Honors data-haki-motion. Recipes: `haki-pop-t`, `haki-stagger`.
+- Related: autocomplete, menu
+
+Single-select, string values only. No `multiple`, no `<option>` children.
+```tsx
+<Dropdown label="Role" placeholder="Choose…" options={[{label:"Admin",value:"admin"},{label:"Viewer",value:"viewer"}]} value={role} onChange={setRole} />
+```
+
+#### Input
+
+Single-line field with labels, adornments and a money variant.
+
+```tsx
+import { Input } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/input`. Svelte: `import { Input } from "@hakistudio/hakiui/svelte";`.
+
+**Input** props:
+- `currencies?`: `readonly string[]` (default ["USD", "IDR", "EUR", "GBP", "JPY", "SGD"])
+- `currency?`: `string`
+- `currencyLabel?`: `string` (default Currency)
+- `currencyName?`: `string`
+- `defaultCurrency?`: `string`
+- `description?`: `ReactNode`
+- `endContent?`: `ReactNode`
+- `errorMessage?`: `ReactNode`
+- `isInvalid?`: `boolean` (default false)
+- `label?`: `string`
+- `labelPlacement?`: `"top" | "left" | "inside" | "border"` (default top)
+- `onCurrencyChange?`: `((currency: string) => void)`
+- `radius?`: `Radius`
+- `size?`: `"sm" | "md" | "lg"` (default md)
+- `startContent?`: `ReactNode`
+- `variant?`: `"text" | "money"`
+
+- Use when: Single-line text or monetary amounts with currency selection.
+- Avoid when: Multi-line text; use Textarea.
+- Accessibility: Label is associated with the control; error text is announced.
+- Motion: Border and ring transition on --haki-duration-fast; password toggle presses. Honors data-haki-motion. Recipes: `color`, `haki-press`.
+- Related: textarea, search-field, otp-input
+
+- Owns its filled field shell, label, adornments and helper. Use `label` and `description` rather than adding a second field shell.
+- Default heights: `sm` 32px, `md` 36px, `lg` 40px. All use 14/20px text, 10px corners and a neutral inset hover/focus ring.
+- `isInvalid` or `aria-invalid="true"` applies the error surface. `errorMessage` replaces `description` while invalid. Native `required` and browser validation remain unchanged.
+- Labels, descriptions and errors are associated automatically. Supplied `id` and `aria-describedby` values are preserved.
+- `type="password"` includes an accessible Show/Hide password button. Disabling the field also disables the toggle.
+- `className` still targets the inner input. Use theme tokens and `radius` to customize the shell.
+- Svelte provides named `startContent` and `endContent` slots for adornments.
+```tsx
+<Input label="Email" type="email" required description="Use your work email." />
+<Input label="Email" isInvalid errorMessage="Enter a valid email." />
+<Input label="Password" type="password" description="At least 8 characters" />
+```
+There is no `Textarea` component. For multiline text use a native textarea styled with `haki-input` and an explicit height.
+
+
+### Money
+
+Use `variant="money"` for amounts such as `1,250.50`. The amount uses commas for thousands and a period for decimals. Editing and form submission use the formatted amount string. Remove the commas when storing a decimal string. Currency selection keeps the amount as entered.
+
+```tsx
+<Input variant="money" label="Amount" name="amount" defaultValue="1250.50"
+  currencies={["USD", "IDR", "EUR"]} defaultCurrency="IDR" currencyName="currency" />
+```
+
+In React, use `currency` with `onCurrencyChange` to control the selector. In Svelte, use `bind:currency` and `bind:value` to read and update both fields. The default currency options are USD, IDR, EUR, GBP, JPY, and SGD. The first option is selected by default.
+
+For plain HTML, use a text input with `data-haki-input-money` and Dropdown markup with the `haki-input__currency` class. Add a hidden field with `data-haki-dropdown-input` to submit the selected currency. Load `hakiui.js` for formatting and menu interaction.
+
+#### OtpInput
+
+Segmented one-time-code entry.
+
+```tsx
+import { OtpInput } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/otp-input`. Svelte: `import { OtpInput } from "@hakistudio/hakiui/svelte";`.
+
+**OtpInput** props:
+- `onChange`: `(value: string) => void`
+- `value`: `string`
+- `autoFocus?`: `boolean` (default false)
+- `className?`: `string`
+- `disabled?`: `boolean` (default false)
+- `groups?`: `number[]` (default [])
+- `label?`: `string` (default One-time code)
+- `length?`: `number` (default 6)
+- `mode?`: `"numeric" | "alphanumeric"` (default numeric)
+- `onComplete?`: `((value: string) => void)`
+- `radius?`: `Radius` (default md)
+- `size?`: `"sm" | "md" | "lg"` (default md)
+
+- Use when: Verification codes.
+- Avoid when: General numeric input.
+- Accessibility: Each cell is labelled; paste fills all cells.
+- Motion: Cells settle in with --haki-ease-bounce when filled (haki-cell, data-filled). Honors data-haki-motion. Recipes: `haki-cell`.
+- Related: input
+
+Paste fills every cell; Backspace walks back; arrows move.
+
+#### Radio
+
+Single choice from a small set.
+
+```tsx
+import { Radio } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/radio`. Svelte: `import { Radio } from "@hakistudio/hakiui/svelte";`.
+
+**Radio** props:
+- `checked`: `boolean`
+- `onChange`: `() => void`
+
+- Use when: Mutually exclusive options.
+- Avoid when: Long lists; use Dropdown.
+- Accessibility: Real input is visually hidden but focusable; focus ring on the dot.
+- Motion: Inner dot scales in with --haki-ease-standard. Honors data-haki-motion. Recipes: `haki-dot`, `haki-press`.
+- Related: checkbox, switch
+
+No group component — render one `Radio` per option:
+```tsx
+{["Monthly","Yearly"].map(p => <Radio key={p} checked={plan===p} onChange={() => setPlan(p)}>{p}</Radio>)}
+```
+
+#### SearchField
+
+Search field with an icon and a clear button.
+
+```tsx
+import { SearchField } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/search-field`. Svelte: `import { SearchField } from "@hakistudio/hakiui/svelte";`.
+
+**SearchField** props:
+- `description?`: `ReactNode`
+- `endContent?`: `ReactNode`
+- `errorMessage?`: `ReactNode`
+- `isInvalid?`: `boolean`
+- `label?`: `string`
+- `labelPlacement?`: `"top" | "left" | "inside" | "border"`
+- `onClear?`: `(() => void)`
+- `radius?`: `Radius`
+- `size?`: `"sm" | "md" | "lg"`
+
+- Use when: Filtering a list or page.
+- Avoid when: General text; use Input.
+- Accessibility: Clear button is labelled. The field uses type=search.
+- Motion: Ring transitions on --haki-duration-fast; clear button presses. Honors data-haki-motion. Recipes: `haki-press`.
+- Related: input, autocomplete
+
+#### Slider
+
+Single-thumb range control.
+
+```tsx
+import { Slider } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/slider`. Svelte: `import { Slider } from "@hakistudio/hakiui/svelte";`.
+
+**Slider** props:
+- `className?`: `string`
+- `defaultValue?`: `number` (default 0)
+- `disabled?`: `boolean` (default false)
+- `formatValue?`: `((value: number) => string)` (default (v) => String(v))
+- `label?`: `string`
+- `max?`: `number` (default 100)
+- `min?`: `number` (default 0)
+- `onChange?`: `((value: number) => void)`
+- `showValue?`: `boolean` (default false)
+- `size?`: `"sm" | "md"` (default md)
+- `step?`: `number` (default 1)
+- `value?`: `number`
+
+- Use when: Continuous values like volume.
+- Avoid when: Precise numeric entry; use Stepper.
+- Accessibility: Native range input with label and value.
+- Motion: Thumb grows while dragging; value bubble pops above it (haki-pop). Honors data-haki-motion. Recipes: `haki-pop`.
+- Related: stepper
+
+Single thumb only.
+
+#### Stepper
+
+Numeric input with plus and minus buttons.
+
+```tsx
+import { Stepper } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/stepper`. Svelte: `import { Stepper } from "@hakistudio/hakiui/svelte";`.
+
+**Stepper** props:
+- `aria-label?`: `string`
+- `className?`: `string`
+- `defaultValue?`: `number` (default 0)
+- `disabled?`: `boolean` (default false)
+- `formatValue?`: `((value: number) => string)` (default (v) => String(v))
+- `label?`: `string`
+- `labelPlacement?`: `"top" | "left"` (default top)
+- `max?`: `number`
+- `min?`: `number` (default -Infinity)
+- `onChange?`: `((value: number) => void)`
+- `radius?`: `Radius`
+- `size?`: `"sm" | "md" | "lg"` (default md)
+- `step?`: `number` (default 1)
+- `value?`: `number`
+
+- Use when: Quantities.
+- Avoid when: Wide ranges; use Slider.
+- Accessibility: Buttons labelled; input respects min/max.
+- Motion: Value rolls in on change (haki-num-in); buttons press. Honors data-haki-motion. Recipes: `haki-num-in`, `haki-press`.
+- Related: slider, input
+
+This is a quantity stepper, NOT a multi-step wizard progress indicator.
+Build a wizard indicator from `Badge` / `Progress` if you need one.
+
+#### Switch
+
+Immediate on/off toggle.
+
+```tsx
+import { Switch } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/switch`. Svelte: `import { Switch } from "@hakistudio/hakiui/svelte";`.
+
+**Switch** props:
+- `checked`: `boolean`
+- `onChange`: `(val: boolean) => void`
+- `aria-label?`: `string`
+- `size?`: `"sm" | "md" | "lg"` (default md)
+- `variant?`: `"default" | "appearance"` (default default)
+
+- Use when: Settings that apply instantly.
+- Avoid when: Form choices submitted later; use Checkbox.
+- Accessibility: Real input is visually hidden but focusable; focus ring on the track.
+- Motion: Thumb slides with --haki-ease-standard over a gradient selected track. Honors data-haki-motion. Recipes: `haki-thumb`.
+- Related: checkbox, radio
+
+No label prop; put text beside it in a flex row.
+
+#### TagGroup
+
+A row of selectable tags, single or multiple.
+
+```tsx
+import { TagGroup } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/tag-group`. Svelte: `import { TagGroup } from "@hakistudio/hakiui/svelte";`.
+
+**TagGroup** props:
+- `options`: `TagOption[]`
+- `className?`: `string`
+- `defaultValue?`: `string[]` (default [])
+- `label?`: `string`
+- `onChange?`: `((value: string[]) => void)`
+- `selectionMode?`: `"single" | "multiple"` (default multiple)
+- `value?`: `string[]`
+
+- Use when: Filters and short multi-select sets.
+- Avoid when: Long lists; use Dropdown or Autocomplete.
+- Accessibility: Group or radiogroup; each tag is a toggle button.
+- Motion: Selected check slides open; tags press. Honors data-haki-motion. Recipes: `haki-press`, `haki-collapse-x`.
+- Related: chip, checkbox
+
+#### Textarea
+
+Multi-line text field with the same filled shell as Input.
+
+```tsx
+import { Textarea } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/textarea`. Svelte: `import { Textarea } from "@hakistudio/hakiui/svelte";`.
+
+**Textarea** props:
+- `description?`: `ReactNode`
+- `errorMessage?`: `ReactNode`
+- `isInvalid?`: `boolean` (default false)
+- `label?`: `string`
+- `radius?`: `Radius`
+- `size?`: `"sm" | "md" | "lg"` (default md)
+
+- Use when: Notes, descriptions, messages outside a chat composer.
+- Avoid when: Chat prompts; use PromptInput. Single-line values; use Input.
+- Accessibility: Label is associated with the textarea; error text is announced.
+- Motion: Ring transitions on --haki-duration-fast. Honors data-haki-motion. Recipes: `color`.
+- Related: input, prompt-input
+
+### Data display
+
+#### Avatar
+
+User image with initials fallback; AvatarGroup stacks several.
+
+```tsx
+import { Avatar, AvatarGroup } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/avatar`. Svelte: `import { Avatar } from "@hakistudio/hakiui/svelte";`.
+
+**Avatar** props:
+- `alt?`: `string`
+- `className?`: `string`
+- `name?`: `string`
+- `radius?`: `Radius` (default full)
+- `size?`: `AvatarSize` (default md)
+- `src?`: `string`
+
+**AvatarGroup** props:
+- `className?`: `string`
+- `max?`: `number` (default 4)
+- `radius?`: `Radius` (default full)
+- `size?`: `AvatarSize` (default md)
+
+- Use when: Identity in lists, comments, headers.
+- Avoid when: Decorative imagery.
+- Accessibility: Pass alt or name so the avatar has an accessible label.
+- Motion: Image fades in once loaded (haki-fade). AvatarGroup: hovered avatar lifts with --haki-ease-bounce and neighbours follow (haki-lift-group). Honors data-haki-motion. Recipes: `haki-fade`, `haki-lift-group`.
+- Related: badge, chip
+
+#### Badge
+
+Small status or count label.
+
+```tsx
+import { Badge } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/badge`. Svelte: `import { Badge } from "@hakistudio/hakiui/svelte";`.
+
+**Badge** props:
+- `className?`: `string`
+- `color?`: `BadgeColor` (default primary)
+- `radius?`: `Radius` (default full)
+- `size?`: `"sm" | "md"` (default md)
+- `variant?`: `BadgeVariant` (default soft)
+
+- Use when: Statuses, counts, tags that are not interactive.
+- Avoid when: Clickable filters; use Chip.
+- Accessibility: Do not rely on color alone; include text.
+- Motion: Color and background cross-fade on --haki-duration-base; no movement. Honors data-haki-motion. Recipes: `color`.
+- Related: chip, alert
+
+Use `variant="soft"` for status pills in tables.
+
+#### Chip
+
+Compact, optionally removable or clickable token.
+
+```tsx
+import { Chip } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/chip`. Svelte: `import { Chip } from "@hakistudio/hakiui/svelte";`.
+
+**Chip** props:
+- `className?`: `string`
+- `color?`: `"primary" | "neutral"` (default neutral)
+- `disabled?`: `boolean` (default false)
+- `icon?`: `ReactNode`
+- `onClick?`: `(() => void)`
+- `onRemove?`: `(() => void)`
+- `radius?`: `Radius`
+- `selected?`: `boolean` (default false)
+- `size?`: `"sm" | "md"` (default md)
+
+- Use when: Filters, tags, selected values.
+- Avoid when: Pure status; use Badge.
+- Accessibility: Clickable chips are buttons; remove control has its own label.
+- Motion: Press feedback; selected check slides open (haki-collapse-x); removable chips play the pop exit before onRemove. Honors data-haki-motion. Recipes: `haki-press`, `haki-collapse-x`, `haki-pop`.
+- Related: badge, button
+
+An interactive tag (filter, suggestion, selected option). Renders a `<button>` when `onClick` is given; `onRemove` adds an × control. Use Badge for read-only labels.
+
+#### CodeBlock
+
+A file pane with a name, optional diff counts, and numbered source lines.
+
+```tsx
+import { CodeBlock } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/code-block`. Svelte: `import { CodeBlock } from "@hakistudio/hakiui/svelte";`.
+
+**CodeBlock** props:
+- `code`: `string`
+- `filename`: `string`
+- `added?`: `number`
+- `className?`: `string`
+- `language?`: `string`
+- `removed?`: `number`
+
+- Use when: Showing a file an agent is editing.
+- Avoid when: Editable code; this is a viewer.
+- Accessibility: The filename is the accessible name of the source.
+- Motion: No motion.
+- Related: kbd, tree
+
+#### Divider
+
+Hairline rule, with an optional centered label.
+
+```tsx
+import { Divider } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/divider`. Svelte: `import { Divider } from "@hakistudio/hakiui/svelte";`.
+
+**Divider** props:
+- `className?`: `string`
+- `orientation?`: `"horizontal" | "vertical"` (default horizontal)
+
+- Use when: Separating sections or an or choice.
+- Avoid when: Decorative boxes.
+- Accessibility: role=separator with aria-orientation.
+- Motion: No motion.
+- Related: button-group
+
+#### Kbd
+
+Keyboard shortcut hint.
+
+```tsx
+import { Kbd } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/kbd`. Svelte: `import { Kbd } from "@hakistudio/hakiui/svelte";`.
+
+**Kbd** props:
+- `className?`: `string`
+- `keys?`: `string[]`
+- `size?`: `"sm" | "md"` (default sm)
+
+- Use when: Menus, tooltips, docs.
+- Avoid when: Non-keyboard text.
+- Accessibility: Rendered as a kbd element.
+- Motion: Keycap depresses on :active (haki-keycap). Honors data-haki-motion. Recipes: `haki-keycap`.
+- Related: menu, tooltip
+
+`<Kbd keys={["⌘", "K"]} />` — one cap per key.
+
+#### Table
+
+Composable table with header, body, rows, columns, cells.
+
+```tsx
+import { Table, TableColumn, TableCell, TableRow, TableHeader, TableBody } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/table`. Svelte: `import { Table } from "@hakistudio/hakiui/svelte";`.
+
+**Table** props:
+- `className?`: `string`
+- `maxHeight?`: `string | number`
+- `radius?`: `Radius`
+- `style?`: `CSSProperties`
+- `variant?`: `"default" | "rounded"` (default default)
+
+**TableColumn** props:
+- (only native element attributes)
+
+**TableCell** props:
+- (only native element attributes)
+
+**TableRow** props:
+- (only native element attributes)
+
+**TableHeader** props:
+- (only native element attributes)
+
+**TableBody** props:
+- (only native element attributes)
+
+- Use when: Tabular records.
+- Avoid when: Layout.
+- Accessibility: Native table semantics.
+- Motion: Row hover background transition on --haki-duration-fast. Honors data-haki-motion. Recipes: `color`.
+- Related: pagination, badge
+
+```tsx
+<Table>
+  <TableHeader><TableColumn>Name</TableColumn><TableColumn>Status</TableColumn></TableHeader>
+  <TableBody>
+    {rows.map(r => <TableRow key={r.id}><TableCell>{r.name}</TableCell><TableCell><Badge color="success" variant="soft">{r.status}</Badge></TableCell></TableRow>)}
+  </TableBody>
+</Table>
+```
+`TableHeader` already renders the `<tr>` — put `TableColumn`s directly inside
+it. No sorting/selection props.
+
+### Charts
+
+#### BarChart
+
+Grouped, stacked, or layered bars for comparing categories.
+
+```tsx
+import { BarChart } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/bar-chart`. Svelte: `import { BarChart } from "@hakistudio/hakiui/svelte";`.
+
+**BarChart** props:
+- `data`: `BarChartDatum[]`
+- `series`: `ChartSeries[]`
+- `xKey`: `string`
+- `aria-label?`: `string`
+- `className?`: `string`
+- `defaultActiveIndex?`: `number`
+- `height?`: `number` (default 260)
+- `showValues?`: `boolean` (default false)
+- `stacked?`: `boolean` (default false)
+- `tooltipLabelKey?`: `string`
+- `valueFormatter?`: `((value: number) => string)` (default (value: number): string => {
+  if (!Number.isFinite(value)) return "–";
+  const abs = Math.abs(value);
+  if (abs >= 1_000_000_000) return `${trimZeros(value / 1_000_000_000)}B`;
+  if (abs >= 1_000_000) return `${trimZeros(value / 1_000_000)}M`;
+  if (abs >= 10_000) return `${trimZeros(value / 1_000)}K`;
+  return value.toLocaleString();
+})
+- `variant?`: `"default" | "layered"`
+
+- Use when: Comparing categories, 1-8 series.
+- Avoid when: More than 8 series; fold into Other or facet.
+- Accessibility: Pass aria-label. In layered mode, focus a category for its values and use the arrow keys to move between categories.
+- Motion: Bars grow from the baseline with haki-grow-y, staggered per column (--i); tooltip pops (haki-pop). Honors data-haki-motion. Recipes: `haki-grow-y`, `haki-pop`.
+- Related: line-chart, table
+
+Series colours come from `--chart-1…8`, a palette of hues derived from
+HakiUI’s primary color; don't pass `color` unless a
+one-off is required. Charts fill their container width — give the parent a
+width.
+```tsx
+<BarChart data={[{ month: "Jan", revenue: 12, cost: 8 }, …]} xKey="month" series={[{ key: "revenue", label: "Revenue" }, { key: "cost", label: "Cost" }]} height={240} />
+```
+
+Set `variant="layered"` to draw rounded bars that share an axis and overlap
+in series order. Put the larger reference series first and the measured
+series last. The active foreground bar gets a striped gradient, a marker,
+and a tooltip with the category's values. The highlight defaults to the
+HakiUI primary color. Hover, tap, or focus a category
+to inspect it. Left and Right move between categories, Home and End jump
+to either end, and Escape dismisses the tooltip.
+
+```tsx
+<BarChart
+  variant="layered"
+  data={[
+    { month: "Jul", period: "July 2026", target: 27000, sales: 12200 },
+    { month: "Aug", period: "August 2026", target: 33000, sales: 19500 },
+    { month: "Sep", period: "September 2026", target: 26300, sales: 11300 },
+  ]}
+  xKey="month"
+  series={[{ key: "target", label: "Target" }, { key: "sales", label: "Sales" }]}
+  tooltipLabelKey="period"
+  defaultActiveIndex={1}
+  aria-label="Monthly sales and targets"
+/>
+```
+
+Svelte accepts the same layered options. In HTML, load `hakiui.css` and
+`hakiui.js`, then add `"variant":"layered"` to the JSON in `data-chart` on
+a `data-haki-bar-chart` element. Both charts fit inside a dashboard card, with
+the heading and a HakiUI `Dropdown` for period selection supplied by the
+surrounding layout. Use its selected value to choose the chart data.
+
+#### ComboChart
+
+Rounded bars and a smooth line with independent axes, a period selector, and summary tiles.
+
+```tsx
+import { ComboChart } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/combo-chart`. Svelte: `import { ComboChart } from "@hakistudio/hakiui/svelte";`.
+
+**ComboChart** props:
+- `bar`: `ComboChartSeries`
+- `line`: `ComboChartSeries`
+- `aria-label?`: `string`
+- `className?`: `string`
+- `data?`: `readonly ComboChartDatum[]`
+- `defaultRange?`: `string`
+- `delta?`: `number`
+- `height?`: `number`
+- `onRangeChange?`: `((id: string) => void)`
+- `range?`: `string`
+- `ranges?`: `readonly ComboChartRange[]`
+- `tiles?`: `boolean`
+- `title?`: `string`
+- `xKey?`: `string`
+
+- Use when: Compare a count and a rate across the same periods.
+- Avoid when: Comparing magnitudes directly across the two scales.
+- Accessibility: Focus the plot and use arrow keys or Home and End. Escape clears the selection. A data table is available to screen readers.
+- Motion: Bars rise from zero and the line reveals from left to right on period changes. A brief halo highlights the active point. Honors reduced motion. Recipes: `haki-grow-y`.
+- Related: bar-chart, line-chart
+
+The default series colors use HakiUI’s primary color and nearby hues. The default orange theme adds gold, amber, coral, and red.
+
+Use one row per category. A `bar` and `line` each name a numeric key and have
+their own scale. Set `unit: "percent"` for values such as `3.7` (shown as
+3.7%). React and Svelte can also use `format` and `axisFormat` callbacks.
+Null, missing and non-finite observations are excluded from the summaries.
+Missing line values break the line. Both axes include zero.
+
+Use `ranges` for a selectable period, or `data` with a static `range` label.
+Supply `delta` as a fraction. Focus the plot and use Left/Right or Home/End
+to inspect a category. Escape clears the selection. On touch, tap a category.
+
+```tsx
+<ComboChart
+  data={[{ label: "Jan", sessions: 4200, rate: 2.4 }]}
+  bar={{ key: "sessions", label: "Sessions" }}
+  line={{ key: "rate", label: "Conversion", unit: "percent" }}
+/>
+```
+
+In HTML, load `hakiui.css` and `hakiui.js`, then set `data-haki-combo-chart` on a
+div with JSON options in `data-chart`.
+
+#### DonutChart
+
+A ring chart with a center total and a legend showing values and percentages.
+
+```tsx
+import { DonutChart } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/donut-chart`. Svelte: `import { DonutChart } from "@hakistudio/hakiui/svelte";`.
+
+**DonutChart** props:
+- `data`: `readonly RadialChartDatum[]`
+- `aria-label?`: `string`
+- `className?`: `string`
+- `height?`: `number` (default 220)
+- `showPercentages?`: `boolean` (default false)
+- `totalLabel?`: `string` (default Total)
+- `valueFormatter?`: `((value: number) => string)`
+
+- Use when: Show how a small set of categories adds up to a total.
+- Avoid when: Comparing closely sized categories. Use BarChart for precise comparisons.
+- Accessibility: Give the chart a descriptive aria-label. The total and legend are available as text.
+- Motion: Slices sweep clockwise on mount and data changes with haki-stroke-in. Reduced and disabled motion show the completed plot immediately. Recipes: `haki-stroke-in`.
+- Related: pie-chart, bar-chart
+
+The default series colors use HakiUI’s primary color and nearby hues. The default orange theme adds gold, amber, coral, and red.
+
+Pass one `{ label, value, color? }` entry per category. The center shows the
+sum of all valid values. Set `totalLabel` to name the total, and use
+`valueFormatter` in React or Svelte to format the total and legend values.
+Zero values appear in the legend with a 0% share. Negative and non-finite
+values are ignored. The plot displays “No data” when there are no positive values.
+
+```tsx
+<DonutChart
+  aria-label="Seats by status"
+  totalLabel="Seats"
+  data={[{ label: "Assigned", value: 18 }, { label: "Available", value: 6 }]}
+/>
+```
+
+In HTML, load `hakiui.css` and `hakiui.js`, then set `data-haki-donut-chart` on a
+div with JSON options in `data-chart`.
+
+#### Gauge
+
+A segmented semicircular meter with a centered value and caption.
+
+```tsx
+import { Gauge } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/gauge`. Svelte: `import { Gauge } from "@hakistudio/hakiui/svelte";`.
+
+**Gauge** props:
+- `value`: `number`
+- `aria-label?`: `string`
+- `className?`: `string`
+- `color?`: `string`
+- `label?`: `string`
+- `max?`: `number`
+- `min?`: `number`
+- `segments?`: `number`
+- `valueFormatter?`: `((value: number) => string)`
+
+- Use when: Show a single metric within a known range.
+- Avoid when: Comparing multiple values or showing trends over time.
+- Accessibility: Give the meter a label that identifies the metric. The current value and range are announced to screen readers.
+- Motion: Static.
+- Related: bar-chart, donut-chart
+
+Gauge renders a segmented semicircle with a centered value and an optional
+caption. Its default range is 0–100, displayed as a percentage. Set `min`
+and `max` for a custom range. Values outside the range are clamped. Use
+`segments` to adjust the number of wedges, `color` to customize the fill,
+and `valueFormatter` in React or Svelte to customize the readout. The fill
+defaults to the HakiUI primary color, with a tint for the remaining track.
+
+```tsx
+import { Gauge } from "@hakistudio/hakiui";
+
+<Gauge value={70.8} label="Sales Growth" />
+```
+
+Svelte exports `Gauge` from `@hakistudio/hakiui/svelte`. In HTML, load
+`hakiui.css` and `hakiui.js` and provide options as JSON.
+
+```html
+<div data-haki-gauge data-gauge='{"value":70.8,"label":"Sales Growth"}'></div>
+```
+
+Place the gauge in a card with the dashboard heading, actions, and related
+metrics when needed. The chart scales to its container width.
+
+#### LineChart
+
+Line or area chart using the --chart-1..8 palette.
+
+```tsx
+import { LineChart } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/line-chart`. Svelte: `import { LineChart } from "@hakistudio/hakiui/svelte";`.
+
+**LineChart** props:
+- `data`: `LineChartDatum[]`
+- `series`: `ChartSeries[]`
+- `xKey`: `string`
+- `area?`: `boolean` (default false)
+- `aria-label?`: `string`
+- `className?`: `string`
+- `curve?`: `"smooth" | "linear"` (default smooth)
+- `height?`: `number` (default 260)
+- `showDots?`: `boolean` (default false)
+- `valueFormatter?`: `((value: number) => string)` (default (value: number): string => {
+  if (!Number.isFinite(value)) return "–";
+  const abs = Math.abs(value);
+  if (abs >= 1_000_000_000) return `${trimZeros(value / 1_000_000_000)}B`;
+  if (abs >= 1_000_000) return `${trimZeros(value / 1_000_000)}M`;
+  if (abs >= 10_000) return `${trimZeros(value / 1_000)}K`;
+  return value.toLocaleString();
+})
+
+- Use when: Trends over time.
+- Avoid when: Few categories without order; use BarChart.
+- Accessibility: Pass aria-label; dots carry value titles.
+- Motion: Line draws left to right (haki-stroke-in, pathLength=1); area and dots fade in; tooltip pops. Honors data-haki-motion. Recipes: `haki-stroke-in`, `haki-fade`, `haki-pop`.
+- Related: bar-chart, table
+
+The default series colors use HakiUI’s primary color and nearby hues. The default orange theme adds gold, amber, coral, and red.
+
+Series colours come from `--chart-1…8` in order; don't pass `color` unless a
+one-off is required. Charts fill their container width — give the parent a
+width.
+```tsx
+<BarChart data={[{ month: "Jan", revenue: 12, cost: 8 }, …]} xKey="month" series={[{ key: "revenue", label: "Revenue" }, { key: "cost", label: "Cost" }]} height={240} />
+```
+
+#### PieChart
+
+A circular chart with proportional slices and a legend showing values and percentages.
+
+```tsx
+import { PieChart } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/pie-chart`. Svelte: `import { PieChart } from "@hakistudio/hakiui/svelte";`.
+
+**PieChart** props:
+- `data`: `readonly RadialChartDatum[]`
+- `aria-label?`: `string`
+- `className?`: `string`
+- `height?`: `number` (default 220)
+- `showPercentages?`: `boolean` (default false)
+- `valueFormatter?`: `((value: number) => string)`
+
+- Use when: Show how a small set of categories divides a whole.
+- Avoid when: Comparing closely sized categories. Use BarChart for precise comparisons.
+- Accessibility: Give the chart a descriptive aria-label. The legend lists each category, value, and share.
+- Motion: Slices sweep clockwise on mount and data changes with haki-stroke-in. Reduced and disabled motion show the completed plot immediately. Recipes: `haki-stroke-in`.
+- Related: donut-chart, bar-chart
+
+The default series colors use HakiUI’s primary color and nearby hues. The default orange theme adds gold, amber, coral, and red.
+
+Pass one `{ label, value, color? }` entry per category. The chart uses the
+theme's `--chart-1` through `--chart-8` palette by default. Zero values appear
+in the legend with a 0% share. Negative and non-finite values are ignored.
+The plot displays “No data” when there are no positive values.
+
+```tsx
+<PieChart
+  aria-label="Visits by channel"
+  data={[{ label: "Organic search", value: 60 }, { label: "Direct", value: 40 }]}
+/>
+```
+
+In HTML, load `hakiui.css` and `hakiui.js`, then set `data-haki-pie-chart` on a
+div with JSON options in `data-chart`.
+
+### Navigation
+
+#### Breadcrumbs
+
+Path of ancestors leading to the current page.
+
+```tsx
+import { Breadcrumbs } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/breadcrumbs`. Svelte: `import { Breadcrumbs } from "@hakistudio/hakiui/svelte";`.
+
+**Breadcrumbs** props:
+- `items`: `BreadcrumbItem[]`
+- `className?`: `string`
+- `separator?`: `ReactNode`
+
+- Use when: Hierarchies three or more levels deep.
+- Avoid when: Flat apps; use Tabs or Sidebar.
+- Accessibility: nav landmark with aria-current on the last item.
+- Motion: Link color transition on --haki-duration-fast. Honors data-haki-motion. Recipes: `color`.
+- Related: sidebar, tabs
+
+Last item renders as the current page.
+
+#### Pagination
+
+Page switcher with previous/next.
+
+```tsx
+import { Pagination } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/pagination`. Svelte: `import { Pagination } from "@hakistudio/hakiui/svelte";`.
+
+**Pagination** props:
+- `onChange`: `(page: number) => void`
+- `page`: `number`
+- `total`: `number`
+- `size?`: `PaginationSize` (default md)
+
+- Use when: Paged tables and lists.
+- Avoid when: Infinite feeds.
+- Accessibility: Current page marked with aria-current.
+- Motion: Active page pill slides between pages (haki-indicator); buttons press. Honors data-haki-motion. Recipes: `haki-indicator`, `haki-press`.
+- Related: table
+
+#### Sidebar
+
+Collapsible app navigation with sections and items.
+
+```tsx
+import { Sidebar, SidebarSection, SidebarItem } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/sidebar`. Svelte: `import { Sidebar } from "@hakistudio/hakiui/svelte";`.
+
+**Sidebar** props:
+- `aria-label?`: `string` (default Sidebar)
+- `className?`: `string`
+- `collapsed?`: `boolean` (default false)
+- `footer?`: `ReactNode`
+- `header?`: `ReactNode`
+- `onCollapsedChange?`: `((collapsed: boolean) => void)`
+- `width?`: `number` (default 260)
+
+**SidebarSection** props:
+- `action?`: `ReactNode`
+- `title?`: `string`
+
+**SidebarItem** props:
+- `actions?`: `ReactNode`
+- `active?`: `boolean` (default false)
+- `href?`: `string`
+- `icon?`: `ReactNode`
+- `meta?`: `ReactNode`
+- `onClick?`: `(() => void)`
+- `radius?`: `Radius`
+
+- Use when: App shells.
+- Avoid when: Marketing pages.
+- Accessibility: nav landmark; toggle reports aria-expanded.
+- Motion: Width animates on --haki-duration-base ease-out; labels fade (haki-fade); toggle icon swaps. Honors data-haki-motion. Recipes: `haki-swap`, `haki-fade`.
+- Related: breadcrumbs, drawer
+
+The AI app-shell column: brand/new-chat in `header`, grouped history (Pinned / Today / Yesterday…) as sections, account in `footer`. Passing `onCollapsedChange` shows the collapse toggle; collapsed = 56px icon rail. Put a `Menu` in `actions` for rename / pin / delete.
+```tsx
+<Sidebar header={<Button size="sm" variant="outline" className="w-full"><Plus size={14} /> New chat</Button>} footer={<Avatar name="Kai Ito" size="sm" />} collapsed={collapsed} onCollapsedChange={setCollapsed}>
+  <SidebarSection title="Pinned">
+    <SidebarItem icon={<Pin size={14} />} active meta="Today">Q3 revenue summary</SidebarItem>
+  </SidebarSection>
+</Sidebar>
+```
+
+#### Tabs
+
+Underline or segmented tabs with keyboard support.
+
+```tsx
+import { Tabs } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/tabs`. Svelte: `import { Tabs } from "@hakistudio/hakiui/svelte";`.
+
+**Tabs** props:
+- `items`: `{ id: string; label: ReactNode; content: ReactNode; }[]`
+- `onChange?`: `((id: string) => void)`
+- `radius?`: `Radius` (default md)
+- `size?`: `TabsSize` (default md)
+- `value?`: `string`
+- `variant?`: `TabsVariant` (default underline)
+
+- Use when: Switching peer views.
+- Avoid when: Sequential steps.
+- Accessibility: tablist/tab/tabpanel roles with roving tabindex and arrow keys.
+- Motion: Underline bar / segmented pill slides to the active tab (haki-indicator); panel fades in. Honors data-haki-motion. Recipes: `haki-indicator`, `haki-fade`.
+- Related: accordion, breadcrumbs
+
+Uncontrolled; first item active. No `value`/`onChange`, no `TabsList`/
+`TabsTrigger`/`TabsContent` sub-components.
+```tsx
+<Tabs variant="segmented" items={[{ id: "overview", label: "Overview", content: <Overview /> }, { id: "settings", label: "Settings", content: <Settings /> }]} />
+```
+
+`variant`: `"underline"` (default) or `"segmented"`.
+`size`: `"sm"`, `"md"` (default), or `"lg"`.
+`radius`: `"none"`, `"sm"`, `"md"` (default), `"lg"`, or `"full"` for segmented tabs.
+
+#### Tree
+
+Expandable folders and nested items with guides, selection, and keyboard navigation.
+
+```tsx
+import { Tree } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/tree`. Svelte: `import { Tree } from "@hakistudio/hakiui/svelte";`.
+
+**Tree** props:
+- `items`: `TreeNode[]`
+- `className?`: `string`
+- `defaultExpandedIds?`: `readonly string[]`
+- `defaultValue?`: `string`
+- `expandedIds?`: `readonly string[]`
+- `label?`: `string` (default Tree)
+- `onChange?`: `((id: string) => void)`
+- `onExpandedChange?`: `((ids: string[]) => void)`
+- `value?`: `string`
+
+- Use when: Project files and nested navigation beside a workspace.
+- Avoid when: A flat list of pages; use Sidebar.
+- Accessibility: Tab enters the tree. Arrow keys navigate, expand, and collapse; Home and End jump to visible endpoints, typing finds a label, and Space selects. Collapsed descendants are removed from keyboard navigation.
+- Motion: Branches transition their height, opacity, and blur; chevrons rotate. Branch motion stops in reduced motion. Recipes: `haki-collapse`.
+- Related: sidebar, code-block
+
+Each node needs a unique, stable ID. Click a row to select it and toggle its
+branch. The chevron toggles the branch while keeping the current selection.
+Use arrows to navigate and expand or collapse, or Space to select the focused
+item.
+
+`defaultExpandedIds` sets the initial open folders. Omit it to start with all
+folders open, or pass `[]` to start closed. For external controls, use
+`expandedIds` and `onExpandedChange` together.
+
+```tsx
+<Tree
+  label="Project files"
+  items={[{ id: "src", label: "src", children: [{ id: "app", label: "app.tsx" }] }]}
+  defaultExpandedIds={["src"]}
+/>
+```
+
+For plain HTML, load hakiui.css and hakiui.js and use a `data-haki-tree` element with
+JSON in `data-tree-items`. Use `data-tree-expanded` for initial open IDs
+and `data-tree-value` for selection. Selection fires `hakiui:change` with
+`detail.value`. Expansion fires `hakiui:expand` with `detail.ids`.
+
+#### WorkflowStepper
+
+Progress through a multi-step workflow with numbered, dot, or segmented indicators.
+
+```tsx
+import { WorkflowStepper } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/workflow-stepper`. Svelte: `import { WorkflowStepper } from "@hakistudio/hakiui/svelte";`.
+
+**WorkflowStepper** props:
+- `steps`: `readonly WorkflowStep[]`
+- `activeStep?`: `number`
+- `aria-label?`: `string` (default Progress)
+- `className?`: `string`
+- `defaultActiveStep?`: `number` (default 0)
+- `interactive?`: `boolean` (default false)
+- `onStepChange?`: `((index: number) => void)`
+- `orientation?`: `"horizontal" | "vertical"` (default horizontal)
+- `variant?`: `"numbered" | "dots" | "segments"` (default numbered)
+
+- Use when: Onboarding, checkout, and other ordered workflows.
+- Avoid when: Continuous progress without distinct steps. Use Progress.
+- Accessibility: Ordered list with the current step identified and optional keyboard-operable step buttons.
+- Motion: Connectors fill and indicators transition as the active step changes. Honors reduced motion.
+- Related: stepper, progress, tabs
+
+Use WorkflowStepper to show the current position in an ordered workflow. Steps before the active index are completed. Steps after it are upcoming.
+
+```tsx
+<WorkflowStepper
+  steps={[{ label: "Account" }, { label: "Profile" }, { label: "Review" }]}
+  defaultActiveStep={1}
+  interactive
+/>
+```
+
+- Set `orientation` to `horizontal` or `vertical`. Set `variant` to `numbered`, `dots`, or `segments`.
+- Use `activeStep` with `onStepChange` to control the active index. Pass the number of steps to show a completed workflow.
+- Enable `interactive` for selectable steps. Set `disabled` on individual steps to keep those buttons unavailable.
+- In plain HTML, use `data-haki-workflow-stepper` and set `data-active-step` to the initial index. Use buttons for selectable steps. Selection emits `hakiui:change` with `detail.activeStep`.
+
+### Actions
+
+#### Button
+
+Primary interactive control with primary, gradient, secondary, outline, and ghost variants. Primary is the solid brand color; gradient blends brand colors with an adjustable start, end, and direction.
+
+```tsx
+import { Button } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/button`. Svelte: `import { Button } from "@hakistudio/hakiui/svelte";`.
+
+**Button** props:
+- `download?`: `string | boolean`
+- `gradientDirection?`: `string | number`
+- `gradientFrom?`: `string`
+- `gradientTo?`: `string`
+- `href?`: `string`
+- `radius?`: `Radius`
+- `rel?`: `string`
+- `size?`: `"sm" | "md" | "lg"` (default md)
+- `status?`: `"idle" | "loading" | "success"` (default idle)
+- `target?`: `HTMLAttributeAnchorTarget`
+- `variant?`: `ButtonVariant` (default primary)
+
+- Use when: Any user-triggered action.
+- Avoid when: Navigation to another page; use a link.
+- Accessibility: Native button, visible focus ring, label color auto-contrasts the brand color via --ui-on-primary.
+- Motion: Press scales to --haki-press-scale with a restrained ease. status="loading|success" opens a leading slot (haki-collapse-x) and swaps spinner to a drawn check (haki-swap + haki-draw). Honors data-haki-motion. Recipes: `haki-press`, `haki-swap`, `haki-draw`, `haki-collapse-x`.
+- Related: chip, menu
+
+- `primary` solid brand fill; label colour is `var(--ui-on-primary)` (auto near-black or white for contrast). `secondary` 12% brand tint, brand
+  text. `outline` hairline border, text colour. `ghost` no border, hover fill.
+- Heights: sm 32px, md 36px, lg 40px. Has press-bounce animation built in.
+- There is NO `destructive`, `link`, `icon`, `default` variant and NO
+  `asChild`, `isLoading`, `leftIcon` prop. For an icon button:
+  `<Button variant="ghost" size="sm" aria-label="Close"><X size={16} /></Button>`.
+- Loading: `<Button disabled><Spinner size="sm" color="current" /> Saving…</Button>`.
+- Destructive action: keep `variant="primary"` or `outline`; do not invent red.
+```tsx
+<Button variant="primary">Continue</Button>
+<Button variant="outline" size="sm">Cancel</Button>
+<Button variant="ghost" onClick={…}><Plus size={16} /> Add</Button>
+```
+
+`variant="primary"` (the default) is the solid brand color.
+`variant="gradient"` blends the theme's primary and gradient colors from top to
+bottom. Set `gradientFrom`, `gradientTo`, and `gradientDirection` (degrees, or
+any CSS direction such as `"to right"`) to change it. Unset values fall back
+to the theme.
+
+```tsx
+<Button variant="gradient">Get started</Button>
+<Button variant="gradient" gradientFrom="#7C3AED" gradientTo="#EC4899" gradientDirection={135}>
+  Upgrade
+</Button>
+```
+
+Every gradient button reads `--haki-btn-gradient-from`, `--haki-btn-gradient-to`,
+and `--haki-btn-gradient-angle`. Set them on `:root` (or any wrapper) to retheme
+all gradient buttons at once, or on one element in plain HTML:
+
+```html
+<button class="haki-btn haki-btn--gradient"
+  style="--haki-btn-gradient-from:#7C3AED; --haki-btn-gradient-to:#EC4899; --haki-btn-gradient-angle:135deg">
+  Upgrade
+</button>
+```
+
+The label stays white. With light gradient colors, set a darker `color` for contrast.
+
+#### ButtonGroup
+
+Joins sibling buttons into one segmented control.
+
+```tsx
+import { ButtonGroup } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/button-group`. Svelte: `import { ButtonGroup } from "@hakistudio/hakiui/svelte";`.
+
+**ButtonGroup** props:
+- `aria-label?`: `string`
+- `className?`: `string`
+
+- Use when: A small set of related actions.
+- Avoid when: Unrelated buttons; place them apart.
+- Accessibility: role=group. Pass aria-label.
+- Motion: Each button presses. Honors data-haki-motion. Recipes: `haki-press`.
+- Related: button, tabs
+
+### Overlays
+
+#### Drawer
+
+Edge-anchored panel from left, right, top, or bottom.
+
+```tsx
+import { Drawer } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/drawer`. Svelte: `import { Drawer } from "@hakistudio/hakiui/svelte";`.
+
+**Drawer** props:
+- `isOpen`: `boolean`
+- `onClose`: `() => void`
+- `className?`: `string`
+- `closeOnOverlayClick?`: `boolean` (default true)
+- `showCloseButton?`: `boolean` (default true)
+- `side?`: `DrawerSide` (default left)
+- `size?`: `string` (default 320px)
+- `title?`: `ReactNode`
+
+- Use when: Secondary tasks, filters, details.
+- Avoid when: Blocking confirmations; use Modal.
+- Accessibility: role="dialog" aria-modal; Escape and backdrop close.
+- Motion: Panel slides from its edge on --haki-duration-slow ease-out, leaves on --haki-duration-base ease-in; scrim fades. Reduced motion fades only. Honors data-haki-motion. Recipes: `haki-slide-panel`, `haki-scrim`.
+- Related: modal, sidebar
+
+#### Menu
+
+Action menu opened from a trigger, with headings and separators.
+
+```tsx
+import { Menu } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/menu`. Svelte: `import { Menu } from "@hakistudio/hakiui/svelte";`.
+
+**Menu** props:
+- `items`: `MenuItem[]`
+- `trigger`: `(props: { ref: Ref<HTMLButtonElement>; onClick: () => void; "aria-haspopup": "menu"; "aria-expanded": boolean; "aria-controls": string; }) => ReactNode`
+- `className?`: `string`
+- `placement?`: `"bottom" | "above" | "left" | "right" | "bottom-start" | "bottom-end" | "top-start" | "top-end"` (default bottom-end)
+- `radius?`: `Radius`
+
+- Use when: Row actions, overflow actions.
+- Avoid when: Form selection; use Dropdown.
+- Accessibility: menu/menuitem roles, arrow-key navigation.
+- Motion: Panel pops from its side (data-side) and items stagger; exit uses --haki-duration-exit with ease-in. Honors data-haki-motion. Recipes: `haki-pop`, `haki-stagger`.
+- Related: dropdown, kbd
+
+Action menu with arrow keys / Enter / Escape and outside-click close. The panel is portaled to `document.body` so overflow parents cannot clip it. `placement` is `bottom`, `above`, `left`, or `right` (`bottom-start`, `bottom-end`, `top-start`, and `top-end` still align the panel to an edge). Spread the `props` the trigger receives onto a button:
+```tsx
+<Menu
+  trigger={(p) => <Button {...p} variant="ghost" size="sm" aria-label="More"><MoreHorizontal size={14} /></Button>}
+  items={[
+    { heading: "Actions" },
+    { label: "Rename", icon: <Pencil size={13} />, shortcut: ["⌘", "E"], onSelect: rename },
+    { separator: true },
+    { label: "Delete", icon: <Trash2 size={13} />, danger: true, onSelect: remove },
+  ]}
+/>
+```
+
+#### Modal
+
+Centered dialog that blocks the page.
+
+```tsx
+import { Modal } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/modal`. Svelte: `import { Modal } from "@hakistudio/hakiui/svelte";`.
+
+**Modal** props:
+- `isOpen`: `boolean`
+- `onClose`: `() => void`
+- `title`: `string`
+
+- Use when: Confirmations and short focused tasks.
+- Avoid when: Long content; use Drawer.
+- Accessibility: role="dialog" aria-modal with a labelled title.
+- Motion: Scrim fades and panel pops (haki-panel: scale + blur + rise) on --haki-duration-slow; exit is shorter with ease-in and the node unmounts after it. Honors data-haki-motion. Recipes: `haki-panel`, `haki-scrim`.
+- Related: drawer, alert
+
+`title` is required. No `size`, `footer`, or `Dialog.*` sub-components — put
+action buttons at the bottom of `children`:
+```tsx
+<Modal isOpen={open} onClose={() => setOpen(false)} title="Delete project">
+  <p className="text-sm text-(--text-muted)">This cannot be undone.</p>
+  <div className="mt-6 flex justify-end gap-2">
+    <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+    <Button onClick={confirm}>Delete</Button>
+  </div>
+</Modal>
+```
+
+#### Popover
+
+Non-modal panel anchored to a trigger.
+
+```tsx
+import { Popover } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/popover`. Svelte: `import { Popover } from "@hakistudio/hakiui/svelte";`.
+
+**Popover** props:
+- `trigger`: `ReactElement<{ onClick?: ((event: MouseEvent<Element, MouseEvent>) => void) | undefined; }, string | JSXElementConstructor<any>>`
+- `className?`: `string`
+- `defaultOpen?`: `boolean` (default false)
+- `onOpenChange?`: `((open: boolean) => void)`
+- `open?`: `boolean`
+- `side?`: `"bottom" | "top"` (default bottom)
+
+- Use when: Extra detail that should not block the page.
+- Avoid when: A choice from a list; use Dropdown. A blocking task; use Modal.
+- Accessibility: Trigger exposes aria-expanded. Escape and an outside click close the panel.
+- Motion: Panel pops from the trigger (haki-pop). Honors data-haki-motion. Recipes: `haki-pop`.
+- Related: dropdown, tooltip, menu
+
+#### Tooltip
+
+Short hover/focus hint.
+
+```tsx
+import { Tooltip } from "@hakistudio/hakiui";
+```
+
+Subpath: `@hakistudio/hakiui/tooltip`. Svelte: `import { Tooltip } from "@hakistudio/hakiui/svelte";`.
+
+**Tooltip** props:
+- `content`: `ReactNode`
+- `position?`: `"top" | "bottom" | "left" | "right"` (default top)
+
+- Use when: Icon-only controls.
+- Avoid when: Essential information.
+- Accessibility: Do not hide critical content in a tooltip.
+- Motion: Opens after 300ms, then instantly for neighbours (warm window); slides 4px from its side and scales from --haki-scale-enter (haki-tip); exits faster. Honors data-haki-motion. Recipes: `haki-tip`.
+- Related: kbd
+
+Hover-only, wraps its child in an inline-flex container.
+
+### Pattern: An AI chat screen, assembled
+```tsx
+<div className="flex h-screen bg-(--bg)">
+  <Sidebar header={…} footer={…}>…</Sidebar>
+  <main className="flex min-w-0 flex-1 flex-col">
+    <div className="mx-auto w-full max-w-3xl flex-1 space-y-6 overflow-y-auto p-6">
+      {messages.length === 0 && <PromptSuggestions items={starters} onPick={setDraft} />}
+      {messages.map((m) => (
+        <ChatMessage key={m.id} role={m.role} name={m.role === "user" ? "You" : "Assistant"} time={m.time} streaming={m.streaming}>
+          {m.role === "assistant" && m.steps && <ThinkingSteps steps={m.steps} streaming={m.streaming} />}
+          {m.role === "assistant" && m.tools && <ToolCalls calls={m.tools} />}
+          <p>{m.text}</p>
+        </ChatMessage>
+      ))}
+    </div>
+    <div className="mx-auto w-full max-w-3xl p-4"><PromptInput … /></div>
+  </main>
+</div>
+```
+
+## Themes: palettes, accents and UI styles
+
+A theme has three independent axes. Combine any of them.
+
+| Axis | Theme field | Attribute (plain CSS) | Options |
+|---|---|---|---|
+| Palette: full colour roles, light and dark variants | `palette` | `data-haki-palette` | HakiUI, Catppuccin, Solarized, Gruvbox, Nord, Tokyo Night, Rosé Pine, Everforest, Flexoki, Ayu, Dracula, One |
+| Accent: primary colour on HakiUI neutrals, tuned per mode | `accent` | `data-haki-accent` | orange, blue, violet, pink, red, amber, green, teal, graphite |
+| UI style: shape, material, depth, label type, press motion | `style` | `data-haki-style` | default, glass, liquid, clay, brutal, noir (experimental: soft, terminal, aurora, skeuo) |
+| Mode | `mode` | class `dark` | light, dark |
+
+Precedence: `palette` wins over `accent`, which wins over `primaryColor`. A palette also sets the mode; switch to its counterpart with `paletteCounterpart(id, mode)` when the user toggles dark mode.
+
+## Apply a theme
+
+React:
+
+```tsx
+import { HakiProvider, defaultTheme } from "@hakistudio/hakiui";
+import "@hakistudio/hakiui/hakiui.css";
+
+<HakiProvider persist initialTheme={{
+    ...defaultTheme, style: "glass", palette: "catppuccin-mocha"
+  }}>
+  <App />
+</HakiProvider>
+```
+
+Svelte:
+
+```svelte
+<HakiProvider style="glass" palette="catppuccin-mocha">
+  <slot />
+</HakiProvider>
+```
+
+HTML (knobs are React/Svelte only; set the variables yourself in CSS):
+
+```html
+<html class="dark" data-haki-style="glass" data-haki-palette="catppuccin-mocha">
+  <head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@hakistudio/hakiui@2.13.1/dist/hakiui.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@hakistudio/hakiui@2.13.1/dist/themes.css" />
+  </head>
+```
+
+Persist the user's choice: `<HakiProvider persist>` saves palette, accent, style and mode to localStorage ("hakiui-theme"). Put `themeInitScript()` from `@hakistudio/hakiui/themes` in an inline <head> script to restore it before first paint (it sets the attributes and the mode class on <html>).
+
+Pickers: `stableStyles`, `accents` and `paletteFamilies()` from `@hakistudio/hakiui/themes` hold the names, descriptions and swatch colours. Change the theme at runtime with `useTheme().setTheme(t => ({ ...t, style: "clay" }))`.
+
+CLI: `npx --yes --package=@hakistudio/hakiui@2.13.1 hakiui theme list`, `npx --yes --package=@hakistudio/hakiui@2.13.1 hakiui theme set --style glass --palette nord`, `npx --yes --package=@hakistudio/hakiui@2.13.1 hakiui init --style brutal --accent amber`. MCP: `get_theme({ style })`.
+
+## UI styles
+| Style | Status | What it looks like | Skill |
+|---|---|---|---|
+| `default` | stable | HakiUI's base look: flat surfaces, hairline borders, small soft shadows, Inter. Every other style falls back to it under reduced transparency or high contrast. | ai/styles/default/SKILL.md |
+| `glass` | stable | Frosted, translucent panels that blur a colourful backdrop. White hairline edges and a top highlight make each panel read as a sheet of glass. | ai/styles/glass/SKILL.md |
+| `liquid` | stable | Apple-style Liquid Glass: clearer than frosted glass, pill-shaped controls, a bright specular rim, a soft drop shadow and a springy press. Optional true refraction in Chromium. | ai/styles/liquid/SKILL.md |
+| `clay` | stable | Puffy, inflated shapes: large radius, a soft inner highlight on top, an inner shade at the bottom right and a drop shadow tinted with the primary colour. | ai/styles/clay/SKILL.md |
+| `soft` | experimental | Experimental. Soft UI: surfaces extrude from the background with a paired light and dark shadow. A faint border is kept for WCAG 1.4.11. | ai/styles/soft/SKILL.md |
+| `brutal` | stable | Neo-brutalism: thick ink outlines, hard offset shadows with no blur, flat saturated colour and buttons that physically press into their shadow. | ai/styles/brutal/SKILL.md |
+| `noir` | stable | Editorial monochrome: ink on paper, hairline rules, no shadows, square corners, serif display type and small uppercase tracked labels. The primary colour becomes ink. | ai/styles/noir/SKILL.md |
+| `terminal` | experimental | Experimental. Monospace type, square corners, primary-coloured outlines and, in dark mode, phosphor glow and scanlines. | ai/styles/terminal/SKILL.md |
+| `aurora` | experimental | Experimental. Gradient borders and gradient primary buttons over a colour mesh, with light glass surfaces. | ai/styles/aurora/SKILL.md |
+| `skeuo` | experimental | Experimental. Tactile gradients, top highlights, embossed labels and pressable controls. | ai/styles/skeuo/SKILL.md |
+
+Read the style's skill before building in it: it has the composition, type and accessibility rules and the tuning knobs.
+
+## High contrast
+
+Opt in with `contrast: "high"` on the theme (`<HakiProvider contrast="high">` in Svelte) or `data-haki-contrast="high"` on <html> or a wrapper. It also applies on its own under `prefers-contrast: more`. `persist` and `themeInitScript()` save and restore it. Load `presets.css`.
+
+It keeps the palette and style and moves colours only as far as needed for 4.5:1:
+
+- Labels on the primary and on solid status badges pick white, near-black or black. Primary fills are flat.
+- Gradient buttons pick one ink for both stops, and shift a stop only when that ink would miss on it.
+- Status text (badges, tool calls, menu, code diff, invalid fields) uses `--haki-{success,warning,danger,info}-ink`. Use these for your own status text: `color: var(--haki-danger-ink, var(--ui-danger))`.
+- Muted text and placeholders are darker (lighter in dark themes).
+- Glass, liquid and aurora keep a tinted backdrop close to the page in luminance, and glass and liquid overlays are nearly solid.
+
+It needs relative colour syntax (Chrome 119, Safari 18, Firefox 128).
+
+## Accents
+| Accent | Light | Dark |
+|---|---|---|
+| `orange` | `#F05423` | `#F26A3D` |
+| `blue` | `#2563EB` | `#4B8BF5` |
+| `violet` | `#7C3AED` | `#9B6CF6` |
+| `pink` | `#DB2777` | `#EC4899` |
+| `red` | `#DC2626` | `#F05252` |
+| `amber` | `#D97706` | `#F59E0B` |
+| `green` | `#16A34A` | `#22C55E` |
+| `teal` | `#0D9488` | `#14B8A6` |
+| `graphite` | `#27272A` | `#E4E4E7` |
+
+## Palettes
+| Family | Light | Dark | Other variants |
+|---|---|---|---|
+| HakiUI | `default-light` | `default-dark` |  |
+| Catppuccin | `catppuccin-latte` | `catppuccin-mocha` | `catppuccin-frappe`, `catppuccin-macchiato` |
+| Solarized | `solarized-light` | `solarized-dark` |  |
+| Gruvbox | `gruvbox-light` | `gruvbox-dark` |  |
+| Nord | `nord-light` | `nord` |  |
+| Tokyo Night | `tokyonight-day` | `tokyonight` | `tokyonight-storm` |
+| Rosé Pine | `rosepine-dawn` | `rosepine` | `rosepine-moon` |
+| Everforest | `everforest-light` | `everforest-dark` |  |
+| Flexoki | `flexoki-light` | `flexoki-dark` |  |
+| Ayu | `ayu-light` | `ayu-dark` |  |
+| Dracula | `alucard` | `dracula` |  |
+| One | `one-light` | `one-dark` |  |
+
+## Rules
+- Never hard-code colours, shadows, radii or blur to imitate a style; set `style` and let components read `--haki-style-*`.
+- Glass, liquid (and aurora) need colour behind them: set the style on <html> so the body gets `--haki-style-page-backdrop`, or add class `haki-page-backdrop` to the app shell.
+- Use class `haki-display` on your own headings to pick up the style's display face.
+- Keep the accessibility fallbacks in presets.css (reduced transparency, high contrast, reduced motion). Do not override them.
+- Portaled menus and popovers copy the theme attributes and variables from their trigger, so they match automatically.
+
+## Performance
+- HakiProvider turns transitions off for the frame in which the theme changes, so a switch repaints once. If you switch themes another way (attributes on <html>), call `pauseTransitions()` from `@hakistudio/hakiui/themes` right before the change.
+- The page backdrop is a fixed layer that is painted once. Do not reimplement it with `background-attachment: fixed`; that repaints the page on every scroll frame.
+- `backdrop-filter` re-blurs whatever moves behind an element on every frame. Keep real blur for floating chrome (menus, dialogs, nav, a few hero cards). For your own large in-flow cards over the smooth backdrop, use the translucent fill, edge and shadow variables without a blur; it looks the same and costs nothing.
+- Pause canvas or WebGL animations that run behind glass when they are off screen.
+- Never put `backdrop-filter` on an element that contains menus or popovers (a blurred sticky header, a glass toolbar). It becomes a backdrop root: the menu inside can then only blur the header's own pixels, and the page shows through it unblurred. Put the header's blur on a `::before` layer instead. `isolation: isolate` on a page shell or header has the same effect, so avoid it there too.
+- Cap continuous animations at 60 fps (for GSAP, `gsap.ticker.fps(60)`). On 120 Hz displays every frame of an animation behind glass re-blurs everything above it.
+
+
+## Using HakiUI in an app (install or copy)
+
+Two ways in. Pick one per project.
+
+1. Package (updates when you install a newer version):
+   - Fastest: `npx -y @hakistudio/hakiui setup` in the app folder installs the package and loads the styles. Then skip to the import.
+   - Install: `npm install @hakistudio/hakiui@2.13.1` (pnpm, yarn, and bun accept the same package specifier).
+   - React: import `@hakistudio/hakiui/hakiui.css` once. With Tailwind CSS v4, import `@hakistudio/hakiui/styles.css` after Tailwind in your global CSS instead. The React entry is `"use client"`, so Next.js App Router can import it directly.
+   - Svelte: `import { Button } from "@hakistudio/hakiui/svelte";` and import `@hakistudio/hakiui/hakiui.css` once.
+   - HTML: link [hakiui.css](https://cdn.jsdelivr.net/npm/@hakistudio/hakiui@2.13.1/dist/hakiui.css) and [hakiui.js](https://cdn.jsdelivr.net/npm/@hakistudio/hakiui@2.13.1/dist/hakiui.js), and use the HTML examples on component pages.
+2. Copy source (you own the files, no runtime dependency):
+   - With Node.js 20 or newer, run `npx --yes --package=@hakistudio/hakiui@2.13.1 hakiui init --framework react` (or choose `svelte` or `html`). This writes theme and styles (react: src/hakiui, svelte: src/lib/hakiui, html: hakiui).
+   - `npx --yes --package=@hakistudio/hakiui@2.13.1 hakiui add button modal tabs` copies components and their internal deps; never overwrites without `--force`.
+   - `npx --yes --package=@hakistudio/hakiui@2.13.1 hakiui list` shows component names. Full-page templates are .zip downloads at https://hakiui.akhsanhakiki.com/templates.
+
+Coding agents:
+- MCP server (stdio): run `npx --yes --package=@hakistudio/hakiui@2.13.1 hakiui mcp serve` or follow the [client setup guide](https://hakiui.akhsanhakiki.com/docs/mcp). tools include list_components, get_component, get_component_source({ name, framework }), get_tokens, validate_usage.
+- Rules: `npx --yes --package=@hakistudio/hakiui@2.13.1 hakiui rules cursor|claude|codex|agents` installs this guidance into the project. Add `--styles` for the per-style theme skills.
+- Themes: `npx --yes --package=@hakistudio/hakiui@2.13.1 hakiui theme list` and `npx --yes --package=@hakistudio/hakiui@2.13.1 hakiui theme set --style glass --palette nord`; MCP `get_theme`.
+- With MCP, prefer get_component_source and write the returned files instead of retyping code. Without MCP, run the CLI commands above.
+- Keep haki-* classes and --haki-* tokens unchanged in copied code; replace sample data only.
+
+## 5. Building screens that match the design system
+
+- Page: `bg-(--bg)`. Cards/panels: `bg-(--surface) border border-(--border)`
+  with `rounded-[var(--ui-radius)]`. Sidebars/toolbars: `bg-(--bg-soft)`.
+- Headings: `text-(--text) font-semibold`. Supporting text: `text-(--text-muted) text-sm`.
+- Spacing: 16/24px rhythm (`p-4`, `p-6`, `gap-4`). Density like a real app,
+  not a marketing page.
+- Focus: components already draw a brand focus ring. Don't add
+  `focus:ring-*` / `focus:outline-*` around them.
+- Never restyle a component's internals via `className`. If you need a
+  different look, change the theme (`setTheme`) or the token variables on a
+  wrapper element.
+- Dark mode = `mode: "dark"` in the theme (or `setTheme`), not Tailwind
+  `dark:` classes — the tokens flip automatically.
+- Components that do not exist here (Textarea, Select-multiple, Popover,
+  Command palette, Sheet, Card, Separator, Form): build them from plain
+  elements + tokens as shown for Textarea above. Do not import them from
+  another UI library into the same screen. For chat UIs use PromptInput,
+  ChatMessage, Sidebar, ModelSelector, ThinkingSteps, ToolCalls,
+  PromptSuggestions — do not hand-roll a composer.
+
+## 6. Checklist before you say "done"
+
+1. `@import "tailwindcss"` then `@import "@hakistudio/hakiui/styles.css"` in the global CSS.
+2. Components render without a provider; paint the root with `var(--bg)` if you want the page background.
+3. Inter (or the chosen `fontFamily`) is actually loaded.
+4. No raw `<button>`/`<input>` where `Button`/`Input` exist; no
+   `border-gray-*`, `bg-green-*`, `focus:ring-black` etc. in app code.
+5. Focus an input: the ring is translucent brand orange, not black/blue. If it's
+   black/blue, step 1 is wrong.

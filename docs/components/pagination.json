@@ -1,0 +1,67 @@
+{
+  "name": "pagination",
+  "title": "Pagination",
+  "category": "Navigation",
+  "description": "Page switcher with previous/next.",
+  "use": "Paged tables and lists.",
+  "avoid": "Infinite feeds.",
+  "a11y": "Current page marked with aria-current.",
+  "motion": "Active page pill slides between pages (haki-indicator); buttons press. Honors data-haki-motion.",
+  "recipes": [
+    "haki-indicator",
+    "haki-press"
+  ],
+  "related": [
+    "table"
+  ],
+  "import": {
+    "react": "import { Pagination } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/pagination",
+    "svelte": "import { Pagination } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Pagination",
+      "props": [
+        {
+          "name": "onChange",
+          "type": "(page: number) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "page",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "size",
+          "type": "PaginationSize",
+          "required": false,
+          "default": "md",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Pagination.svelte",
+    "props": [
+      "className",
+      "as"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

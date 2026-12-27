@@ -1,0 +1,1 @@
+Single thumb only.

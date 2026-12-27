@@ -1,0 +1,114 @@
+{
+  "name": "avatar",
+  "title": "Avatar",
+  "category": "Data display",
+  "description": "User image with initials fallback; AvatarGroup stacks several.",
+  "use": "Identity in lists, comments, headers.",
+  "avoid": "Decorative imagery.",
+  "a11y": "Pass alt or name so the avatar has an accessible label.",
+  "motion": "Image fades in once loaded (haki-fade). AvatarGroup: hovered avatar lifts with --haki-ease-bounce and neighbours follow (haki-lift-group). Honors data-haki-motion.",
+  "recipes": [
+    "haki-fade",
+    "haki-lift-group"
+  ],
+  "related": [
+    "badge",
+    "chip"
+  ],
+  "import": {
+    "react": "import { Avatar, AvatarGroup } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/avatar",
+    "svelte": "import { Avatar } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Avatar",
+      "props": [
+        {
+          "name": "alt",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": "Used for the initials fallback and, if `alt` is absent, the alt text."
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": "full",
+          "description": ""
+        },
+        {
+          "name": "size",
+          "type": "AvatarSize",
+          "required": false,
+          "default": "md",
+          "description": ""
+        },
+        {
+          "name": "src",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "AvatarGroup",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "4",
+          "description": "Show at most this many avatars, folding the rest into a +N counter."
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": "full",
+          "description": ""
+        },
+        {
+          "name": "size",
+          "type": "AvatarSize",
+          "required": false,
+          "default": "md",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Avatar.svelte",
+    "props": [
+      "name",
+      "src",
+      "className"
+    ],
+    "notInReact": []
+  }
+}

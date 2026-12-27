@@ -1,0 +1,107 @@
+{
+  "name": "chip",
+  "title": "Chip",
+  "category": "Data display",
+  "description": "Compact, optionally removable or clickable token.",
+  "use": "Filters, tags, selected values.",
+  "avoid": "Pure status; use Badge.",
+  "a11y": "Clickable chips are buttons; remove control has its own label.",
+  "motion": "Press feedback; selected check slides open (haki-collapse-x); removable chips play the pop exit before onRemove. Honors data-haki-motion.",
+  "recipes": [
+    "haki-press",
+    "haki-collapse-x",
+    "haki-pop"
+  ],
+  "related": [
+    "badge",
+    "button"
+  ],
+  "import": {
+    "react": "import { Chip } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/chip",
+    "svelte": "import { Chip } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Chip",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "color",
+          "type": "\"primary\" | \"neutral\"",
+          "required": false,
+          "default": "neutral",
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onClick",
+          "type": "(() => void)",
+          "required": false,
+          "default": null,
+          "description": "Renders as a button when set."
+        },
+        {
+          "name": "onRemove",
+          "type": "(() => void)",
+          "required": false,
+          "default": null,
+          "description": "Shows a remove affordance and renders it as a second button."
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "selected",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "required": false,
+          "default": "md",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Chip.svelte",
+    "props": [
+      "selected",
+      "color",
+      "size",
+      "className",
+      "type"
+    ],
+    "notInReact": [
+      "type"
+    ]
+  }
+}

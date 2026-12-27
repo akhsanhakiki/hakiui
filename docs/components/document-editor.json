@@ -1,0 +1,191 @@
+{
+  "name": "document-editor",
+  "title": "Document Editor",
+  "category": "Inputs",
+  "description": "A lightweight rich-text and template document editor with a formatting toolbar, paper canvas, zoom, and live word count.",
+  "use": "Writing long-form content (notes, reports, articles, briefs) and editing fixed-layout templates such as rendered Word documents or structured forms while preserving tables and page layout.",
+  "avoid": "Short plain text such as a comment or a title; use Textarea or Input. Chat composers; use PromptInput.",
+  "a11y": "The writing surface is a multiline textbox with an accessible name. The toolbar is one Tab stop with arrow-key, Home, and End navigation; toggles expose aria-pressed and every button has a label and shortcut hint. Escape in the toolbar returns to the document.",
+  "motion": "Toolbar buttons press and fade their background; the link popover slides up. Both stop in reduced motion.",
+  "recipes": [],
+  "related": [
+    "textarea",
+    "prompt-input",
+    "code-block"
+  ],
+  "import": {
+    "react": "import { DocumentEditorTool, DocumentEditor } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/document-editor",
+    "svelte": "import { DocumentEditor } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "DocumentEditorTool",
+      "props": []
+    },
+    {
+      "name": "DocumentEditor",
+      "props": [
+        {
+          "name": "autoFocus",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Initial HTML or plain text when uncontrolled."
+        },
+        {
+          "name": "documentTitle",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Title of the printed or PDF-saved document."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "Document",
+          "description": "Accessible name for the editing surface."
+        },
+        {
+          "name": "minHeight",
+          "type": "string | number",
+          "required": false,
+          "default": null,
+          "description": "Minimum height of the writing area, e.g. 320 or \"60vh\"."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Adds a hidden input carrying the HTML, for native form posts."
+        },
+        {
+          "name": "onChange",
+          "type": "((html: string) => void)",
+          "required": false,
+          "default": null,
+          "description": "Called with sanitized HTML or plain text after each edit."
+        },
+        {
+          "name": "onImageUpload",
+          "type": "((file: File) => string | Promise<string>)",
+          "required": false,
+          "default": null,
+          "description": "Store an inserted, pasted or dropped image and return its URL. Defaults to an inline data URL."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "default": "Start writing…",
+          "description": ""
+        },
+        {
+          "name": "plainText",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Edits text with undo and redo. Values and changes are plain text."
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Hides the formatting toolbar and locks editing."
+        },
+        {
+          "name": "showCount",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Word and character count under the document."
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "template",
+          "type": "DocumentEditorTemplate",
+          "required": false,
+          "default": null,
+          "description": "Renders a fixed-layout template (such as a Word document or structured form) with HakiUI's formatting toolbar, zoom, and editable-region support."
+        },
+        {
+          "name": "tools",
+          "type": "readonly DocumentEditorTool[]",
+          "required": false,
+          "default": null,
+          "description": "Toolbar layout; `\"|\"` draws a separator. Defaults to every essential tool (or inline formatting tools in `template` mode)."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Controlled HTML or plain text. Pair with `onChange`."
+        },
+        {
+          "name": "variant",
+          "type": "DocumentEditorVariant",
+          "required": false,
+          "default": "page",
+          "description": "`page` sets a paper sheet on a soft canvas; `plain` is a bordered field for forms."
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/DocumentEditor.svelte",
+    "props": [
+      "value",
+      "defaultValue",
+      "onChange",
+      "plainText",
+      "placeholder",
+      "tools",
+      "variant",
+      "readOnly",
+      "showCount",
+      "label",
+      "name",
+      "documentTitle",
+      "onImageUpload",
+      "autoFocus",
+      "minHeight",
+      "template",
+      "className",
+      "editor"
+    ],
+    "notInReact": [
+      "editor"
+    ]
+  }
+}

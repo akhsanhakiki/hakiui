@@ -1,0 +1,63 @@
+{
+  "name": "model-selector",
+  "title": "ModelSelector",
+  "description": "Picker for choosing an AI model.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [
+    "lucide-react"
+  ],
+  "tokens": [
+    "--bg",
+    "--border",
+    "--hover",
+    "--surface",
+    "--text",
+    "--ui-font",
+    "--ui-primary",
+    "--ui-radius"
+  ],
+  "recipes": [
+    "haki-pop",
+    "haki-stagger"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/model-selector.tsx",
+        "content": "import { useEffect, useId, useRef, useState, type ReactNode } from \"react\";\nimport { Check, ChevronDown, Sparkles } from \"lucide-react\";\nimport { usePresence } from \"../../lib/presence\";\nimport { getRadiusStyle, type Radius } from \"../../lib/radius\";\n\nexport interface ModelOption {\n  value: string;\n  label: string;\n  description?: string;\n  /** Short tag shown next to the label, e.g. \"Fast\", \"Pro\". */\n  badge?: string;\n  disabled?: boolean;\n}\n\nexport interface ModelSelectorProps {\n  options: ModelOption[];\n  value: string;\n  onChange: (value: string) => void;\n  /** Menu opens upward — the default inside a bottom-anchored PromptInput. */\n  placement?: \"top\" | \"bottom\";\n  icon?: ReactNode;\n  size?: \"sm\" | \"md\";\n  radius?: Radius;\n  disabled?: boolean;\n  className?: string;\n}\n\n/**\n * A compact model picker for a composer toolbar: a chip-sized trigger and a\n * list with descriptions and a check on the current model. Keyboard: arrows,\n * Enter, Escape. Rendered in place so it sits inside the composer.\n */\nexport const ModelSelector = ({\n  options,\n  value,\n  onChange,\n  placement = \"top\",\n  icon,\n  size = \"sm\",\n  radius = \"full\",\n  disabled = false,\n  className = \"\",\n}: ModelSelectorProps) => {\n  const id = useId();\n  const [open, setOpen] = useState(false);\n  const [index, setIndex] = useState(() => Math.max(0, options.findIndex((o) => o.value === value)));\n  const rootRef = useRef<HTMLDivElement>(null);\n  const current = options.find((o) => o.value === value);\n\n  useEffect(() => {\n    if (!open) return;\n    const onDown = (e: MouseEvent) => {\n      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);\n    };\n    const onKey = (e: KeyboardEvent) => {\n      if (e.key === \"Escape\") setOpen(false);\n    };\n    document.addEventListener(\"mousedown\", onDown);\n    document.addEventListener(\"keydown\", onKey);\n    return () => {\n      document.removeEventListener(\"mousedown\", onDown);\n      document.removeEventListener(\"keydown\", onKey);\n    };\n  }, [open]);\n\n  const pres = usePresence<HTMLUListElement>(open);\n  const pick = (o: ModelOption) => {\n    if (o.disabled) return;\n    onChange(o.value);\n    setOpen(false);\n  };\n\n  return (\n    <div ref={rootRef} className={`relative inline-block ${className}`} style={{ fontFamily: \"var(--ui-font)\" }}>\n      <button\n        type=\"button\"\n        disabled={disabled}\n        onClick={() => setOpen((o) => !o)}\n        aria-haspopup=\"listbox\"\n        aria-expanded={open}\n        aria-controls={id}\n        className={`haki-press inline-flex items-center gap-1.5 font-medium transition-[background-color,transform] duration-(--haki-duration-fast) hover:bg-(--hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-primary)/35 disabled:opacity-50 ${size === \"sm\" ? \"h-7 px-2 text-[11px]\" : \"h-8 px-2.5 text-xs\"}`}\n        style={{ ...getRadiusStyle(radius), color: \"var(--text)\", background: \"var(--haki-style-control-bg, var(--bg-soft))\", border: \"var(--haki-style-control-border, 1px solid var(--border))\" }}\n      >\n        <span className=\"text-(--haki-accent-ink)\">{icon ?? <Sparkles size={size === \"sm\" ? 12 : 13} />}</span>\n        {current?.label ?? \"Model\"}\n        <ChevronDown size={12} className={`text-(--text-muted) transition-transform duration-(--haki-duration-base) ease-(--haki-ease-out) ${open ? \"rotate-180\" : \"\"}`} />\n      </button>\n      {pres.mounted && (\n        <ul\n          id={id}\n          role=\"listbox\"\n          tabIndex={-1}\n          data-state={pres.state}\n          data-side={placement === \"top\" ? \"top\" : \"bottom\"}\n          ref={(el) => {\n            pres.ref.current = el;\n            if (el && open) el.focus();\n          }}\n          aria-activedescendant={`${id}-${index}`}\n          onKeyDown={(e) => {\n            if (e.key === \"ArrowDown\") { e.preventDefault(); setIndex((i) => (i + 1) % options.length); }\n            else if (e.key === \"ArrowUp\") { e.preventDefault(); setIndex((i) => (i - 1 + options.length) % options.length); }\n            else if (e.key === \"Enter\" || e.key === \" \") { e.preventDefault(); pick(options[index]); }\n          }}\n          className={`haki-pop absolute left-0 z-50 m-0 w-64 list-none haki-menu-panel outline-none ${placement === \"top\" ? \"bottom-full mb-1.5\" : \"top-full mt-1.5\"}`}\n          style={{ ...getRadiusStyle(undefined, \"card\"), background: \"var(--haki-style-overlay-bg, var(--surface))\", border: \"var(--haki-style-surface-border, 1px solid var(--border))\" }}\n        >\n          {options.map((o, i) => {\n            const selected = o.value === value;\n            return (\n              <li\n                key={o.value}\n                id={`${id}-${i}`}\n                role=\"option\"\n                aria-selected={selected}\n                aria-disabled={o.disabled}\n                onMouseEnter={() => setIndex(i)}\n                onClick={() => pick(o)}\n                className={`flex cursor-pointer items-start gap-2 rounded-[var(--ui-radius)] px-2 py-2 text-sm transition-colors duration-(--haki-duration-fast) ${o.disabled ? \"cursor-not-allowed opacity-50\" : \"\"}`}\n                style={{ backgroundColor: i === index ? \"var(--hover)\" : \"transparent\", color: \"var(--text)\" }}\n              >\n                <span className=\"min-w-0 flex-1\">\n                  <span className=\"flex items-center gap-1.5\">\n                    <span className=\"font-medium\">{o.label}</span>\n                    {o.badge && (\n                      <span className=\"rounded-full px-1.5 text-[10px] font-medium\" style={{ backgroundColor: \"var(--haki-accent-soft)\", color: \"var(--haki-accent-ink)\" }}>\n                        {o.badge}\n                      </span>\n                    )}\n                  </span>\n                  {o.description && <span className=\"mt-0.5 block text-[11px] leading-4 text-(--text-muted)\">{o.description}</span>}\n                </span>\n                {selected && <Check size={14} className=\"haki-num-in mt-0.5 shrink-0 text-(--haki-accent-ink)\" />}\n              </li>\n            );\n          })}\n        </ul>\n      )}\n    </div>\n  );\n};\n"
+      },
+      {
+        "path": "lib/radius.ts",
+        "content": "import type { CSSProperties } from \"react\";\n\nexport type Radius = \"none\" | \"sm\" | \"md\" | \"lg\" | \"full\";\n\nexport const getRadiusStyle = (radius: Radius | undefined = undefined, role: \"control\" | \"card\" | \"panel\" | \"sm\" | \"chip\" = \"control\"): CSSProperties => {\n  if (radius === undefined) return { borderRadius: role === \"chip\" ? \"calc(var(--ui-radius) * .6)\" : `var(--haki-radius-${role})` };\n  if (radius === \"none\") return { borderRadius: 0 };\n  if (radius === \"sm\") return { borderRadius: \"calc(var(--ui-radius) * 0.5)\" };\n  if (radius === \"lg\") return { borderRadius: \"calc(var(--ui-radius) * 1.5)\" };\n  if (radius === \"full\") return { borderRadius: \"9999px\" };\n  return { borderRadius: \"var(--ui-radius)\" };\n};\n"
+      },
+      {
+        "path": "lib/presence.ts",
+        "content": "import { useEffect, useRef, useState } from \"react\";\nimport { motionFallbackMs } from \"./motion\";\n\nexport type PresenceState = \"open\" | \"closed\";\n\n/**\n * Keeps an element mounted while its exit recipe plays. Returns `mounted`\n * (render or not), `state` (put on `data-state`) and a ref for the animated\n * node, whose computed animation/transition time sets the unmount delay.\n */\nexport function usePresence<T extends Element = HTMLElement>(open: boolean) {\n  const [mounted, setMounted] = useState(open);\n  const [state, setState] = useState<PresenceState>(open ? \"open\" : \"closed\");\n  const ref = useRef<T>(null);\n\n  useEffect(() => {\n    if (open) {\n      setMounted(true);\n      setState(\"open\");\n      return;\n    }\n    if (!mounted) return;\n    setState(\"closed\");\n    const id = window.setTimeout(() => setMounted(false), motionFallbackMs(ref.current));\n    return () => window.clearTimeout(id);\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, [open]);\n\n  return { mounted, state, ref };\n}\n"
+      },
+      {
+        "path": "lib/motion.ts",
+        "content": "/**\n * Safety timeout for \"unmount after exit transition\" logic. Reads the\n * element's actual (token-scaled) transition duration so a slow\n * `motionSpeed` never cuts an exit short, and `motion: \"none\"` unmounts\n * immediately.\n */\nexport function transitionFallbackMs(el: Element | null, padding = 80): number {\n  if (!el || typeof getComputedStyle === \"undefined\") return 300;\n  const { transitionDuration, transitionDelay } = getComputedStyle(el);\n  const max = (value: string) =>\n    Math.max(\n      0,\n      ...value.split(\",\").map((v) => {\n        const n = parseFloat(v);\n        return Number.isNaN(n) ? 0 : v.trim().endsWith(\"ms\") ? n : n * 1000;\n      }),\n    );\n  return max(transitionDuration) + max(transitionDelay) + padding;\n}\n\n/**\n * Like transitionFallbackMs, but also counts CSS animations, which the\n * recipe classes (.haki-pop, .haki-panel, .haki-rise…) use for exits.\n */\nexport function motionFallbackMs(el: Element | null, padding = 40): number {\n  if (!el || typeof getComputedStyle === \"undefined\") return 200;\n  const cs = getComputedStyle(el);\n  const max = (value: string) =>\n    Math.max(\n      0,\n      ...value.split(\",\").map((v) => {\n        const n = parseFloat(v);\n        return Number.isNaN(n) ? 0 : v.trim().endsWith(\"ms\") ? n : n * 1000;\n      }),\n    );\n  return (\n    Math.max(\n      max(cs.transitionDuration) + max(cs.transitionDelay),\n      max(cs.animationDuration) + max(cs.animationDelay),\n    ) + padding\n  );\n}\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/ModelSelector.svelte",
+        "content": "<script lang=\"ts\">import Base from \"./_Base.svelte\"; export let className = \"\"; export let as = \"div\";</script><Base component=\"model-selector\" {as} {className} {...$$restProps}><slot /></Base>\n"
+      },
+      {
+        "path": "svelte/_Base.svelte",
+        "content": "<script lang=\"ts\">\n  /**\n   * Shared shell for structural Svelte components. It deliberately only owns\n   * HakiUI's semantic class and leaves the element/attributes to the consumer.\n   */\n  export let component: string;\n  export let as: string = \"div\";\n  export let className = \"\";\n</script>\n\n<svelte:element this={as} class={`haki-${component} ${className}`.trim()} {...$$restProps}>\n  <slot />\n</svelte:element>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": true
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

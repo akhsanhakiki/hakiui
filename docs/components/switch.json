@@ -1,0 +1,77 @@
+{
+  "name": "switch",
+  "title": "Switch",
+  "category": "Inputs",
+  "description": "Immediate on/off toggle.",
+  "use": "Settings that apply instantly.",
+  "avoid": "Form choices submitted later; use Checkbox.",
+  "a11y": "Real input is visually hidden but focusable; focus ring on the track.",
+  "motion": "Thumb slides with --haki-ease-standard over a gradient selected track. Honors data-haki-motion.",
+  "recipes": [
+    "haki-thumb"
+  ],
+  "related": [
+    "checkbox",
+    "radio"
+  ],
+  "import": {
+    "react": "import { Switch } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/switch",
+    "svelte": "import { Switch } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Switch",
+      "props": [
+        {
+          "name": "checked",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onChange",
+          "type": "(val: boolean) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "md",
+          "description": ""
+        },
+        {
+          "name": "variant",
+          "type": "\"default\" | \"appearance\"",
+          "required": false,
+          "default": "default",
+          "description": "`appearance` puts a sun and moon in the thumb for a light/dark control."
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Switch.svelte",
+    "props": [
+      "checked",
+      "size",
+      "variant",
+      "disabled",
+      "className"
+    ],
+    "notInReact": [
+      "disabled"
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "button-group",
+  "title": "ButtonGroup",
+  "description": "Joins sibling buttons into one segmented control.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [],
+  "tokens": [],
+  "recipes": [
+    "haki-press"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/button-group.tsx",
+        "content": "import type { ReactNode } from \"react\";\n\nexport interface ButtonGroupProps {\n  children: ReactNode;\n  className?: string;\n  \"aria-label\"?: string;\n}\n\n/** Joins sibling buttons into one segmented control. */\nexport const ButtonGroup = ({ children, className = \"\", \"aria-label\": ariaLabel }: ButtonGroupProps) => (\n  <div role=\"group\" aria-label={ariaLabel} className={`haki-button-group ${className}`.trim()}>\n    {children}\n  </div>\n);\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/ButtonGroup.svelte",
+        "content": "<script lang=\"ts\">\n  export let className = \"\";\n</script>\n\n<div role=\"group\" class={`haki-button-group ${className}`.trim()} {...$$restProps}>\n  <slot />\n</div>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": false
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

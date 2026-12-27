@@ -1,0 +1,9 @@
+/* HakiUI styles for copied components. Import after Tailwind:
+ *   @import "tailwindcss";
+ *   @import "./hakiui/styles/copy.css";
+ */
+@import "./theme.css";
+@import "./components.css";
+@import "./presets.css";
+/* Optional: palettes, accents and styles as data-haki-* attribute blocks. */
+/* @import "./themes.css"; */

@@ -1,0 +1,453 @@
+{
+  "name": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "description": "HakiUI components and design tokens for React, Svelte, and plain HTML.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "hakiui": "./cli/hakiui.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akhsanhakiki/hakiui.git"
+  },
+  "bugs": {
+    "url": "https://github.com/akhsanhakiki/hakiui/issues"
+  },
+  "homepage": "https://hakiui.akhsanhakiki.com",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "svelte": "./src/svelte/index.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./llms.txt": "./llms.txt",
+    "./hakiui.css": "./dist/hakiui.css",
+    "./theme.css": "./dist/theme.css",
+    "./components.css": "./dist/components.css",
+    "./presets.css": "./dist/presets.css",
+    "./themes.css": "./dist/themes.css",
+    "./icons.css": "./dist/icons.css",
+    "./system.css": "./dist/system.css",
+    "./hakiui.js": "./dist/hakiui.js",
+    "./svelte": {
+      "svelte": "./src/svelte/index.ts",
+      "types": "./src/svelte/index.ts",
+      "default": "./src/svelte/index.ts"
+    },
+    "./tokens": {
+      "types": "./dist/tokens.d.ts",
+      "import": "./dist/tokens.js",
+      "require": "./dist/tokens.cjs"
+    },
+    "./themes": {
+      "types": "./dist/themes.d.ts",
+      "import": "./dist/themes.js",
+      "require": "./dist/themes.cjs"
+    },
+    "./icons": {
+      "types": "./dist/icons.d.ts",
+      "import": "./dist/icons.js",
+      "require": "./dist/icons.cjs"
+    },
+    "./theme-provider": {
+      "types": "./dist/theme-provider.d.ts",
+      "import": "./dist/theme-provider.js",
+      "require": "./dist/theme-provider.cjs"
+    },
+    "./hex-to-rgb": {
+      "types": "./dist/hex-to-rgb.d.ts",
+      "import": "./dist/hex-to-rgb.js",
+      "require": "./dist/hex-to-rgb.cjs"
+    },
+    "./radius": {
+      "types": "./dist/radius.d.ts",
+      "import": "./dist/radius.js",
+      "require": "./dist/radius.cjs"
+    },
+    "./button": {
+      "types": "./dist/button.d.ts",
+      "import": "./dist/button.js",
+      "require": "./dist/button.cjs"
+    },
+    "./input": {
+      "types": "./dist/input.d.ts",
+      "import": "./dist/input.js",
+      "require": "./dist/input.cjs"
+    },
+    "./pagination": {
+      "types": "./dist/pagination.d.ts",
+      "import": "./dist/pagination.js",
+      "require": "./dist/pagination.cjs"
+    },
+    "./switch": {
+      "types": "./dist/switch.d.ts",
+      "import": "./dist/switch.js",
+      "require": "./dist/switch.cjs"
+    },
+    "./tooltip": {
+      "types": "./dist/tooltip.d.ts",
+      "import": "./dist/tooltip.js",
+      "require": "./dist/tooltip.cjs"
+    },
+    "./table": {
+      "types": "./dist/table.d.ts",
+      "import": "./dist/table.js",
+      "require": "./dist/table.cjs"
+    },
+    "./tabs": {
+      "types": "./dist/tabs.d.ts",
+      "import": "./dist/tabs.js",
+      "require": "./dist/tabs.cjs"
+    },
+    "./accordion": {
+      "types": "./dist/accordion.d.ts",
+      "import": "./dist/accordion.js",
+      "require": "./dist/accordion.cjs"
+    },
+    "./checkbox": {
+      "types": "./dist/checkbox.d.ts",
+      "import": "./dist/checkbox.js",
+      "require": "./dist/checkbox.cjs"
+    },
+    "./radio": {
+      "types": "./dist/radio.d.ts",
+      "import": "./dist/radio.js",
+      "require": "./dist/radio.cjs"
+    },
+    "./calendar": {
+      "types": "./dist/calendar.d.ts",
+      "import": "./dist/calendar.js",
+      "require": "./dist/calendar.cjs"
+    },
+    "./modal": {
+      "types": "./dist/modal.d.ts",
+      "import": "./dist/modal.js",
+      "require": "./dist/modal.cjs"
+    },
+    "./drawer": {
+      "types": "./dist/drawer.d.ts",
+      "import": "./dist/drawer.js",
+      "require": "./dist/drawer.cjs"
+    },
+    "./dropdown": {
+      "types": "./dist/dropdown.d.ts",
+      "import": "./dist/dropdown.js",
+      "require": "./dist/dropdown.cjs"
+    },
+    "./autocomplete": {
+      "types": "./dist/autocomplete.d.ts",
+      "import": "./dist/autocomplete.js",
+      "require": "./dist/autocomplete.cjs"
+    },
+    "./chart": {
+      "types": "./dist/chart.d.ts",
+      "import": "./dist/chart.js",
+      "require": "./dist/chart.cjs"
+    },
+    "./bar-chart": {
+      "types": "./dist/bar-chart.d.ts",
+      "import": "./dist/bar-chart.js",
+      "require": "./dist/bar-chart.cjs"
+    },
+    "./line-chart": {
+      "types": "./dist/line-chart.d.ts",
+      "import": "./dist/line-chart.js",
+      "require": "./dist/line-chart.cjs"
+    },
+    "./gauge": {
+      "types": "./dist/gauge.d.ts",
+      "import": "./dist/gauge.js",
+      "require": "./dist/gauge.cjs"
+    },
+    "./combo-chart": {
+      "types": "./dist/combo-chart.d.ts",
+      "import": "./dist/combo-chart.js",
+      "require": "./dist/combo-chart.cjs"
+    },
+    "./pie-chart": {
+      "types": "./dist/pie-chart.d.ts",
+      "import": "./dist/pie-chart.js",
+      "require": "./dist/pie-chart.cjs"
+    },
+    "./donut-chart": {
+      "types": "./dist/donut-chart.d.ts",
+      "import": "./dist/donut-chart.js",
+      "require": "./dist/donut-chart.cjs"
+    },
+    "./agent-thinking": {
+      "types": "./dist/agent-thinking.d.ts",
+      "import": "./dist/agent-thinking.js",
+      "require": "./dist/agent-thinking.cjs"
+    },
+    "./date-picker": {
+      "types": "./dist/date-picker.d.ts",
+      "import": "./dist/date-picker.js",
+      "require": "./dist/date-picker.cjs"
+    },
+    "./toast": {
+      "types": "./dist/toast.d.ts",
+      "import": "./dist/toast.js",
+      "require": "./dist/toast.cjs"
+    },
+    "./alert": {
+      "types": "./dist/alert.d.ts",
+      "import": "./dist/alert.js",
+      "require": "./dist/alert.cjs"
+    },
+    "./badge": {
+      "types": "./dist/badge.d.ts",
+      "import": "./dist/badge.js",
+      "require": "./dist/badge.cjs"
+    },
+    "./avatar": {
+      "types": "./dist/avatar.d.ts",
+      "import": "./dist/avatar.js",
+      "require": "./dist/avatar.cjs"
+    },
+    "./progress": {
+      "types": "./dist/progress.d.ts",
+      "import": "./dist/progress.js",
+      "require": "./dist/progress.cjs"
+    },
+    "./skeleton": {
+      "types": "./dist/skeleton.d.ts",
+      "import": "./dist/skeleton.js",
+      "require": "./dist/skeleton.cjs"
+    },
+    "./spinner": {
+      "types": "./dist/spinner.d.ts",
+      "import": "./dist/spinner.js",
+      "require": "./dist/spinner.cjs"
+    },
+    "./slider": {
+      "types": "./dist/slider.d.ts",
+      "import": "./dist/slider.js",
+      "require": "./dist/slider.cjs"
+    },
+    "./workflow-stepper": {
+      "types": "./dist/workflow-stepper.d.ts",
+      "import": "./dist/workflow-stepper.js",
+      "require": "./dist/workflow-stepper.cjs"
+    },
+    "./stepper": {
+      "types": "./dist/stepper.d.ts",
+      "import": "./dist/stepper.js",
+      "require": "./dist/stepper.cjs"
+    },
+    "./breadcrumbs": {
+      "types": "./dist/breadcrumbs.d.ts",
+      "import": "./dist/breadcrumbs.js",
+      "require": "./dist/breadcrumbs.cjs"
+    },
+    "./chip": {
+      "types": "./dist/chip.d.ts",
+      "import": "./dist/chip.js",
+      "require": "./dist/chip.cjs"
+    },
+    "./kbd": {
+      "types": "./dist/kbd.d.ts",
+      "import": "./dist/kbd.js",
+      "require": "./dist/kbd.cjs"
+    },
+    "./menu": {
+      "types": "./dist/menu.d.ts",
+      "import": "./dist/menu.js",
+      "require": "./dist/menu.cjs"
+    },
+    "./otp-input": {
+      "types": "./dist/otp-input.d.ts",
+      "import": "./dist/otp-input.js",
+      "require": "./dist/otp-input.cjs"
+    },
+    "./sidebar": {
+      "types": "./dist/sidebar.d.ts",
+      "import": "./dist/sidebar.js",
+      "require": "./dist/sidebar.cjs"
+    },
+    "./model-selector": {
+      "types": "./dist/model-selector.d.ts",
+      "import": "./dist/model-selector.js",
+      "require": "./dist/model-selector.cjs"
+    },
+    "./prompt-input": {
+      "types": "./dist/prompt-input.d.ts",
+      "import": "./dist/prompt-input.js",
+      "require": "./dist/prompt-input.cjs"
+    },
+    "./chat-message": {
+      "types": "./dist/chat-message.d.ts",
+      "import": "./dist/chat-message.js",
+      "require": "./dist/chat-message.cjs"
+    },
+    "./thinking-steps": {
+      "types": "./dist/thinking-steps.d.ts",
+      "import": "./dist/thinking-steps.js",
+      "require": "./dist/thinking-steps.cjs"
+    },
+    "./tool-calls": {
+      "types": "./dist/tool-calls.d.ts",
+      "import": "./dist/tool-calls.js",
+      "require": "./dist/tool-calls.cjs"
+    },
+    "./prompt-suggestions": {
+      "types": "./dist/prompt-suggestions.d.ts",
+      "import": "./dist/prompt-suggestions.js",
+      "require": "./dist/prompt-suggestions.cjs"
+    },
+    "./textarea": {
+      "types": "./dist/textarea.d.ts",
+      "import": "./dist/textarea.js",
+      "require": "./dist/textarea.cjs"
+    },
+    "./search-field": {
+      "types": "./dist/search-field.d.ts",
+      "import": "./dist/search-field.js",
+      "require": "./dist/search-field.cjs"
+    },
+    "./divider": {
+      "types": "./dist/divider.d.ts",
+      "import": "./dist/divider.js",
+      "require": "./dist/divider.cjs"
+    },
+    "./button-group": {
+      "types": "./dist/button-group.d.ts",
+      "import": "./dist/button-group.js",
+      "require": "./dist/button-group.cjs"
+    },
+    "./popover": {
+      "types": "./dist/popover.d.ts",
+      "import": "./dist/popover.js",
+      "require": "./dist/popover.cjs"
+    },
+    "./tag-group": {
+      "types": "./dist/tag-group.d.ts",
+      "import": "./dist/tag-group.js",
+      "require": "./dist/tag-group.cjs"
+    },
+    "./code-block": {
+      "types": "./dist/code-block.d.ts",
+      "import": "./dist/code-block.js",
+      "require": "./dist/code-block.cjs"
+    },
+    "./tree": {
+      "types": "./dist/tree.d.ts",
+      "import": "./dist/tree.js",
+      "require": "./dist/tree.cjs"
+    },
+    "./document-editor": {
+      "types": "./dist/document-editor.d.ts",
+      "import": "./dist/document-editor.js",
+      "require": "./dist/document-editor.cjs"
+    },
+    "./llms-full.txt": "./llms-full.txt",
+    "./ai/*": "./ai/*",
+    "./docs/*": "./docs/*"
+  },
+  "files": [
+    "dist",
+    "src/svelte",
+    "assets",
+    "README.md",
+    "LICENSE",
+    "LICENSE-ICONS",
+    "THIRD-PARTY-NOTICES.md",
+    "docs",
+    "ai",
+    "llms.txt",
+    "llms-full.txt",
+    "registry",
+    "scripts/prepare.mjs",
+    "cli",
+    "src/lib"
+  ],
+  "sideEffects": [
+    "./dist/styles.css",
+    "./dist/hakiui.css",
+    "./dist/theme.css",
+    "./dist/components.css",
+    "./dist/hakiui.js",
+    "./dist/presets.css",
+    "./dist/themes.css",
+    "./dist/icons.css",
+    "./dist/system.css"
+  ],
+  "scripts": {
+    "build": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist', { recursive: true, force: true })\" && tsup && node scripts/generate-theme-css.mjs && node scripts/generate-themes-css.mjs && tailwindcss -i src/vanilla.css -o dist/hakiui.css --minify && node scripts/copy-styles.mjs",
+    "check": "npm run check:types && npm run check:svelte && npm run check:motion && npm run check:registry && npm run parity",
+    "check:types": "tsc --noEmit",
+    "check:svelte": "svelte-check --tsconfig ./tsconfig.json",
+    "prepack": "node scripts/prepare.mjs",
+    "parity": "node scripts/check-parity.mjs",
+    "manifest": "node scripts/generate-manifest.mjs",
+    "llms": "node scripts/generate-llms.mjs",
+    "check:motion": "node scripts/check-motion.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "registry": "node scripts/generate-registry.mjs",
+    "check:registry": "node scripts/generate-registry.mjs --check",
+    "prepublishOnly": "npm run build",
+    "icons": "node scripts/build-icons.mjs"
+  },
+  "peerDependencies": {
+    "react": "^18 || ^19",
+    "react-dom": "^18 || ^19",
+    "svelte": "^4.2.0 || ^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@tailwindcss/cli": "^4.2.4",
+    "@types/react": "^19.1.12",
+    "@types/react-dom": "^19.1.9",
+    "fontkit": "^3.1.1",
+    "jsdom": "^26.1.0",
+    "lucide-react": "^1.47.0",
+    "react": "^19.3.0",
+    "react-docgen-typescript": "^2.4.0",
+    "react-dom": "^19.3.0",
+    "subset-font": "^2.10.0",
+    "svelte": "^5.57.0",
+    "svelte-check": "^4.7.6",
+    "tailwindcss": "^4.2.4",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.2",
+    "zod": "^4.4.3"
+  },
+  "keywords": [
+    "react",
+    "svelte",
+    "html",
+    "ui",
+    "ui-library",
+    "components",
+    "design-system",
+    "design-tokens",
+    "tailwindcss",
+    "themes",
+    "charts",
+    "hakiui"
+  ],
+  "private": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

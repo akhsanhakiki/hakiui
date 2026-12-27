@@ -1,0 +1,94 @@
+{
+  "name": "table",
+  "title": "Table",
+  "category": "Data display",
+  "description": "Composable table with header, body, rows, columns, cells.",
+  "use": "Tabular records.",
+  "avoid": "Layout.",
+  "a11y": "Native table semantics.",
+  "motion": "Row hover background transition on --haki-duration-fast. Honors data-haki-motion.",
+  "recipes": [
+    "color"
+  ],
+  "related": [
+    "pagination",
+    "badge"
+  ],
+  "import": {
+    "react": "import { Table, TableColumn, TableCell, TableRow, TableHeader, TableBody } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/table",
+    "svelte": "import { Table } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Table",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "maxHeight",
+          "type": "string | number",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "style",
+          "type": "CSSProperties",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "variant",
+          "type": "\"default\" | \"rounded\"",
+          "required": false,
+          "default": "default",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "TableColumn",
+      "props": []
+    },
+    {
+      "name": "TableCell",
+      "props": []
+    },
+    {
+      "name": "TableRow",
+      "props": []
+    },
+    {
+      "name": "TableHeader",
+      "props": []
+    },
+    {
+      "name": "TableBody",
+      "props": []
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Table.svelte",
+    "props": [
+      "className",
+      "as"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

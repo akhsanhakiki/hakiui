@@ -1,0 +1,42 @@
+{
+  "name": "skeleton",
+  "title": "Skeleton",
+  "description": "Placeholder shape while content loads.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [],
+  "tokens": [
+    "--hover",
+    "--ui-radius"
+  ],
+  "recipes": [
+    "haki-fade"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/skeleton.tsx",
+        "content": "import React from \"react\";\nimport { getRadiusStyle, type Radius } from \"../../lib/radius\";\n\nexport interface SkeletonProps {\n  /** Shape shortcut: text renders a short rounded line, circle a disc. */\n  variant?: \"rect\" | \"text\" | \"circle\";\n  width?: number | string;\n  height?: number | string;\n  radius?: Radius;\n  className?: string;\n  /** When true, cross-fades from the placeholder to `children`. */\n  loaded?: boolean;\n  children?: React.ReactNode;\n}\n\nexport const Skeleton = ({\n  variant = \"rect\",\n  width,\n  height,\n  radius = \"md\",\n  className = \"\",\n  loaded = false,\n  children,\n}: SkeletonProps) => {\n  if (loaded && children !== undefined) return <div className=\"haki-fade\">{children}</div>;\n  const defaults =\n    variant === \"text\"\n      ? { width: \"100%\", height: 12 }\n      : variant === \"circle\"\n        ? { width: 40, height: 40 }\n        : { width: \"100%\", height: 20 };\n\n  return (\n    <span\n      aria-hidden\n      className={`haki-skeleton block ${className}`}\n      style={{\n        ...(variant === \"circle\"\n          ? { borderRadius: \"9999px\" }\n          : getRadiusStyle(variant === \"text\" ? \"sm\" : radius)),\n        width: width ?? defaults.width,\n        height: height ?? defaults.height,\n        backgroundColor: \"var(--hover)\",\n      }}\n    />\n  );\n};\n"
+      },
+      {
+        "path": "lib/radius.ts",
+        "content": "import type { CSSProperties } from \"react\";\n\nexport type Radius = \"none\" | \"sm\" | \"md\" | \"lg\" | \"full\";\n\nexport const getRadiusStyle = (radius: Radius | undefined = undefined, role: \"control\" | \"card\" | \"panel\" | \"sm\" | \"chip\" = \"control\"): CSSProperties => {\n  if (radius === undefined) return { borderRadius: role === \"chip\" ? \"calc(var(--ui-radius) * .6)\" : `var(--haki-radius-${role})` };\n  if (radius === \"none\") return { borderRadius: 0 };\n  if (radius === \"sm\") return { borderRadius: \"calc(var(--ui-radius) * 0.5)\" };\n  if (radius === \"lg\") return { borderRadius: \"calc(var(--ui-radius) * 1.5)\" };\n  if (radius === \"full\") return { borderRadius: \"9999px\" };\n  return { borderRadius: \"var(--ui-radius)\" };\n};\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Skeleton.svelte",
+        "content": "<script lang=\"ts\">export let variant: \"rect\" | \"circle\" | \"text\" = \"rect\"; export let className = \"\";</script>\n<span class={`haki-skeleton ${variant === \"rect\" ? \"\" : `haki-skeleton--${variant}`} ${className}`.trim()} {...$$restProps}></span>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": false
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

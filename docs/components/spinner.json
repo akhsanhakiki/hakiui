@@ -1,0 +1,76 @@
+{
+  "name": "spinner",
+  "title": "Spinner",
+  "category": "Feedback",
+  "description": "Indeterminate loading indicator.",
+  "use": "Short waits.",
+  "avoid": "Page-level loads with known layout; use Skeleton.",
+  "a11y": "Pair with visible or sr-only text.",
+  "motion": "Rotates with haki-spin (tokenized, stops under none); done=true swaps to a drawn check. Honors data-haki-motion.",
+  "recipes": [
+    "haki-spin",
+    "haki-swap",
+    "haki-draw"
+  ],
+  "related": [
+    "skeleton",
+    "progress"
+  ],
+  "import": {
+    "react": "import { Spinner } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/spinner",
+    "svelte": "import { Spinner } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Spinner",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "color",
+          "type": "\"primary\" | \"current\"",
+          "required": false,
+          "default": "primary",
+          "description": "\"primary\" uses the brand color; \"current\" inherits text color."
+        },
+        {
+          "name": "done",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Morphs the spinner into a drawn check (success state)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "Loading",
+          "description": ""
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "md",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Spinner.svelte",
+    "props": [
+      "size",
+      "label",
+      "done",
+      "className"
+    ],
+    "notInReact": []
+  }
+}

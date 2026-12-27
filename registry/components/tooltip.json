@@ -1,0 +1,43 @@
+{
+  "name": "tooltip",
+  "title": "Tooltip",
+  "description": "Short hover/focus hint.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [],
+  "tokens": [
+    "--surface",
+    "--text",
+    "--ui-font"
+  ],
+  "recipes": [
+    "haki-tip"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/tooltip.tsx",
+        "content": "import { useEffect, useRef, useState, type ReactNode } from \"react\";\n\n// Tooltips share one warm-up: after any tooltip closes, the next one within\n// this window opens without the delay, so scanning a toolbar feels instant.\nconst OPEN_DELAY = 300;\nconst WARM_WINDOW = 300;\nlet lastClosed = 0;\n\n/** Tooltip: delayed open, instant hand-off between neighbours, 4px offset fade (.haki-tip). */\nexport const Tooltip = ({\n  content,\n  position = \"top\",\n  children,\n}: {\n  content: ReactNode;\n  position?: \"top\" | \"bottom\" | \"left\" | \"right\";\n  children: ReactNode;\n}) => {\n  const [open, setOpen] = useState(false);\n  const timer = useRef<number | undefined>(undefined);\n  const positionClasses = {\n    top: \"bottom-full left-1/2 -translate-x-1/2 mb-2\",\n    bottom: \"top-full left-1/2 -translate-x-1/2 mt-2\",\n    left: \"right-full top-1/2 -translate-y-1/2 mr-2\",\n    right: \"left-full top-1/2 -translate-y-1/2 ml-2\",\n  };\n\n  useEffect(() => () => window.clearTimeout(timer.current), []);\n\n  const show = () => {\n    window.clearTimeout(timer.current);\n    const warm = Date.now() - lastClosed < WARM_WINDOW;\n    if (warm) setOpen(true);\n    else timer.current = window.setTimeout(() => setOpen(true), OPEN_DELAY);\n  };\n  const hide = () => {\n    window.clearTimeout(timer.current);\n    setOpen((was) => {\n      if (was) lastClosed = Date.now();\n      return false;\n    });\n  };\n\n  return (\n    <div\n      className=\"relative flex items-center justify-center\"\n      onPointerEnter={show}\n      onPointerLeave={hide}\n      onFocus={show}\n      onBlur={hide}\n      onKeyDown={(e) => e.key === \"Escape\" && hide()}\n    >\n      {children}\n      <div\n        role=\"tooltip\"\n        data-state={open ? \"open\" : \"closed\"}\n        data-side={position}\n        className={`haki-tooltip-surface haki-tip pointer-events-none absolute z-50 whitespace-nowrap rounded-lg px-3 py-2 text-xs ${positionClasses[position]}`}\n        style={{\n          background: \"var(--haki-style-overlay-bg, var(--surface))\",\n          color: \"var(--text)\",\n          fontFamily: \"var(--ui-font)\",\n        }}\n      >\n        {content}\n      </div>\n    </div>\n  );\n};\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Tooltip.svelte",
+        "content": "<script lang=\"ts\">import Base from \"./_Base.svelte\"; export let className = \"\"; export let as = \"span\";</script><Base component=\"tooltip\" {as} {className} {...$$restProps}><slot /></Base>\n"
+      },
+      {
+        "path": "svelte/_Base.svelte",
+        "content": "<script lang=\"ts\">\n  /**\n   * Shared shell for structural Svelte components. It deliberately only owns\n   * HakiUI's semantic class and leaves the element/attributes to the consumer.\n   */\n  export let component: string;\n  export let as: string = \"div\";\n  export let className = \"\";\n</script>\n\n<svelte:element this={as} class={`haki-${component} ${className}`.trim()} {...$$restProps}>\n  <slot />\n</svelte:element>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": false
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

@@ -1,0 +1,35 @@
+{
+  "name": "popover",
+  "title": "Popover",
+  "description": "Non-modal panel anchored to a trigger.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [],
+  "tokens": [],
+  "recipes": [
+    "haki-pop"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/popover.tsx",
+        "content": "import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactElement, type ReactNode } from \"react\";\n\nexport interface PopoverProps {\n  /** A button. Its click toggles the panel. */\n  trigger: ReactElement<{ onClick?: (event: ReactMouseEvent) => void }>;\n  children: ReactNode;\n  open?: boolean;\n  defaultOpen?: boolean;\n  onOpenChange?: (open: boolean) => void;\n  side?: \"bottom\" | \"top\";\n  className?: string;\n}\n\n/** Non-modal panel anchored to a trigger. The page keeps scrolling. */\nexport const Popover = ({ trigger, children, open, defaultOpen = false, onOpenChange, side = \"bottom\", className = \"\" }: PopoverProps) => {\n  const panelId = useId();\n  const rootRef = useRef<HTMLDivElement>(null);\n  const [internal, setInternal] = useState(defaultOpen);\n  const isOpen = open ?? internal;\n\n  const setOpen = (next: boolean) => {\n    if (open === undefined) setInternal(next);\n    onOpenChange?.(next);\n  };\n\n  useEffect(() => {\n    if (!isOpen) return;\n    const onKey = (event: KeyboardEvent) => {\n      if (event.key === \"Escape\") setOpen(false);\n    };\n    const onPointer = (event: globalThis.MouseEvent) => {\n      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);\n    };\n    document.addEventListener(\"keydown\", onKey);\n    document.addEventListener(\"mousedown\", onPointer);\n    return () => {\n      document.removeEventListener(\"keydown\", onKey);\n      document.removeEventListener(\"mousedown\", onPointer);\n    };\n  }, [isOpen, open]);\n\n  const triggerNode = isValidElement(trigger)\n    ? cloneElement(trigger, {\n        \"aria-expanded\": isOpen,\n        \"aria-controls\": panelId,\n        onClick: (event: ReactMouseEvent) => {\n          trigger.props.onClick?.(event);\n          if (!event.defaultPrevented) setOpen(!isOpen);\n        },\n      } as Partial<typeof trigger.props> & { \"aria-expanded\": boolean; \"aria-controls\": string })\n    : trigger;\n\n  return (\n    <div ref={rootRef} className={`haki-popover ${className}`.trim()}>\n      {triggerNode}\n      {isOpen && (\n        <div id={panelId} role=\"dialog\" data-side={side} className=\"haki-popover__panel haki-pop\">\n          {children}\n        </div>\n      )}\n    </div>\n  );\n};\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Popover.svelte",
+        "content": "<script lang=\"ts\">\n  export let className = \"\";\n</script>\n\n<div class={`haki-popover ${className}`.trim()} data-haki-popover {...$$restProps}>\n  <slot />\n</div>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": true
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

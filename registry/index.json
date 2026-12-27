@@ -1,0 +1,497 @@
+{
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "components": [
+    {
+      "name": "accordion",
+      "title": "Accordion",
+      "category": "Disclosure",
+      "description": "Vertically stacked sections that expand to reveal content.",
+      "internalDeps": [],
+      "npmDeps": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "agent-thinking",
+      "title": "AgentThinking",
+      "category": "AI",
+      "description": "A compact agent status with four indicators, a shimmer label, and an optional elapsed timer.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "alert",
+      "title": "Alert",
+      "category": "Feedback",
+      "description": "Inline, persistent message with success, warning, or danger tone.",
+      "internalDeps": [],
+      "npmDeps": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "autocomplete",
+      "title": "Autocomplete",
+      "category": "Inputs",
+      "description": "Text field with a filtered option list (combobox).",
+      "internalDeps": [],
+      "npmDeps": [
+        "lucide-react",
+        "react-dom"
+      ]
+    },
+    {
+      "name": "avatar",
+      "title": "Avatar",
+      "category": "Data display",
+      "description": "User image with initials fallback; AvatarGroup stacks several.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "badge",
+      "title": "Badge",
+      "category": "Data display",
+      "description": "Small status or count label.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "bar-chart",
+      "title": "BarChart",
+      "category": "Charts",
+      "description": "Grouped, stacked, or layered bars for comparing categories.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "breadcrumbs",
+      "title": "Breadcrumbs",
+      "category": "Navigation",
+      "description": "Path of ancestors leading to the current page.",
+      "internalDeps": [],
+      "npmDeps": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "button",
+      "title": "Button",
+      "category": "Actions",
+      "description": "Primary interactive control with primary, gradient, secondary, outline, and ghost variants. Primary is the solid brand color; gradient blends brand colors with an adjustable start, end, and direction.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "button-group",
+      "title": "ButtonGroup",
+      "category": "Actions",
+      "description": "Joins sibling buttons into one segmented control.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "calendar",
+      "title": "Calendar",
+      "category": "Inputs",
+      "description": "Month grid for viewing and picking a day.",
+      "internalDeps": [],
+      "npmDeps": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "chat-message",
+      "title": "ChatMessage",
+      "category": "AI",
+      "description": "Message bubble for user or assistant turns, with streaming caret.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "checkbox",
+      "title": "Checkbox",
+      "category": "Inputs",
+      "description": "Binary or multi-select choice.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "chip",
+      "title": "Chip",
+      "category": "Data display",
+      "description": "Compact, optionally removable or clickable token.",
+      "internalDeps": [],
+      "npmDeps": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "code-block",
+      "title": "CodeBlock",
+      "category": "Data display",
+      "description": "A file pane with a name, optional diff counts, and numbered source lines.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "combo-chart",
+      "title": "ComboChart",
+      "category": "Charts",
+      "description": "Rounded bars and a smooth line with independent axes, a period selector, and summary tiles.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "date-picker",
+      "title": "DatePicker",
+      "category": "Inputs",
+      "description": "Single-date field with a calendar popover.",
+      "internalDeps": [],
+      "npmDeps": [
+        "lucide-react",
+        "react-dom"
+      ]
+    },
+    {
+      "name": "divider",
+      "title": "Divider",
+      "category": "Data display",
+      "description": "Hairline rule, with an optional centered label.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "document-editor",
+      "title": "Document Editor",
+      "category": "Inputs",
+      "description": "A lightweight rich-text and template document editor with a formatting toolbar, paper canvas, zoom, and live word count.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "donut-chart",
+      "title": "DonutChart",
+      "category": "Charts",
+      "description": "A ring chart with a center total and a legend showing values and percentages.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "drawer",
+      "title": "Drawer",
+      "category": "Overlays",
+      "description": "Edge-anchored panel from left, right, top, or bottom.",
+      "internalDeps": [],
+      "npmDeps": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "dropdown",
+      "title": "Dropdown",
+      "category": "Inputs",
+      "description": "Select control with a styled option menu.",
+      "internalDeps": [],
+      "npmDeps": [
+        "lucide-react",
+        "react-dom"
+      ]
+    },
+    {
+      "name": "gauge",
+      "title": "Gauge",
+      "category": "Charts",
+      "description": "A segmented semicircular meter with a centered value and caption.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "input",
+      "title": "Input",
+      "category": "Inputs",
+      "description": "Single-line field with labels, adornments and a money variant.",
+      "internalDeps": [
+        "dropdown"
+      ],
+      "npmDeps": [
+        "lucide-react",
+        "react-dom"
+      ]
+    },
+    {
+      "name": "kbd",
+      "title": "Kbd",
+      "category": "Data display",
+      "description": "Keyboard shortcut hint.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "line-chart",
+      "title": "LineChart",
+      "category": "Charts",
+      "description": "Line or area chart using the --chart-1..8 palette.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "menu",
+      "title": "Menu",
+      "category": "Overlays",
+      "description": "Action menu opened from a trigger, with headings and separators.",
+      "internalDeps": [],
+      "npmDeps": [
+        "react-dom"
+      ]
+    },
+    {
+      "name": "modal",
+      "title": "Modal",
+      "category": "Overlays",
+      "description": "Centered dialog that blocks the page.",
+      "internalDeps": [],
+      "npmDeps": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "model-selector",
+      "title": "ModelSelector",
+      "category": "AI",
+      "description": "Picker for choosing an AI model.",
+      "internalDeps": [],
+      "npmDeps": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "otp-input",
+      "title": "OtpInput",
+      "category": "Inputs",
+      "description": "Segmented one-time-code entry.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "pagination",
+      "title": "Pagination",
+      "category": "Navigation",
+      "description": "Page switcher with previous/next.",
+      "internalDeps": [],
+      "npmDeps": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "pie-chart",
+      "title": "PieChart",
+      "category": "Charts",
+      "description": "A circular chart with proportional slices and a legend showing values and percentages.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "popover",
+      "title": "Popover",
+      "category": "Overlays",
+      "description": "Non-modal panel anchored to a trigger.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "progress",
+      "title": "Progress",
+      "category": "Feedback",
+      "description": "Determinate or indeterminate progress bar.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "prompt-input",
+      "title": "PromptInput",
+      "category": "AI",
+      "description": "Auto-growing prompt box with send/stop.",
+      "internalDeps": [],
+      "npmDeps": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "prompt-suggestions",
+      "title": "PromptSuggestions",
+      "category": "AI",
+      "description": "Starter prompts shown before a conversation.",
+      "internalDeps": [],
+      "npmDeps": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "radio",
+      "title": "Radio",
+      "category": "Inputs",
+      "description": "Single choice from a small set.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "search-field",
+      "title": "SearchField",
+      "category": "Inputs",
+      "description": "Search field with an icon and a clear button.",
+      "internalDeps": [
+        "dropdown",
+        "input"
+      ],
+      "npmDeps": [
+        "lucide-react",
+        "react-dom"
+      ]
+    },
+    {
+      "name": "sidebar",
+      "title": "Sidebar",
+      "category": "Navigation",
+      "description": "Collapsible app navigation with sections and items.",
+      "internalDeps": [],
+      "npmDeps": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "skeleton",
+      "title": "Skeleton",
+      "category": "Feedback",
+      "description": "Placeholder shape while content loads.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "slider",
+      "title": "Slider",
+      "category": "Inputs",
+      "description": "Single-thumb range control.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "spinner",
+      "title": "Spinner",
+      "category": "Feedback",
+      "description": "Indeterminate loading indicator.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "stepper",
+      "title": "Stepper",
+      "category": "Inputs",
+      "description": "Numeric input with plus and minus buttons.",
+      "internalDeps": [],
+      "npmDeps": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "switch",
+      "title": "Switch",
+      "category": "Inputs",
+      "description": "Immediate on/off toggle.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "table",
+      "title": "Table",
+      "category": "Data display",
+      "description": "Composable table with header, body, rows, columns, cells.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "tabs",
+      "title": "Tabs",
+      "category": "Navigation",
+      "description": "Underline or segmented tabs with keyboard support.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "tag-group",
+      "title": "TagGroup",
+      "category": "Inputs",
+      "description": "A row of selectable tags, single or multiple.",
+      "internalDeps": [
+        "chip"
+      ],
+      "npmDeps": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "textarea",
+      "title": "Textarea",
+      "category": "Inputs",
+      "description": "Multi-line text field with the same filled shell as Input.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "thinking-steps",
+      "title": "ThinkingSteps",
+      "category": "AI",
+      "description": "Collapsible reasoning trail with a shimmering label while streaming.",
+      "internalDeps": [],
+      "npmDeps": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "toast",
+      "title": "ToastProvider",
+      "category": "Feedback",
+      "description": "Transient notification via ToastProvider and useToast.",
+      "internalDeps": [],
+      "npmDeps": [
+        "lucide-react",
+        "react-dom"
+      ]
+    },
+    {
+      "name": "tool-calls",
+      "title": "ToolCalls",
+      "category": "AI",
+      "description": "Badge row of tool invocations with live status.",
+      "internalDeps": [],
+      "npmDeps": [
+        "lucide-react"
+      ]
+    },
+    {
+      "name": "tooltip",
+      "title": "Tooltip",
+      "category": "Overlays",
+      "description": "Short hover/focus hint.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "tree",
+      "title": "Tree",
+      "category": "Navigation",
+      "description": "Expandable folders and nested items with guides, selection, and keyboard navigation.",
+      "internalDeps": [],
+      "npmDeps": []
+    },
+    {
+      "name": "workflow-stepper",
+      "title": "WorkflowStepper",
+      "category": "Navigation",
+      "description": "Progress through a multi-step workflow with numbered, dot, or segmented indicators.",
+      "internalDeps": [],
+      "npmDeps": []
+    }
+  ]
+}

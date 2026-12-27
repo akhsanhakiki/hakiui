@@ -1,0 +1,560 @@
+/*
+ * HakiUI UI styles: how components read the `--haki-style-*` contract.
+ *
+ * A UI style (glass, liquid, clay, brutal, noir, …) is a set of variables put
+ * on a theme root together with `data-haki-style="<id>"`. The variables come
+ * from src/lib/styles.ts through HakiProvider (inline) or themes.css
+ * (attribute blocks). This file maps them onto the components.
+ *
+ * Every rule is scoped to a non-default style, so without a style (or with
+ * `default`) nothing here applies and components look exactly as before.
+ * Elements whose surface comes from an inline style in React read the same
+ * variables there, with today's value as the fallback.
+ *
+ * Same cascade layer as components.css and loaded after it, so it wins on
+ * source order while your Tailwind utilities and plain CSS still win over it.
+ * Docs: ai/THEMES.md and ai/styles/<style>/SKILL.md.
+ */
+@layer components {
+
+/* ------------------------------------------------------------ overlays */
+/* Menus, popovers, tooltips, dialogs, drawers and chart tooltips float over
+   content, so they use the stronger overlay fill and blur. */
+[data-haki-style]:not([data-haki-style="default"]) .haki-menu-panel,
+[data-haki-style]:not([data-haki-style="default"]) .haki-dropdown__menu,
+[data-haki-style]:not([data-haki-style="default"]) .haki-menu__content,
+[data-haki-style]:not([data-haki-style="default"]) .haki-model-selector__content,
+[data-haki-style]:not([data-haki-style="default"]) .haki-autocomplete__list,
+[data-haki-style]:not([data-haki-style="default"]) .haki-popover__panel,
+[data-haki-style]:not([data-haki-style="default"]) .haki-tooltip-surface,
+[data-haki-style]:not([data-haki-style="default"]) .haki-tooltip__content,
+[data-haki-style]:not([data-haki-style="default"]) .haki-dialog-panel,
+[data-haki-style]:not([data-haki-style="default"]) .haki-modal__panel,
+[data-haki-style]:not([data-haki-style="default"]) .haki-drawer-surface,
+[data-haki-style]:not([data-haki-style="default"]) .haki-drawer__panel,
+[data-haki-style]:not([data-haki-style="default"]) .haki-document-editor__popover,
+[data-haki-style]:not([data-haki-style="default"]) .haki-layered-bar-chart__tooltip,
+[data-haki-style]:not([data-haki-style="default"]) .haki-chart-tooltip,
+.haki-menu-panel[data-haki-style]:not([data-haki-style="default"]),
+.haki-dropdown__menu[data-haki-style]:not([data-haki-style="default"]),
+.haki-menu__content[data-haki-style]:not([data-haki-style="default"]),
+.haki-model-selector__content[data-haki-style]:not([data-haki-style="default"]),
+.haki-autocomplete__list[data-haki-style]:not([data-haki-style="default"]),
+.haki-popover__panel[data-haki-style]:not([data-haki-style="default"]),
+.haki-tooltip-surface[data-haki-style]:not([data-haki-style="default"]),
+.haki-tooltip__content[data-haki-style]:not([data-haki-style="default"]),
+.haki-dialog-panel[data-haki-style]:not([data-haki-style="default"]),
+.haki-modal__panel[data-haki-style]:not([data-haki-style="default"]),
+.haki-drawer-surface[data-haki-style]:not([data-haki-style="default"]),
+.haki-drawer__panel[data-haki-style]:not([data-haki-style="default"]),
+.haki-document-editor__popover[data-haki-style]:not([data-haki-style="default"]),
+.haki-layered-bar-chart__tooltip[data-haki-style]:not([data-haki-style="default"]),
+.haki-chart-tooltip[data-haki-style]:not([data-haki-style="default"]) {
+  background: var(--haki-style-overlay-bg, var(--surface));
+  -webkit-backdrop-filter: var(--haki-style-overlay-filter, none);
+  backdrop-filter: var(--haki-style-overlay-filter, none);
+  border: var(--haki-style-surface-border, 1px solid var(--border));
+  box-shadow: var(--haki-style-surface-shadow, var(--haki-shadow-menu));
+}
+/* Drawer edges stay square on the docked side; only the shadow and fill change. */
+[data-haki-style]:not([data-haki-style="default"]) .haki-drawer-surface .haki-drawer__panel { background: transparent; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ------------------------------------------------------------ surfaces */
+[data-haki-style]:not([data-haki-style="default"]) .haki-card,
+[data-haki-style]:not([data-haki-style="default"]) .haki-calendar,
+[data-haki-style]:not([data-haki-style="default"]) .haki-stepper,
+[data-haki-style]:not([data-haki-style="default"]) .haki-stepper-shell,
+[data-haki-style]:not([data-haki-style="default"]) .haki-composer-surface,
+[data-haki-style]:not([data-haki-style="default"]) .haki-prompt-input__shell,
+[data-haki-style]:not([data-haki-style="default"]) .haki-prompt-suggestions > *,
+[data-haki-style]:not([data-haki-style="default"]) .haki-suggestions-surface > *,
+[data-haki-style]:not([data-haki-style="default"]) .haki-sidebar-surface,
+[data-haki-style]:not([data-haki-style="default"]) .haki-sidebar,
+[data-haki-style]:not([data-haki-style="default"]) .haki-table,
+[data-haki-style]:not([data-haki-style="default"]) .haki-document-editor,
+[data-haki-style]:not([data-haki-style="default"]) .haki-combo-chart {
+  background: var(--haki-style-surface-bg, var(--surface));
+  -webkit-backdrop-filter: var(--haki-style-surface-filter, none);
+  backdrop-filter: var(--haki-style-surface-filter, none);
+  border: var(--haki-style-surface-border, 1px solid var(--border));
+  box-shadow: var(--haki-style-surface-shadow, var(--haki-shadow-card));
+}
+[data-haki-style]:not([data-haki-style="default"]) .haki-card,
+[data-haki-style]:not([data-haki-style="default"]) .haki-table,
+[data-haki-style]:not([data-haki-style="default"]) .haki-combo-chart,
+[data-haki-style]:not([data-haki-style="default"]) .haki-document-editor { border-radius: var(--haki-radius-card); }
+/* Toasts keep their status tint (inline in React) and take the material. */
+[data-haki-style]:not([data-haki-style="default"]) .haki-notification,
+[data-haki-style]:not([data-haki-style="default"]) .haki-toast,
+.haki-notification[data-haki-style]:not([data-haki-style="default"]),
+.haki-toast[data-haki-style]:not([data-haki-style="default"]) {
+  -webkit-backdrop-filter: var(--haki-style-overlay-filter, none);
+  backdrop-filter: var(--haki-style-overlay-filter, none);
+  box-shadow: var(--haki-style-surface-shadow, var(--haki-shadow-card));
+}
+/* Glass-like fills inside a glass surface would double the blur. Nested
+   surfaces fall back to a light wash of the parent. */
+[data-haki-style]:not([data-haki-style="default"]) :is(.haki-card, .haki-dialog-panel, .haki-modal__panel, .haki-drawer-surface) :is(.haki-card, .haki-table, .haki-calendar) {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+
+/* ------------------------------------------------------------ controls */
+[data-haki-style]:not([data-haki-style="default"]) .haki-btn--secondary,
+[data-haki-style]:not([data-haki-style="default"]) .haki-btn--outline,
+[data-haki-style]:not([data-haki-style="default"]) .haki-dropdown__trigger:not(.haki-input__currency .haki-dropdown__trigger),
+[data-haki-style]:not([data-haki-style="default"]) .haki-model-selector__trigger,
+[data-haki-style]:not([data-haki-style="default"]) .haki-chip,
+[data-haki-style]:not([data-haki-style="default"]) .haki-indicator--surface,
+[data-haki-style]:not([data-haki-style="default"]) .haki-tabs--segmented .haki-tabs__list {
+  background: var(--haki-style-control-bg, var(--surface));
+  border: var(--haki-style-control-border, 1px solid var(--border));
+  box-shadow: var(--haki-style-control-shadow, var(--haki-shadow-xs));
+}
+[data-haki-style]:not([data-haki-style="default"]) .haki-indicator--surface { border-radius: calc(var(--haki-radius-control) - 2px); }
+[data-haki-style]:not([data-haki-style="default"]) .haki-btn--secondary:not(:disabled):not([aria-disabled="true"]):hover,
+[data-haki-style]:not([data-haki-style="default"]) .haki-btn--outline:not(:disabled):not([aria-disabled="true"]):hover,
+[data-haki-style]:not([data-haki-style="default"]) .haki-dropdown__trigger:not(.haki-input__currency .haki-dropdown__trigger):not(:disabled):not([aria-disabled="true"]):hover,
+[data-haki-style]:not([data-haki-style="default"]) .haki-model-selector__trigger:not(:disabled):not([aria-disabled="true"]):hover {
+  border: var(--haki-style-control-border, 1px solid var(--haki-border-hover));
+  box-shadow: var(--haki-style-control-shadow-hover, var(--haki-shadow-xs));
+}
+
+/* Checkboxes and radios keep their checked fill; only the edge and depth change. */
+[data-haki-style]:not([data-haki-style="default"]) .haki-checkbox__box,
+[data-haki-style]:not([data-haki-style="default"]) .haki-radio__dot {
+  border: var(--haki-style-control-border, 1px solid var(--haki-border-hover));
+  box-shadow: var(--haki-style-control-shadow, var(--haki-shadow-xs));
+}
+
+/* -------------------------------------------------------- state contrast */
+/* Styled surfaces wash out hairlines and pale fills, so every control whose
+   state is a shape or a fill gets one edge colour that keeps 3:1 against the
+   card with any palette (tests/control-contrast.test.mjs). The default style
+   is left as it is. */
+[data-haki-style]:not([data-haki-style="default"]) :is(.haki-switch, .haki-checkbox, .haki-radio, .haki-slider__input, .haki-tabs__tab, .haki-tabs__indicator, .haki-indicator--surface) {
+  --haki-control-edge: color-mix(in srgb, var(--text) 68%, var(--surface));
+}
+/* Unchecked checkbox and radio. Brutal already outlines them in solid ink. */
+[data-haki-style]:not([data-haki-style="default"]):not([data-haki-style="brutal"]) :is(.haki-checkbox > input:not(:checked):not(:indeterminate):not(:disabled) + .haki-checkbox__box, .haki-radio > input:not(:checked):not(:disabled) + .haki-radio__dot) {
+  border-color: var(--haki-control-edge);
+}
+/* Switch off: an outlined track with a solid thumb in the same colour. */
+[data-haki-style]:not([data-haki-style="default"]) .haki-switch > input:not(:checked):not(:disabled) + .haki-switch__track {
+  box-shadow: inset 0 0 0 1px var(--haki-control-edge);
+}
+[data-haki-style]:not([data-haki-style="default"]) .haki-switch > input:not(:checked):not(:disabled) + .haki-switch__track .haki-switch__thumb {
+  background: var(--haki-control-edge);
+}
+[data-haki-style]:not([data-haki-style="default"]) .haki-switch > input:not(:checked):not(:disabled) + .haki-switch__track .haki-switch__thumb::after {
+  background: var(--surface); box-shadow: none;
+}
+[data-haki-style]:not([data-haki-style="default"]) .haki-switch > input:not(:checked):not(:disabled) + .haki-switch__track .haki-switch__icon { color: var(--surface); }
+[data-haki-style]:not([data-haki-style="default"]) .haki-slider__input::-webkit-slider-thumb { border-color: var(--haki-control-edge); }
+[data-haki-style]:not([data-haki-style="default"]) .haki-slider__input::-moz-range-thumb { border-color: var(--haki-control-edge); }
+/* The selected segment shares its fill with the list, so it is outlined. */
+[data-haki-style]:is([data-haki-style="noir"], [data-haki-style="brutal"], [data-haki-style="soft"], [data-haki-style="terminal"], [data-haki-style="aurora"], [data-haki-style="skeuo"]) .haki-indicator--surface,
+[data-haki-style]:is([data-haki-style="noir"], [data-haki-style="brutal"], [data-haki-style="soft"], [data-haki-style="terminal"], [data-haki-style="aurora"], [data-haki-style="skeuo"]) .haki-tabs--segmented .haki-tabs__indicator,
+[data-haki-style]:is([data-haki-style="noir"], [data-haki-style="brutal"], [data-haki-style="soft"], [data-haki-style="terminal"], [data-haki-style="aurora"], [data-haki-style="skeuo"]) .haki-tabs--segmented:not([data-haki-indicator]) .haki-tabs__tab[aria-selected="true"]:not(:focus-visible) {
+  outline: 1px solid var(--haki-control-edge); outline-offset: -1px;
+}
+/* Glass, liquid and clay raise it instead: the list is a slight wash, the
+   segment a lifted surface with a stronger shadow and a faint edge. The labels
+   carry the state too (accent ink against muted). */
+[data-haki-style]:is([data-haki-style="glass"], [data-haki-style="liquid"], [data-haki-style="clay"]) .haki-tabs--segmented .haki-tabs__list {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+[data-haki-style]:is([data-haki-style="glass"], [data-haki-style="liquid"], [data-haki-style="clay"]) .haki-indicator--surface,
+[data-haki-style]:is([data-haki-style="glass"], [data-haki-style="liquid"], [data-haki-style="clay"]) .haki-tabs--segmented .haki-tabs__indicator,
+[data-haki-style]:is([data-haki-style="glass"], [data-haki-style="liquid"], [data-haki-style="clay"]) .haki-tabs--segmented:not([data-haki-indicator]) .haki-tabs__tab[aria-selected="true"]:not(:focus-visible) {
+  --haki-segment-bg: color-mix(in srgb, var(--text) var(--haki-track-lift, 0%), var(--surface));
+  --haki-segment-shadow: var(--haki-style-control-shadow-hover, var(--haki-shadow-xs)), 0 1px 3px rgb(0 0 0 / .16);
+  background: var(--haki-segment-bg);
+  box-shadow: var(--haki-segment-shadow);
+  outline: 1px solid color-mix(in srgb, var(--text) 20%, transparent); outline-offset: -1px;
+}
+@media (prefers-contrast: more) {
+[data-haki-style]:is([data-haki-style="glass"], [data-haki-style="liquid"], [data-haki-style="clay"]) .haki-indicator--surface,
+[data-haki-style]:is([data-haki-style="glass"], [data-haki-style="liquid"], [data-haki-style="clay"]) .haki-tabs--segmented .haki-tabs__indicator,
+[data-haki-style]:is([data-haki-style="glass"], [data-haki-style="liquid"], [data-haki-style="clay"]) .haki-tabs--segmented:not([data-haki-indicator]) .haki-tabs__tab[aria-selected="true"]:not(:focus-visible) { outline-color: var(--text); }
+}
+/* A pressed chip keeps an accent ring over the style's control material. */
+[data-haki-style]:not([data-haki-style="default"]) .haki-chip[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--ui-primary) 16%, var(--surface));
+  border-color: var(--haki-accent-ink);
+}
+[data-haki-style]:not([data-haki-style="default"]) .haki-chip[aria-pressed="true"]:not(:focus-visible) {
+  outline: 1px solid var(--haki-accent-ink); outline-offset: -2px;
+}
+
+/* --------------------------------------------------------- sharp styles */
+/* Small controls with a fixed round shape follow the style's radius. */
+:is([data-haki-style="noir"], [data-haki-style="brutal"], [data-haki-style="terminal"]) .haki-checkbox__box {
+  border-radius: min(4px, calc(var(--haki-radius-sm) * .4));
+}
+:is([data-haki-style="noir"], [data-haki-style="brutal"], [data-haki-style="terminal"]) :is(.haki-switch__track, .haki-calendar__day) {
+  border-radius: var(--haki-radius-control);
+}
+:is([data-haki-style="noir"], [data-haki-style="brutal"], [data-haki-style="terminal"]) .haki-switch__thumb {
+  border-radius: max(0px, calc(var(--haki-radius-control) - var(--switch-inset)));
+}
+:is([data-haki-style="noir"], [data-haki-style="brutal"], [data-haki-style="terminal"]) .haki-switch__thumb::after { border-radius: inherit; }
+
+/* Primary button: the style's primary fill, edge and depth. */
+[data-haki-style]:not([data-haki-style="default"]) .haki-btn:not(.haki-btn--secondary):not(.haki-btn--outline):not(.haki-btn--ghost):not(.haki-btn--gradient):not(:disabled):not([aria-disabled="true"]) {
+  background: var(--haki-style-primary-bg, var(--ui-primary));
+  border: var(--haki-style-control-border, 1px solid transparent);
+  box-shadow: var(--haki-style-control-shadow, var(--haki-shadow-xs));
+}
+[data-haki-style]:not([data-haki-style="default"]) .haki-btn:not(.haki-btn--secondary):not(.haki-btn--outline):not(.haki-btn--ghost):not(.haki-btn--gradient):not(:disabled):not([aria-disabled="true"]):hover { box-shadow: var(--haki-style-control-shadow-hover, var(--haki-shadow-xs)); }
+
+/* Press and hover motion. */
+[data-haki-style]:not([data-haki-style="default"]) .haki-btn:not(.haki-btn--ghost):not(:disabled):not([aria-disabled="true"]),
+[data-haki-style]:not([data-haki-style="default"]) .haki-dropdown__trigger:not(.haki-input__currency .haki-dropdown__trigger):not(:disabled):not([aria-disabled="true"]),
+[data-haki-style]:not([data-haki-style="default"]) .haki-model-selector__trigger:not(:disabled):not([aria-disabled="true"]),
+[data-haki-style]:not([data-haki-style="default"]) .haki-chip:not(:disabled):not([aria-disabled="true"]) {
+  transition: background-color var(--haki-duration-fast) ease, box-shadow var(--haki-duration-fast) ease,
+    border-color var(--haki-duration-fast) ease, color var(--haki-duration-fast) ease,
+    transform var(--haki-duration-base) var(--haki-style-press-ease, var(--haki-ease-standard));
+}
+[data-haki-style]:not([data-haki-style="default"]) .haki-btn:not(.haki-btn--ghost):not(:disabled):not([aria-disabled="true"]):hover,
+[data-haki-style]:not([data-haki-style="default"]) .haki-dropdown__trigger:not(.haki-input__currency .haki-dropdown__trigger):not(:disabled):not([aria-disabled="true"]):hover,
+[data-haki-style]:not([data-haki-style="default"]) .haki-model-selector__trigger:not(:disabled):not([aria-disabled="true"]):hover,
+[data-haki-style]:not([data-haki-style="default"]) .haki-chip:not(:disabled):not([aria-disabled="true"]):hover { transform: var(--haki-style-control-transform-hover, none); }
+[data-haki-style]:not([data-haki-style="default"]) .haki-btn:not(.haki-btn--ghost):not(:disabled):not([aria-disabled="true"]):active,
+[data-haki-style]:not([data-haki-style="default"]) .haki-dropdown__trigger:not(.haki-input__currency .haki-dropdown__trigger):not(:disabled):not([aria-disabled="true"]):active,
+[data-haki-style]:not([data-haki-style="default"]) .haki-model-selector__trigger:not(:disabled):not([aria-disabled="true"]):active,
+[data-haki-style]:not([data-haki-style="default"]) .haki-chip:not(:disabled):not([aria-disabled="true"]):active {
+  transform: var(--haki-style-control-transform-active, scale(.98));
+  box-shadow: var(--haki-style-control-shadow-active, var(--haki-shadow-xs));
+}
+
+/* -------------------------------------------------------------- inputs */
+[data-haki-style]:not([data-haki-style="default"]) .haki-input:not(:disabled):not([aria-invalid="true"]),
+[data-haki-style]:not([data-haki-style="default"]) .haki-input-shell:not(.haki-input-shell--border-label):not([data-disabled]):not([data-invalid]),
+[data-haki-style]:not([data-haki-style="default"]) .haki-otp-cell:not(:disabled),
+[data-haki-style]:not([data-haki-style="default"]) .haki-otp__input:not(:disabled) {
+  background: var(--haki-style-input-bg, var(--input));
+  box-shadow: var(--haki-style-input-shadow, inset 0 0 0 2px transparent);
+}
+[data-haki-style]:not([data-haki-style="default"]) .haki-input:not(:disabled):not([aria-invalid="true"]):hover,
+[data-haki-style]:not([data-haki-style="default"]) .haki-input-shell:not(.haki-input-shell--border-label):not([data-disabled]):not([data-invalid]):hover,
+[data-haki-style]:not([data-haki-style="default"]) .haki-otp-cell:not(:disabled):hover,
+[data-haki-style]:not([data-haki-style="default"]) .haki-otp__input:not(:disabled):hover {
+  box-shadow: var(--haki-style-input-shadow, none), inset 0 0 0 1px var(--haki-border-hover);
+}
+[data-haki-style]:not([data-haki-style="default"]) .haki-input:not(:disabled):not([aria-invalid="true"]):focus-visible,
+[data-haki-style]:not([data-haki-style="default"]) .haki-input-shell:not(.haki-input-shell--border-label):not([data-disabled]):not([data-invalid]):focus-within,
+[data-haki-style]:not([data-haki-style="default"]) .haki-otp-cell:focus-visible, [data-haki-style]:not([data-haki-style="default"]) .haki-otp__input:focus-visible {
+  box-shadow: var(--haki-style-input-shadow, none), 0 0 0 3px color-mix(in srgb, var(--haki-border-active) 30%, transparent), inset 0 0 0 1px var(--haki-border-active);
+}
+/* An input inside a shell is part of the shell. */
+[data-haki-style]:not([data-haki-style="default"]) .haki-input-shell .haki-input { background: transparent; box-shadow: none; }
+
+/* ---------------------------------------------------------- typography */
+[data-haki-style]:not([data-haki-style="default"]) .haki-btn,
+[data-haki-style]:not([data-haki-style="default"]) .haki-label,
+[data-haki-style]:not([data-haki-style="default"]) .haki-tabs__tab,
+[data-haki-style]:not([data-haki-style="default"]) .haki-chip,
+[data-haki-style]:not([data-haki-style="default"]) .haki-menu__heading,
+[data-haki-style]:not([data-haki-style="default"]) .haki-badge,
+[data-haki-style]:not([data-haki-style="default"]) .haki-table th,
+[data-haki-style]:not([data-haki-style="default"]) .haki-dropdown__trigger {
+  text-transform: var(--haki-style-label-transform, none);
+  letter-spacing: var(--haki-style-label-tracking, normal);
+}
+[data-haki-style]:not([data-haki-style="default"]) .haki-btn,
+[data-haki-style]:not([data-haki-style="default"]) .haki-label,
+[data-haki-style]:not([data-haki-style="default"]) .haki-tabs__tab,
+[data-haki-style]:not([data-haki-style="default"]) .haki-table th { font-weight: var(--haki-style-label-weight, 500); }
+[data-haki-style]:not([data-haki-style="default"]) .haki-btn { text-shadow: var(--haki-style-text-shadow, none); }
+/* Display type for titles. Add `.haki-display` to your own headings. */
+[data-haki-style]:not([data-haki-style="default"]) .haki-display,
+[data-haki-style]:not([data-haki-style="default"]) .haki-modal__header,
+[data-haki-style]:not([data-haki-style="default"]) .haki-dialog-panel h2,
+[data-haki-style]:not([data-haki-style="default"]) .haki-dialog-panel h3,
+[data-haki-style]:not([data-haki-style="default"]) .haki-drawer__header,
+[data-haki-style]:not([data-haki-style="default"]) .haki-combo-chart__headline,
+[data-haki-style]:not([data-haki-style="default"]) .haki-card :is(h1, h2, h3) {
+  font-family: var(--haki-style-font-display, var(--ui-font));
+}
+
+/* --------------------------------------------------------------- focus */
+[data-haki-style]:not([data-haki-style="default"]) .haki-btn:focus-visible,
+[data-haki-style]:not([data-haki-style="default"]) .haki-focus:focus-visible,
+[data-haki-style]:not([data-haki-style="default"]) .haki-chip:focus-visible,
+[data-haki-style]:not([data-haki-style="default"]) .haki-dropdown__trigger:focus-visible,
+[data-haki-style]:not([data-haki-style="default"]) .haki-tabs__tab:focus-visible,
+[data-haki-style]:not([data-haki-style="default"]) .haki-pagination__page:focus-visible {
+  outline: var(--haki-style-focus-outline, 2px solid var(--haki-accent-ink));
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------- page backdrop */
+/* Glass, liquid and aurora need colour behind them. Put `.haki-page-backdrop`
+   on your full-page app shell, or set the style on <html> and the body gets it.
+   The backdrop is a fixed layer of its own rather than a fixed background:
+   `background-attachment: fixed` repaints the whole page on every scroll
+   frame, while a fixed layer is painted once and only composited.
+   The shell itself stays transparent and is not isolated: in Chrome an
+   isolated element is a backdrop root, and menus inside it could then not
+   blur the page behind them. */
+.haki-page-backdrop { background: transparent; }
+.haki-page-backdrop::before,
+:root[data-haki-style]:not([data-haki-style="default"]) body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--haki-style-page-backdrop, var(--bg));
+  contain: strict; transform: translateZ(0);
+}
+:root[data-haki-style]:not([data-haki-style="default"]) body { background: transparent; }
+
+/* --------------------------------------------------- switching themes */
+/* While a theme changes, every control would otherwise animate its fill and
+   shadow at once (clay and liquid shadows are several layers deep). HakiProvider
+   and pauseTransitions() set this attribute for one frame around the change. */
+[data-haki-switching], [data-haki-switching] *, [data-haki-switching] *::before, [data-haki-switching] *::after {
+  transition: none !important;
+}
+
+/* ------------------------------------------------------------- noir ink */
+[data-haki-style="noir"] .haki-btn--ghost { background: transparent; color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+[data-haki-style="noir"] .haki-chart, [data-haki-style="noir"] .haki-combo-chart { --chart-2: color-mix(in srgb, var(--text) 62%, var(--bg)); --chart-3: color-mix(in srgb, var(--text) 38%, var(--bg)); --chart-4: color-mix(in srgb, var(--text) 20%, var(--bg)); }
+[data-haki-style="noir"] .haki-focus:focus-visible, [data-haki-style="noir"] .haki-btn:focus-visible { outline-color: var(--haki-style-noir-accent, var(--text)); }
+
+/* ------------------------------------------------------- brutal accents */
+[data-haki-style="brutal"] .haki-badge { border: 2px solid var(--text); }
+[data-haki-style="brutal"] .haki-chart__bar, [data-haki-style="brutal"] .haki-combo-chart__bar { stroke: var(--text); stroke-width: 2px; }
+
+/* --------------------------------------------------- liquid refraction */
+/* Opt-in true refraction (Chromium only: the one engine that accepts an SVG
+   filter in backdrop-filter). Needs LIQUID_GLASS_SVG once in the page. Other
+   engines keep the frosted recipe because the declaration stays invalid. */
+[data-haki-style="liquid"][data-haki-refract] :is(.haki-menu-panel, .haki-popover__panel, .haki-dialog-panel, .haki-liquid-refract),
+[data-haki-style="liquid"] .haki-liquid-refract {
+  -webkit-backdrop-filter: var(--haki-style-overlay-filter, none);
+  backdrop-filter: url(#haki-liquid) var(--haki-style-overlay-filter, blur(12px));
+}
+[data-haki-style="liquid"] { --haki-style-press-ease: cubic-bezier(.34, 1.56, .64, 1); }
+
+/* -------------------------------------------------------- accessibility */
+/* Translucent surfaces become opaque when the user asks for less
+   transparency or more contrast, or when the browser has no backdrop-filter. */
+@media (prefers-reduced-transparency: reduce) {
+  [data-haki-style]:not([data-haki-style="default"]) {
+    --haki-style-surface-bg: var(--surface) !important;
+    --haki-style-overlay-bg: var(--surface) !important;
+    --haki-style-control-bg: var(--surface) !important;
+    --haki-style-input-bg: var(--input) !important;
+    --haki-style-surface-filter: none !important;
+    --haki-style-overlay-filter: none !important;
+    --haki-style-page-backdrop: var(--bg) !important;
+  }
+}
+@media (prefers-contrast: more) {
+  [data-haki-style]:not([data-haki-style="default"]) {
+    --haki-style-surface-bg: var(--surface) !important;
+    --haki-style-overlay-bg: var(--surface) !important;
+    --haki-style-control-bg: var(--surface) !important;
+    --haki-style-input-bg: var(--input) !important;
+    --haki-style-surface-filter: none !important;
+    --haki-style-overlay-filter: none !important;
+    --haki-style-surface-border: 1.5px solid var(--text) !important;
+    --haki-style-control-border: 1.5px solid var(--text) !important;
+    --haki-style-page-backdrop: var(--bg) !important;
+    --haki-style-text-shadow: none !important;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-haki-style]:not([data-haki-style="default"]) {
+    --haki-style-surface-bg: var(--surface) !important;
+    --haki-style-overlay-bg: var(--surface) !important;
+  }
+}
+/* Motion: no lift, sink or spring when motion is reduced. */
+@media (prefers-reduced-motion: reduce) {
+  [data-haki-style]:not([data-haki-style="default"]) { --haki-style-control-transform-hover: none !important; --haki-style-control-transform-active: none !important; }
+}
+[data-haki-motion="reduced"][data-haki-style]:not([data-haki-style="default"]), [data-haki-motion="none"][data-haki-style]:not([data-haki-style="default"]),
+[data-haki-motion="reduced"] [data-haki-style]:not([data-haki-style="default"]), [data-haki-motion="none"] [data-haki-style]:not([data-haki-style="default"]) {
+  --haki-style-control-transform-hover: none !important; --haki-style-control-transform-active: none !important;
+}
+
+/* The style's tempo for templates and icons gives way too. "reduced" keeps a
+   short fade with no travel, scale or overshoot; "none" is instant. The last
+   rule has the higher specificity, so "none" also wins over the OS setting. */
+@media (prefers-reduced-motion: reduce) {
+  [data-haki-style]:not([data-haki-style="default"]) {
+    --haki-style-motion-duration: 150ms !important;
+    --haki-style-motion-distance: 0px !important;
+    --haki-style-motion-scale: 1 !important;
+    --haki-style-motion-ease: cubic-bezier(.22, 1, .36, 1) !important;
+  }
+}
+[data-haki-motion="reduced"][data-haki-style]:not([data-haki-style="default"]), [data-haki-motion="reduced"] [data-haki-style]:not([data-haki-style="default"]),
+[data-haki-style]:not([data-haki-style="default"]) [data-haki-motion="reduced"] {
+  --haki-style-motion-duration: 150ms !important;
+  --haki-style-motion-distance: 0px !important;
+  --haki-style-motion-scale: 1 !important;
+  --haki-style-motion-ease: cubic-bezier(.22, 1, .36, 1) !important;
+}
+[data-haki-motion="none"][data-haki-style]:not([data-haki-style="default"]), [data-haki-motion="none"] [data-haki-style]:not([data-haki-style="default"]),
+[data-haki-style]:not([data-haki-style="default"]) [data-haki-motion="none"] {
+  --haki-style-motion-duration: 0ms !important;
+  --haki-style-motion-distance: 0px !important;
+  --haki-style-motion-scale: 1 !important;
+  --haki-style-motion-ease: linear !important;
+}
+
+}
+
+/* ---------------------------------------------------------- high contrast */
+/* Opt-in through data-haki-contrast="high" (the `contrast` theme option), and
+   automatic when the system asks for more contrast. The two blocks mirror each
+   other; a test keeps them equal. !important is what reaches the variables
+   HakiProvider and the Svelte provider set inline. The ink is chosen from y,
+   the relative luminance of --ui-primary: white, else near-black, else black. */
+:is([data-haki-contrast="high"], [data-haki-contrast="high"] :is(.haki-provider, [data-theme-root], [data-haki-theme], [data-haki-palette], [data-haki-accent], [data-haki-style], [style*="--ui-"], .light, .dark)) {
+  --ui-primary-bg: var(--ui-primary) !important;
+  --ui-gradient: linear-gradient(180deg, var(--ui-primary), var(--ui-primary)) !important;
+  --ui-gradient-to: var(--ui-primary) !important;
+  --haki-style-primary-bg: var(--ui-primary) !important;
+}
+@supports (color: color(from red xyz-d65 x y z)) {
+  :is([data-haki-contrast="high"], [data-haki-contrast="high"] :is(.haki-provider, [data-theme-root], [data-haki-theme], [data-haki-palette], [data-haki-accent], [data-haki-style], [style*="--ui-"], .light, .dark)) {
+    --ui-on-primary: color(from var(--ui-primary) xyz-d65 calc(clamp(0, (0.183333 - y) * 1000000, 1) * 0.95046 + clamp(0, (y - 0.208881) * 1000000, 1) * 0.006627) calc(clamp(0, (0.183333 - y) * 1000000, 1) + clamp(0, (y - 0.208881) * 1000000, 1) * 0.007529) calc(clamp(0, (0.183333 - y) * 1000000, 1) * 1.08906 + clamp(0, (y - 0.208881) * 1000000, 1) * 0.007722)) !important;
+  }
+  /* Hover and press tint away from the ink, so they never lower its contrast. */
+  [data-haki-contrast="high"] .haki-btn:not(.haki-btn--secondary, .haki-btn--outline, .haki-btn--ghost, .haki-btn--gradient):not(:disabled):not([aria-disabled="true"]):is(:hover, :active)::before {
+    background: color(from var(--ui-primary) xyz-d65 calc((1 - clamp(0, (0.183333 - y) * 1000000, 1)) * 0.95046) calc(1 - clamp(0, (0.183333 - y) * 1000000, 1)) calc((1 - clamp(0, (0.183333 - y) * 1000000, 1)) * 1.08906));
+  }
+}
+[data-haki-contrast="high"] :is(.haki-switch, .haki-checkbox, .haki-radio, .haki-slider__input, .haki-tabs__tab, .haki-tabs__indicator, .haki-indicator--surface) {
+  --haki-control-edge: color-mix(in srgb, var(--text) 68%, var(--surface));
+}
+:is([data-haki-contrast="high"]:not([data-haki-style="brutal"])) :is(.haki-checkbox, .haki-radio) > input:not(:checked):not(:indeterminate):not(:disabled):not([aria-invalid="true"]) + :is(.haki-checkbox__box, .haki-radio__dot) {
+  border-color: var(--haki-control-edge);
+}
+[data-haki-contrast="high"] .haki-switch > input:not(:checked):not(:disabled) + .haki-switch__track { box-shadow: inset 0 0 0 1px var(--haki-control-edge); }
+[data-haki-contrast="high"] .haki-switch > input:not(:checked):not(:disabled) + .haki-switch__track .haki-switch__thumb { background: var(--haki-control-edge); }
+[data-haki-contrast="high"] .haki-switch > input:not(:checked):not(:disabled) + .haki-switch__track .haki-switch__thumb::after { background: var(--surface); }
+[data-haki-contrast="high"] .haki-switch > input:not(:checked):not(:disabled) + .haki-switch__track .haki-switch__icon { color: var(--surface); }
+[data-haki-contrast="high"] .haki-slider__input:not(:disabled)::-webkit-slider-thumb { border-color: var(--haki-control-edge); }
+[data-haki-contrast="high"] .haki-slider__input:not(:disabled)::-moz-range-thumb { border-color: var(--haki-control-edge); }
+[data-haki-contrast="high"] :is(.haki-indicator--surface, .haki-tabs--segmented .haki-tabs__indicator, .haki-tabs--segmented:not([data-haki-indicator]) .haki-tabs__tab[aria-selected="true"]:not(:focus-visible)) {
+  outline: 1px solid var(--haki-control-edge); outline-offset: -1px;
+}
+[data-haki-contrast="high"] .haki-chip[aria-pressed="true"]:not(:disabled) { border-color: var(--haki-accent-ink); }
+[data-haki-contrast="high"] .haki-chip[aria-pressed="true"]:not(:disabled):not(:focus-visible) { outline: 1px solid var(--haki-accent-ink); outline-offset: -1px; }
+/* -- status, muted and material. A colour is moved only as far as a luminance
+   limit: dark inks in light themes, light inks in dark ones. The mode is read
+   from --text, and travels in the channels of a color-mix() as +100. */
+@supports (color: color(from red xyz-d65 x y z)) {
+  :is([data-haki-contrast="high"], [data-haki-contrast="high"] :is(.haki-provider, [data-theme-root], [data-haki-theme], [data-haki-palette], [data-haki-accent], [data-haki-style], [style*="--ui-"], .light, .dark)) {
+    --haki-success-ink: color(from color-mix(in xyz-d65, var(--ui-success), color(from var(--text) xyz-d65 calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100))) xyz-d65 calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))));
+    --haki-warning-ink: color(from color-mix(in xyz-d65, var(--ui-warning), color(from var(--text) xyz-d65 calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100))) xyz-d65 calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))));
+    --haki-danger-ink: color(from color-mix(in xyz-d65, var(--ui-danger), color(from var(--text) xyz-d65 calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100))) xyz-d65 calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))));
+    --haki-info-ink: color(from color-mix(in xyz-d65, var(--ui-info, var(--ui-primary)), color(from var(--text) xyz-d65 calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100))) xyz-d65 calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))));
+    --haki-on-success: color(from var(--ui-success) xyz-d65 calc(clamp(0, (0.183333 - y) * 1000000, 1) * 0.95046 + clamp(0, (y - 0.208881) * 1000000, 1) * 0.006627) calc(clamp(0, (0.183333 - y) * 1000000, 1) + clamp(0, (y - 0.208881) * 1000000, 1) * 0.007529) calc(clamp(0, (0.183333 - y) * 1000000, 1) * 1.08906 + clamp(0, (y - 0.208881) * 1000000, 1) * 0.007722));
+    --haki-on-warning: color(from var(--ui-warning) xyz-d65 calc(clamp(0, (0.183333 - y) * 1000000, 1) * 0.95046 + clamp(0, (y - 0.208881) * 1000000, 1) * 0.006627) calc(clamp(0, (0.183333 - y) * 1000000, 1) + clamp(0, (y - 0.208881) * 1000000, 1) * 0.007529) calc(clamp(0, (0.183333 - y) * 1000000, 1) * 1.08906 + clamp(0, (y - 0.208881) * 1000000, 1) * 0.007722));
+    --haki-on-danger: color(from var(--ui-danger) xyz-d65 calc(clamp(0, (0.183333 - y) * 1000000, 1) * 0.95046 + clamp(0, (y - 0.208881) * 1000000, 1) * 0.006627) calc(clamp(0, (0.183333 - y) * 1000000, 1) + clamp(0, (y - 0.208881) * 1000000, 1) * 0.007529) calc(clamp(0, (0.183333 - y) * 1000000, 1) * 1.08906 + clamp(0, (y - 0.208881) * 1000000, 1) * 0.007722));
+    --haki-on-neutral: var(--surface);
+    --text-muted: color(from color-mix(in xyz-d65, color-mix(in srgb, var(--text) 72%, var(--surface)), color(from var(--text) xyz-d65 calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100))) xyz-d65 calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.095 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.53 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.095 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.53 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.095 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.53 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))))) !important;
+    --haki-placeholder: var(--text-muted) !important;
+  }
+  /* The page colour mesh keeps its hues but stays close to the page in
+     luminance, so plain text reads on it. Overlays turn nearly solid. */
+  [data-haki-contrast="high"]:is([data-haki-style="glass"], [data-haki-style="liquid"], [data-haki-style="aurora"]), [data-haki-contrast="high"] :is([data-haki-style="glass"], [data-haki-style="liquid"], [data-haki-style="aurora"]) {
+    --haki-style-page-backdrop: radial-gradient(at 12% 18%, color-mix(in srgb, color(from color-mix(in xyz-d65, var(--ui-primary), color(from var(--text) xyz-d65 calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100))) xyz-d65 calc((1 - clamp(0, (y - 25) * 1000000, 1)) * (((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (var(--haki-mesh-floor, 0.64) - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) + clamp(0, (y - 25) * 1000000, 1) * (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.037 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * (((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (var(--haki-mesh-floor, 0.64) - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) + clamp(0, (y - 25) * 1000000, 1) * (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.037 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * (((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (var(--haki-mesh-floor, 0.64) - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) + clamp(0, (y - 25) * 1000000, 1) * (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.037 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) 85%, transparent) 0, transparent 46%), radial-gradient(at 86% 12%, color-mix(in srgb, color(from color-mix(in xyz-d65, var(--ui-accent, var(--ui-primary)), color(from var(--text) xyz-d65 calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100))) xyz-d65 calc((1 - clamp(0, (y - 25) * 1000000, 1)) * (((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (var(--haki-mesh-floor, 0.64) - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) + clamp(0, (y - 25) * 1000000, 1) * (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.037 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * (((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (var(--haki-mesh-floor, 0.64) - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) + clamp(0, (y - 25) * 1000000, 1) * (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.037 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * (((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (var(--haki-mesh-floor, 0.64) - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) + clamp(0, (y - 25) * 1000000, 1) * (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.037 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) 85%, transparent) 0, transparent 44%), radial-gradient(at 62% 92%, color-mix(in srgb, color(from color-mix(in xyz-d65, var(--ui-info, var(--ui-primary)), color(from var(--text) xyz-d65 calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100))) xyz-d65 calc((1 - clamp(0, (y - 25) * 1000000, 1)) * (((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (var(--haki-mesh-floor, 0.64) - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) + clamp(0, (y - 25) * 1000000, 1) * (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.037 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * (((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (var(--haki-mesh-floor, 0.64) - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) + clamp(0, (y - 25) * 1000000, 1) * (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.037 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * (((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (var(--haki-mesh-floor, 0.64) - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) + clamp(0, (y - 25) * 1000000, 1) * (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.037 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) 85%, transparent) 0, transparent 50%), var(--bg) !important;
+  }
+  /* Palettes with soft body text need a paler backdrop. */
+  [data-haki-contrast="high"][data-haki-palette="ayu-light"], [data-haki-contrast="high"] [data-haki-palette="ayu-light"] { --haki-mesh-floor: 0.72; }
+  [data-haki-contrast="high"][data-haki-palette="tokyonight-day"], [data-haki-contrast="high"] [data-haki-palette="tokyonight-day"] { --haki-mesh-floor: 0.77; }
+  [data-haki-contrast="high"][data-haki-palette="everforest-light"], [data-haki-contrast="high"] [data-haki-palette="everforest-light"] { --haki-mesh-floor: 0.8; }
+  /* Gradient buttons: one ink judged on both stops. Each stop moves only when
+     that ink would miss 4.5:1 on it. */
+  [data-haki-contrast="high"] .haki-btn--gradient {
+    --haki-gradient-ink: color(from color-mix(in xyz-d65, color(from var(--haki-btn-gradient-from, var(--ui-primary)) xyz-d65 y 0 0), color(from var(--haki-btn-gradient-to, var(--ui-gradient-to, #FF8C42)) xyz-d65 0 y 0)) xyz-d65 calc(max(clamp(0, (0.183333 - (2 * max(x, y))) * 1000000, 1), (1 - clamp(0, ((2 * min(x, y)) - 0.175) * 1000000, 1)) * clamp(0, (0.079 - ((2 * max(x, y)) + 0.05) * ((2 * min(x, y)) + 0.05)) * 1000000, 1)) * 0.95046 + (1 - max(clamp(0, (0.183333 - (2 * max(x, y))) * 1000000, 1), (1 - clamp(0, ((2 * min(x, y)) - 0.175) * 1000000, 1)) * clamp(0, (0.079 - ((2 * max(x, y)) + 0.05) * ((2 * min(x, y)) + 0.05)) * 1000000, 1))) * clamp(0, ((2 * min(x, y)) - 0.208881) * 1000000, 1) * 0.006627) calc(max(clamp(0, (0.183333 - (2 * max(x, y))) * 1000000, 1), (1 - clamp(0, ((2 * min(x, y)) - 0.175) * 1000000, 1)) * clamp(0, (0.079 - ((2 * max(x, y)) + 0.05) * ((2 * min(x, y)) + 0.05)) * 1000000, 1)) + (1 - max(clamp(0, (0.183333 - (2 * max(x, y))) * 1000000, 1), (1 - clamp(0, ((2 * min(x, y)) - 0.175) * 1000000, 1)) * clamp(0, (0.079 - ((2 * max(x, y)) + 0.05) * ((2 * min(x, y)) + 0.05)) * 1000000, 1))) * clamp(0, ((2 * min(x, y)) - 0.208881) * 1000000, 1) * 0.007529) calc(max(clamp(0, (0.183333 - (2 * max(x, y))) * 1000000, 1), (1 - clamp(0, ((2 * min(x, y)) - 0.175) * 1000000, 1)) * clamp(0, (0.079 - ((2 * max(x, y)) + 0.05) * ((2 * min(x, y)) + 0.05)) * 1000000, 1)) * 1.08906 + (1 - max(clamp(0, (0.183333 - (2 * max(x, y))) * 1000000, 1), (1 - clamp(0, ((2 * min(x, y)) - 0.175) * 1000000, 1)) * clamp(0, (0.079 - ((2 * max(x, y)) + 0.05) * ((2 * min(x, y)) + 0.05)) * 1000000, 1))) * clamp(0, ((2 * min(x, y)) - 0.208881) * 1000000, 1) * 0.007722));
+    color: var(--haki-gradient-ink);
+    background-image: linear-gradient(var(--haki-btn-gradient-angle, 180deg) in srgb-linear, color(from color-mix(in xyz-d65, var(--haki-btn-gradient-from, var(--ui-primary)), color(from var(--haki-gradient-ink) xyz-d65 calc(clamp(0, (y - 0.5) * 1000000, 1) * 100) calc(clamp(0, (y - 0.5) * 1000000, 1) * 100) calc(clamp(0, (y - 0.5) * 1000000, 1) * 100))) xyz-d65 calc(clamp(0, (y - 25) * 1000000, 1) * (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.1833 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))) + (1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.1751 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc(clamp(0, (y - 25) * 1000000, 1) * (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.1833 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))) + (1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.1751 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc(clamp(0, (y - 25) * 1000000, 1) * (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.1833 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))) + (1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.1751 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))))), color(from color-mix(in xyz-d65, var(--haki-btn-gradient-to, var(--ui-gradient-to, #FF8C42)), color(from var(--haki-gradient-ink) xyz-d65 calc(clamp(0, (y - 0.5) * 1000000, 1) * 100) calc(clamp(0, (y - 0.5) * 1000000, 1) * 100) calc(clamp(0, (y - 0.5) * 1000000, 1) * 100))) xyz-d65 calc(clamp(0, (y - 25) * 1000000, 1) * (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.1833 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))) + (1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.1751 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc(clamp(0, (y - 25) * 1000000, 1) * (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.1833 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))) + (1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.1751 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc(clamp(0, (y - 25) * 1000000, 1) * (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.1833 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))) + (1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.1751 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))))));
+  }
+  [data-haki-contrast="high"] .haki-btn--gradient:not(:disabled):not([aria-disabled="true"]):is(:hover, :active)::before {
+    background: color(from var(--haki-gradient-ink) xyz-d65 calc((1 - clamp(0, (y - 0.5) * 1000000, 1)) * 0.95046) calc(1 - clamp(0, (y - 0.5) * 1000000, 1)) calc((1 - clamp(0, (y - 0.5) * 1000000, 1)) * 1.08906));
+  }
+}
+[data-haki-contrast="high"]:is([data-haki-style="glass"], [data-haki-style="liquid"]), [data-haki-contrast="high"] :is([data-haki-style="glass"], [data-haki-style="liquid"]) {
+  --haki-style-overlay-bg: color-mix(in srgb, var(--surface) 94%, transparent) !important;
+}
+[data-haki-contrast="high"] .haki-combo-chart__delta[data-tone="positive"] { background: color-mix(in srgb, var(--chart-2, var(--ui-primary)) 18%, var(--bg-soft)); }
+@media (prefers-contrast: more) {
+  :is(:root, .haki-provider, [data-theme-root], [data-haki-theme], [data-haki-palette], [data-haki-accent], [data-haki-style], [style*="--ui-"], .light, .dark) {
+    --ui-primary-bg: var(--ui-primary) !important;
+    --ui-gradient: linear-gradient(180deg, var(--ui-primary), var(--ui-primary)) !important;
+    --ui-gradient-to: var(--ui-primary) !important;
+    --haki-style-primary-bg: var(--ui-primary) !important;
+  }
+  @supports (color: color(from red xyz-d65 x y z)) {
+    :is(:root, .haki-provider, [data-theme-root], [data-haki-theme], [data-haki-palette], [data-haki-accent], [data-haki-style], [style*="--ui-"], .light, .dark) {
+      --ui-on-primary: color(from var(--ui-primary) xyz-d65 calc(clamp(0, (0.183333 - y) * 1000000, 1) * 0.95046 + clamp(0, (y - 0.208881) * 1000000, 1) * 0.006627) calc(clamp(0, (0.183333 - y) * 1000000, 1) + clamp(0, (y - 0.208881) * 1000000, 1) * 0.007529) calc(clamp(0, (0.183333 - y) * 1000000, 1) * 1.08906 + clamp(0, (y - 0.208881) * 1000000, 1) * 0.007722)) !important;
+    }
+    /* Hover and press tint away from the ink, so they never lower its contrast. */
+    :root .haki-btn:not(.haki-btn--secondary, .haki-btn--outline, .haki-btn--ghost, .haki-btn--gradient):not(:disabled):not([aria-disabled="true"]):is(:hover, :active)::before {
+      background: color(from var(--ui-primary) xyz-d65 calc((1 - clamp(0, (0.183333 - y) * 1000000, 1)) * 0.95046) calc(1 - clamp(0, (0.183333 - y) * 1000000, 1)) calc((1 - clamp(0, (0.183333 - y) * 1000000, 1)) * 1.08906));
+    }
+  }
+  :root :is(.haki-switch, .haki-checkbox, .haki-radio, .haki-slider__input, .haki-tabs__tab, .haki-tabs__indicator, .haki-indicator--surface) {
+    --haki-control-edge: color-mix(in srgb, var(--text) 68%, var(--surface));
+  }
+  :is(:root:not([data-haki-style="brutal"])) :is(.haki-checkbox, .haki-radio) > input:not(:checked):not(:indeterminate):not(:disabled):not([aria-invalid="true"]) + :is(.haki-checkbox__box, .haki-radio__dot) {
+    border-color: var(--haki-control-edge);
+  }
+  :root .haki-switch > input:not(:checked):not(:disabled) + .haki-switch__track { box-shadow: inset 0 0 0 1px var(--haki-control-edge); }
+  :root .haki-switch > input:not(:checked):not(:disabled) + .haki-switch__track .haki-switch__thumb { background: var(--haki-control-edge); }
+  :root .haki-switch > input:not(:checked):not(:disabled) + .haki-switch__track .haki-switch__thumb::after { background: var(--surface); }
+  :root .haki-switch > input:not(:checked):not(:disabled) + .haki-switch__track .haki-switch__icon { color: var(--surface); }
+  :root .haki-slider__input:not(:disabled)::-webkit-slider-thumb { border-color: var(--haki-control-edge); }
+  :root .haki-slider__input:not(:disabled)::-moz-range-thumb { border-color: var(--haki-control-edge); }
+  :root :is(.haki-indicator--surface, .haki-tabs--segmented .haki-tabs__indicator, .haki-tabs--segmented:not([data-haki-indicator]) .haki-tabs__tab[aria-selected="true"]:not(:focus-visible)) {
+    outline: 1px solid var(--haki-control-edge); outline-offset: -1px;
+  }
+  :root .haki-chip[aria-pressed="true"]:not(:disabled) { border-color: var(--haki-accent-ink); }
+  :root .haki-chip[aria-pressed="true"]:not(:disabled):not(:focus-visible) { outline: 1px solid var(--haki-accent-ink); outline-offset: -1px; }
+  /* -- status, muted and material. A colour is moved only as far as a luminance
+     limit: dark inks in light themes, light inks in dark ones. The mode is read
+     from --text, and travels in the channels of a color-mix() as +100. */
+  @supports (color: color(from red xyz-d65 x y z)) {
+    :is(:root, .haki-provider, [data-theme-root], [data-haki-theme], [data-haki-palette], [data-haki-accent], [data-haki-style], [style*="--ui-"], .light, .dark) {
+      --haki-success-ink: color(from color-mix(in xyz-d65, var(--ui-success), color(from var(--text) xyz-d65 calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100))) xyz-d65 calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))));
+      --haki-warning-ink: color(from color-mix(in xyz-d65, var(--ui-warning), color(from var(--text) xyz-d65 calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100))) xyz-d65 calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))));
+      --haki-danger-ink: color(from color-mix(in xyz-d65, var(--ui-danger), color(from var(--text) xyz-d65 calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100))) xyz-d65 calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))));
+      --haki-info-ink: color(from color-mix(in xyz-d65, var(--ui-info, var(--ui-primary)), color(from var(--text) xyz-d65 calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100))) xyz-d65 calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.08 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.61 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))));
+      --haki-on-success: color(from var(--ui-success) xyz-d65 calc(clamp(0, (0.183333 - y) * 1000000, 1) * 0.95046 + clamp(0, (y - 0.208881) * 1000000, 1) * 0.006627) calc(clamp(0, (0.183333 - y) * 1000000, 1) + clamp(0, (y - 0.208881) * 1000000, 1) * 0.007529) calc(clamp(0, (0.183333 - y) * 1000000, 1) * 1.08906 + clamp(0, (y - 0.208881) * 1000000, 1) * 0.007722));
+      --haki-on-warning: color(from var(--ui-warning) xyz-d65 calc(clamp(0, (0.183333 - y) * 1000000, 1) * 0.95046 + clamp(0, (y - 0.208881) * 1000000, 1) * 0.006627) calc(clamp(0, (0.183333 - y) * 1000000, 1) + clamp(0, (y - 0.208881) * 1000000, 1) * 0.007529) calc(clamp(0, (0.183333 - y) * 1000000, 1) * 1.08906 + clamp(0, (y - 0.208881) * 1000000, 1) * 0.007722));
+      --haki-on-danger: color(from var(--ui-danger) xyz-d65 calc(clamp(0, (0.183333 - y) * 1000000, 1) * 0.95046 + clamp(0, (y - 0.208881) * 1000000, 1) * 0.006627) calc(clamp(0, (0.183333 - y) * 1000000, 1) + clamp(0, (y - 0.208881) * 1000000, 1) * 0.007529) calc(clamp(0, (0.183333 - y) * 1000000, 1) * 1.08906 + clamp(0, (y - 0.208881) * 1000000, 1) * 0.007722));
+      --haki-on-neutral: var(--surface);
+      --text-muted: color(from color-mix(in xyz-d65, color-mix(in srgb, var(--text) 72%, var(--surface)), color(from var(--text) xyz-d65 calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100))) xyz-d65 calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.095 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.53 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.095 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.53 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.095 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) + clamp(0, (y - 25) * 1000000, 1) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.53 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))))) !important;
+      --haki-placeholder: var(--text-muted) !important;
+    }
+    /* The page colour mesh keeps its hues but stays close to the page in
+       luminance, so plain text reads on it. Overlays turn nearly solid. */
+    :root:is([data-haki-style="glass"], [data-haki-style="liquid"], [data-haki-style="aurora"]), :root :is([data-haki-style="glass"], [data-haki-style="liquid"], [data-haki-style="aurora"]) {
+      --haki-style-page-backdrop: radial-gradient(at 12% 18%, color-mix(in srgb, color(from color-mix(in xyz-d65, var(--ui-primary), color(from var(--text) xyz-d65 calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100))) xyz-d65 calc((1 - clamp(0, (y - 25) * 1000000, 1)) * (((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (var(--haki-mesh-floor, 0.64) - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) + clamp(0, (y - 25) * 1000000, 1) * (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.037 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * (((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (var(--haki-mesh-floor, 0.64) - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) + clamp(0, (y - 25) * 1000000, 1) * (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.037 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * (((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (var(--haki-mesh-floor, 0.64) - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) + clamp(0, (y - 25) * 1000000, 1) * (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.037 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) 85%, transparent) 0, transparent 46%), radial-gradient(at 86% 12%, color-mix(in srgb, color(from color-mix(in xyz-d65, var(--ui-accent, var(--ui-primary)), color(from var(--text) xyz-d65 calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100))) xyz-d65 calc((1 - clamp(0, (y - 25) * 1000000, 1)) * (((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (var(--haki-mesh-floor, 0.64) - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) + clamp(0, (y - 25) * 1000000, 1) * (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.037 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * (((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (var(--haki-mesh-floor, 0.64) - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) + clamp(0, (y - 25) * 1000000, 1) * (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.037 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * (((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (var(--haki-mesh-floor, 0.64) - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) + clamp(0, (y - 25) * 1000000, 1) * (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.037 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) 85%, transparent) 0, transparent 44%), radial-gradient(at 62% 92%, color-mix(in srgb, color(from color-mix(in xyz-d65, var(--ui-info, var(--ui-primary)), color(from var(--text) xyz-d65 calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100) calc(clamp(0, (y - 0.25) * 1000000, 1) * 100))) xyz-d65 calc((1 - clamp(0, (y - 25) * 1000000, 1)) * (((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (var(--haki-mesh-floor, 0.64) - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) + clamp(0, (y - 25) * 1000000, 1) * (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.037 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * (((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (var(--haki-mesh-floor, 0.64) - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) + clamp(0, (y - 25) * 1000000, 1) * (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.037 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))) calc((1 - clamp(0, (y - 25) * 1000000, 1)) * (((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (var(--haki-mesh-floor, 0.64) - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) + clamp(0, (y - 25) * 1000000, 1) * (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.037 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) 85%, transparent) 0, transparent 50%), var(--bg) !important;
+    }
+    /* Palettes with soft body text need a paler backdrop. */
+    :root[data-haki-palette="ayu-light"], :root [data-haki-palette="ayu-light"] { --haki-mesh-floor: 0.72; }
+    :root[data-haki-palette="tokyonight-day"], :root [data-haki-palette="tokyonight-day"] { --haki-mesh-floor: 0.77; }
+    :root[data-haki-palette="everforest-light"], :root [data-haki-palette="everforest-light"] { --haki-mesh-floor: 0.8; }
+    /* Gradient buttons: one ink judged on both stops. Each stop moves only when
+       that ink would miss 4.5:1 on it. */
+    :root .haki-btn--gradient {
+      --haki-gradient-ink: color(from color-mix(in xyz-d65, color(from var(--haki-btn-gradient-from, var(--ui-primary)) xyz-d65 y 0 0), color(from var(--haki-btn-gradient-to, var(--ui-gradient-to, #FF8C42)) xyz-d65 0 y 0)) xyz-d65 calc(max(clamp(0, (0.183333 - (2 * max(x, y))) * 1000000, 1), (1 - clamp(0, ((2 * min(x, y)) - 0.175) * 1000000, 1)) * clamp(0, (0.079 - ((2 * max(x, y)) + 0.05) * ((2 * min(x, y)) + 0.05)) * 1000000, 1)) * 0.95046 + (1 - max(clamp(0, (0.183333 - (2 * max(x, y))) * 1000000, 1), (1 - clamp(0, ((2 * min(x, y)) - 0.175) * 1000000, 1)) * clamp(0, (0.079 - ((2 * max(x, y)) + 0.05) * ((2 * min(x, y)) + 0.05)) * 1000000, 1))) * clamp(0, ((2 * min(x, y)) - 0.208881) * 1000000, 1) * 0.006627) calc(max(clamp(0, (0.183333 - (2 * max(x, y))) * 1000000, 1), (1 - clamp(0, ((2 * min(x, y)) - 0.175) * 1000000, 1)) * clamp(0, (0.079 - ((2 * max(x, y)) + 0.05) * ((2 * min(x, y)) + 0.05)) * 1000000, 1)) + (1 - max(clamp(0, (0.183333 - (2 * max(x, y))) * 1000000, 1), (1 - clamp(0, ((2 * min(x, y)) - 0.175) * 1000000, 1)) * clamp(0, (0.079 - ((2 * max(x, y)) + 0.05) * ((2 * min(x, y)) + 0.05)) * 1000000, 1))) * clamp(0, ((2 * min(x, y)) - 0.208881) * 1000000, 1) * 0.007529) calc(max(clamp(0, (0.183333 - (2 * max(x, y))) * 1000000, 1), (1 - clamp(0, ((2 * min(x, y)) - 0.175) * 1000000, 1)) * clamp(0, (0.079 - ((2 * max(x, y)) + 0.05) * ((2 * min(x, y)) + 0.05)) * 1000000, 1)) * 1.08906 + (1 - max(clamp(0, (0.183333 - (2 * max(x, y))) * 1000000, 1), (1 - clamp(0, ((2 * min(x, y)) - 0.175) * 1000000, 1)) * clamp(0, (0.079 - ((2 * max(x, y)) + 0.05) * ((2 * min(x, y)) + 0.05)) * 1000000, 1))) * clamp(0, ((2 * min(x, y)) - 0.208881) * 1000000, 1) * 0.007722));
+      color: var(--haki-gradient-ink);
+      background-image: linear-gradient(var(--haki-btn-gradient-angle, 180deg) in srgb-linear, color(from color-mix(in xyz-d65, var(--haki-btn-gradient-from, var(--ui-primary)), color(from var(--haki-gradient-ink) xyz-d65 calc(clamp(0, (y - 0.5) * 1000000, 1) * 100) calc(clamp(0, (y - 0.5) * 1000000, 1) * 100) calc(clamp(0, (y - 0.5) * 1000000, 1) * 100))) xyz-d65 calc(clamp(0, (y - 25) * 1000000, 1) * (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.1833 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))) + (1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.1751 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc(clamp(0, (y - 25) * 1000000, 1) * (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.1833 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))) + (1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.1751 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc(clamp(0, (y - 25) * 1000000, 1) * (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.1833 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))) + (1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.1751 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))))), color(from color-mix(in xyz-d65, var(--haki-btn-gradient-to, var(--ui-gradient-to, #FF8C42)), color(from var(--haki-gradient-ink) xyz-d65 calc(clamp(0, (y - 0.5) * 1000000, 1) * 100) calc(clamp(0, (y - 0.5) * 1000000, 1) * 100) calc(clamp(0, (y - 0.5) * 1000000, 1) * 100))) xyz-d65 calc(clamp(0, (y - 25) * 1000000, 1) * (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.1833 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))) + (1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * x - 100 * clamp(0, (y - 25) * 1000000, 1)) + (0.95046 - (2 * x - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.1751 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc(clamp(0, (y - 25) * 1000000, 1) * (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.1833 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))) + (1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.1751 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))))) calc(clamp(0, (y - 25) * 1000000, 1) * (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) * min(1, 0.1833 / max(0.0001, (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1)))) + (1 - clamp(0, (y - 25) * 1000000, 1)) * ((2 * z - 100 * clamp(0, (y - 25) * 1000000, 1)) + (1.08906 - (2 * z - 100 * clamp(0, (y - 25) * 1000000, 1))) * max(0, (0.1751 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))) / max(0.0001, 1 - (2 * y - 100 * clamp(0, (y - 25) * 1000000, 1))))))));
+    }
+    :root .haki-btn--gradient:not(:disabled):not([aria-disabled="true"]):is(:hover, :active)::before {
+      background: color(from var(--haki-gradient-ink) xyz-d65 calc((1 - clamp(0, (y - 0.5) * 1000000, 1)) * 0.95046) calc(1 - clamp(0, (y - 0.5) * 1000000, 1)) calc((1 - clamp(0, (y - 0.5) * 1000000, 1)) * 1.08906));
+    }
+  }
+  :root:is([data-haki-style="glass"], [data-haki-style="liquid"]), :root :is([data-haki-style="glass"], [data-haki-style="liquid"]) {
+    --haki-style-overlay-bg: color-mix(in srgb, var(--surface) 94%, transparent) !important;
+  }
+  :root .haki-combo-chart__delta[data-tone="positive"] { background: color-mix(in srgb, var(--chart-2, var(--ui-primary)) 18%, var(--bg-soft)); }
+}

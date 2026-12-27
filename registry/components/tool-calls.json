@@ -1,0 +1,50 @@
+{
+  "name": "tool-calls",
+  "title": "ToolCalls",
+  "description": "Badge row of tool invocations with live status.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [
+    "lucide-react"
+  ],
+  "tokens": [
+    "--border",
+    "--text",
+    "--ui-danger",
+    "--ui-font",
+    "--ui-primary",
+    "--ui-success"
+  ],
+  "recipes": [
+    "haki-swap",
+    "haki-collapse",
+    "haki-spin"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/tool-calls.tsx",
+        "content": "import { useState } from \"react\";\nimport { AlertCircle, Check, ChevronDown, Loader2, Wrench } from \"lucide-react\";\n\nexport type ToolCallStatus = \"running\" | \"done\" | \"error\";\n\nexport interface ToolCall {\n  name: string;\n  status: ToolCallStatus;\n  /** Args summary, result summary, or the error text. */\n  detail?: string;\n  /** e.g. \"1.2s\" */\n  duration?: string;\n}\n\nexport interface ToolCallsProps {\n  calls: ToolCall[];\n  defaultOpen?: boolean;\n  label?: string;\n  className?: string;\n}\n\nconst STATUS = {\n  running: { color: \"var(--haki-accent-ink)\", Icon: Loader2, spin: true },\n  done: { color: \"var(--haki-success-ink, var(--ui-success, #0CA30C))\", Icon: Check, spin: false },\n  error: { color: \"var(--haki-danger-ink, var(--ui-danger, #D03B3B))\", Icon: AlertCircle, spin: false },\n} as const;\n\n/**\n * What the assistant did to answer: a row of tool badges with live status,\n * and a fold-out trail with each call's detail. Running calls spin, errors\n * read in the danger colour.\n */\nexport const ToolCalls = ({ calls, defaultOpen = false, label = \"Tools used\", className = \"\" }: ToolCallsProps) => {\n  const [open, setOpen] = useState(defaultOpen);\n  if (calls.length === 0) return null;\n  return (\n    <div className={`haki-tool-surface ${className}`} style={{ fontFamily: \"var(--ui-font)\" }}>\n      <div className=\"flex flex-wrap items-center gap-1.5\">\n        {calls.map((c, i) => {\n          const s = STATUS[c.status];\n          return (\n            <span\n              key={`${c.name}-${i}`}\n              className=\"inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium transition-[color,background-color] duration-(--haki-duration-base) ease-(--haki-ease-standard)\"\n              style={{ color: s.color, backgroundColor: `color-mix(in srgb, ${s.color} 12%, transparent)` }}\n            >\n              <span className=\"haki-swap\" aria-hidden>\n                <Loader2 size={11} data-active={c.status === \"running\"} className=\"haki-spin\" />\n                <Check size={11} data-active={c.status === \"done\"} />\n                <AlertCircle size={11} data-active={c.status === \"error\"} />\n              </span>\n              {c.name}\n            </span>\n          );\n        })}\n        <button\n          type=\"button\"\n          onClick={() => setOpen((o) => !o)}\n          aria-expanded={open}\n          className=\"ml-1 inline-flex items-center gap-1 rounded text-xs text-(--text-muted) transition-colors duration-(--haki-duration-fast) hover:text-(--text) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-primary)/35\"\n        >\n          <Wrench size={11} /> {label}\n          <ChevronDown size={11} className={`transition-transform duration-(--haki-duration-base) ease-(--haki-ease-out) ${open ? \"rotate-180\" : \"\"}`} />\n        </button>\n      </div>\n      <div className=\"haki-collapse\" data-state={open ? \"open\" : \"closed\"} inert={!open || undefined}>\n        <div>\n        <ul className=\"mt-2 space-y-1.5 pl-3\" style={{ borderLeft: \"1px solid var(--border)\" }}>\n          {calls.map((c, i) => {\n            const s = STATUS[c.status];\n            return (\n              <li key={`${c.name}-${i}`} className=\"text-xs leading-relaxed\">\n                <span className=\"flex items-center gap-1.5\">\n                  <span className=\"font-medium text-(--text)\">{c.name}</span>\n                  {c.duration && <span className=\"text-(--text-muted)\">· {c.duration}</span>}\n                </span>\n                {c.detail && (\n                  <span className=\"mt-0.5 block font-mono text-[10.5px]\" style={{ color: c.status === \"error\" ? s.color : \"var(--text-muted)\" }}>\n                    {c.detail}\n                  </span>\n                )}\n              </li>\n            );\n          })}\n        </ul>\n        </div>\n      </div>\n    </div>\n  );\n};\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/ToolCalls.svelte",
+        "content": "<script lang=\"ts\">import Base from \"./_Base.svelte\"; export let className = \"\"; export let as = \"div\";</script><Base component=\"tool-calls\" {as} {className} {...$$restProps}><slot /></Base>\n"
+      },
+      {
+        "path": "svelte/_Base.svelte",
+        "content": "<script lang=\"ts\">\n  /**\n   * Shared shell for structural Svelte components. It deliberately only owns\n   * HakiUI's semantic class and leaves the element/attributes to the consumer.\n   */\n  export let component: string;\n  export let as: string = \"div\";\n  export let className = \"\";\n</script>\n\n<svelte:element this={as} class={`haki-${component} ${className}`.trim()} {...$$restProps}>\n  <slot />\n</svelte:element>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": true
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

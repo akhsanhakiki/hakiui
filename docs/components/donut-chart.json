@@ -1,0 +1,90 @@
+{
+  "name": "donut-chart",
+  "title": "DonutChart",
+  "category": "Charts",
+  "description": "A ring chart with a center total and a legend showing values and percentages.",
+  "use": "Show how a small set of categories adds up to a total.",
+  "avoid": "Comparing closely sized categories. Use BarChart for precise comparisons.",
+  "a11y": "Give the chart a descriptive aria-label. The total and legend are available as text.",
+  "motion": "Slices sweep clockwise on mount and data changes with haki-stroke-in. Reduced and disabled motion show the completed plot immediately.",
+  "recipes": [
+    "haki-stroke-in"
+  ],
+  "related": [
+    "pie-chart",
+    "bar-chart"
+  ],
+  "import": {
+    "react": "import { DonutChart } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/donut-chart",
+    "svelte": "import { DonutChart } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "DonutChart",
+      "props": [
+        {
+          "name": "data",
+          "type": "readonly RadialChartDatum[]",
+          "required": true,
+          "default": null,
+          "description": "One entry per category. Values must be finite and non-negative."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Accessible name for the chart group."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "220",
+          "description": "Maximum plot diameter in pixels."
+        },
+        {
+          "name": "showPercentages",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Draw each slice's percentage share on the plot."
+        },
+        {
+          "name": "totalLabel",
+          "type": "string",
+          "required": false,
+          "default": "Total",
+          "description": "Caption under the sum in the center of the donut."
+        },
+        {
+          "name": "valueFormatter",
+          "type": "((value: number) => string)",
+          "required": false,
+          "default": null,
+          "description": "Format legend values and the donut total."
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/DonutChart.svelte",
+    "props": [
+      "data",
+      "height",
+      "showPercentages",
+      "totalLabel",
+      "valueFormatter",
+      "className"
+    ],
+    "notInReact": []
+  }
+}

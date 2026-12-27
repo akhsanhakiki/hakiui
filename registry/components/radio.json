@@ -1,0 +1,36 @@
+{
+  "name": "radio",
+  "title": "Radio",
+  "description": "Single choice from a small set.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [],
+  "tokens": [],
+  "recipes": [
+    "haki-dot",
+    "haki-press"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/radio.tsx",
+        "content": "import { type ReactNode } from \"react\";\n\nexport const Radio = ({ checked, onChange, children }: {\n  checked: boolean; onChange: () => void; children?: ReactNode;\n}) => (\n  <label className=\"haki-radio\">\n    <input type=\"radio\" checked={checked} onChange={onChange} />\n    <span className=\"haki-radio__dot\" aria-hidden />\n    {children && <span>{children}</span>}\n  </label>\n);\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Radio.svelte",
+        "content": "<script lang=\"ts\">export let checked = false; export let disabled = false; export let className = \"\";</script>\n<label class={`haki-radio ${className}`.trim()}><input type=\"radio\" checked={checked} {disabled} on:change={() => (checked = true)} {...$$restProps} /><span class=\"haki-radio__dot\"></span><slot /></label>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": false
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

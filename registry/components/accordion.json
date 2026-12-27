@@ -1,0 +1,44 @@
+{
+  "name": "accordion",
+  "title": "Accordion",
+  "description": "Vertically stacked sections that expand to reveal content.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [
+    "lucide-react"
+  ],
+  "tokens": [
+    "--border",
+    "--text"
+  ],
+  "recipes": [
+    "haki-collapse"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/accordion.tsx",
+        "content": "import { useId, useState, type ReactNode } from \"react\";\nimport { ChevronDown } from \"lucide-react\";\n\nexport const Accordion = ({\n  children,\n  className = \"\",\n}: {\n  children: ReactNode;\n  className?: string;\n}) => (\n  <div className={`haki-disclosures flex flex-col gap-2 w-full ${className}`}>{children}</div>\n);\n\nexport const AccordionItem = ({\n  title,\n  children,\n}: {\n  title: string;\n  children: ReactNode;\n}) => {\n  const [isOpen, setIsOpen] = useState(false);\n  const id = useId();\n  return (\n    <div\n      className=\"haki-disclosure-item overflow-hidden\"\n      style={{ borderBottom: \"1px solid var(--border)\" }}\n    >\n      <button\n        type=\"button\"\n        onClick={() => setIsOpen(!isOpen)}\n        aria-expanded={isOpen}\n        aria-controls={id}\n        className=\"haki-disclosure-trigger haki-focus flex w-full items-center justify-between py-4 text-left transition-colors duration-(--haki-duration-fast)\"\n      >\n        <span className=\"font-medium text-(--text)\">{title}</span>\n        <ChevronDown\n          size={18}\n          className={`text-(--text-muted) transition-transform duration-(--haki-duration-base) ease-(--haki-ease-out) ${isOpen ? \"rotate-180\" : \"\"}`}\n        />\n      </button>\n      <div id={id} role=\"region\" className=\"haki-collapse\" data-state={isOpen ? \"open\" : \"closed\"} inert={!isOpen || undefined}>\n        <div>\n          <div className=\"pb-4 text-sm text-(--text-muted)\">{children}</div>\n        </div>\n      </div>\n    </div>\n  );\n};\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Accordion.svelte",
+        "content": "<script lang=\"ts\">import Base from \"./_Base.svelte\"; export let className = \"\"; export let as = \"div\";</script><Base component=\"accordion\" {as} {className} {...$$restProps}><slot /></Base>\n"
+      },
+      {
+        "path": "svelte/_Base.svelte",
+        "content": "<script lang=\"ts\">\n  /**\n   * Shared shell for structural Svelte components. It deliberately only owns\n   * HakiUI's semantic class and leaves the element/attributes to the consumer.\n   */\n  export let component: string;\n  export let as: string = \"div\";\n  export let className = \"\";\n</script>\n\n<svelte:element this={as} class={`haki-${component} ${className}`.trim()} {...$$restProps}>\n  <slot />\n</svelte:element>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": true
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

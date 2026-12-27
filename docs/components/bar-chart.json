@@ -1,0 +1,132 @@
+{
+  "name": "bar-chart",
+  "title": "BarChart",
+  "category": "Charts",
+  "description": "Grouped, stacked, or layered bars for comparing categories.",
+  "use": "Comparing categories, 1-8 series.",
+  "avoid": "More than 8 series; fold into Other or facet.",
+  "a11y": "Pass aria-label. In layered mode, focus a category for its values and use the arrow keys to move between categories.",
+  "motion": "Bars grow from the baseline with haki-grow-y, staggered per column (--i); tooltip pops (haki-pop). Honors data-haki-motion.",
+  "recipes": [
+    "haki-grow-y",
+    "haki-pop"
+  ],
+  "related": [
+    "line-chart",
+    "table"
+  ],
+  "import": {
+    "react": "import { BarChart } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/bar-chart",
+    "svelte": "import { BarChart } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "BarChart",
+      "props": [
+        {
+          "name": "data",
+          "type": "BarChartDatum[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "series",
+          "type": "ChartSeries[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "xKey",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Key into each row holding the category label."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "defaultActiveIndex",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "Category to highlight when the pointer and keyboard are outside the chart."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "260",
+          "description": ""
+        },
+        {
+          "name": "showValues",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Draw the value above each bar (single series or stacked totals)."
+        },
+        {
+          "name": "stacked",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Stack series in one bar per category instead of grouping side by side."
+        },
+        {
+          "name": "tooltipLabelKey",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Key for a longer category label in the tooltip."
+        },
+        {
+          "name": "valueFormatter",
+          "type": "((value: number) => string)",
+          "required": false,
+          "default": "(value: number): string => {\n  if (!Number.isFinite(value)) return \"–\";\n  const abs = Math.abs(value);\n  if (abs >= 1_000_000_000) return `${trimZeros(value / 1_000_000_000)}B`;\n  if (abs >= 1_000_000) return `${trimZeros(value / 1_000_000)}M`;\n  if (abs >= 10_000) return `${trimZeros(value / 1_000)}K`;\n  return value.toLocaleString();\n}",
+          "description": ""
+        },
+        {
+          "name": "variant",
+          "type": "\"default\" | \"layered\"",
+          "required": false,
+          "default": null,
+          "description": "Draw overlapping series in declaration order on a shared axis."
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/BarChart.svelte",
+    "props": [
+      "className",
+      "as",
+      "variant",
+      "data",
+      "series",
+      "xKey",
+      "height",
+      "valueFormatter",
+      "defaultActiveIndex",
+      "tooltipLabelKey"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "name": "search-field",
+  "title": "SearchField",
+  "description": "Search field with an icon and a clear button.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [
+    "dropdown",
+    "input"
+  ],
+  "npmDeps": [
+    "lucide-react",
+    "react-dom"
+  ],
+  "tokens": [
+    "--bg",
+    "--border",
+    "--hover",
+    "--input",
+    "--surface",
+    "--text",
+    "--ui-danger",
+    "--ui-font",
+    "--ui-gradient",
+    "--ui-on-primary",
+    "--ui-primary",
+    "--ui-primary-bg",
+    "--ui-primary-rgb",
+    "--ui-radius",
+    "--ui-success",
+    "--ui-warning"
+  ],
+  "recipes": [
+    "haki-press"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/search-field.tsx",
+        "content": "import React, { useState } from \"react\";\nimport { Search, X } from \"lucide-react\";\nimport { Input, type InputProps } from \"./input\";\n\nexport interface SearchFieldProps extends Omit<InputProps,\n  \"type\" | \"startContent\" | \"endContent\" | \"variant\" | \"currencies\" | \"currency\" |\n  \"defaultCurrency\" | \"onCurrencyChange\" | \"currencyName\" | \"currencyLabel\"\n> {\n  /** Called after the field is cleared. */\n  onClear?: () => void;\n  /** Content shown at the end when the search is empty. */\n  endContent?: React.ReactNode;\n}\n\nexport const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(\n  ({ value, defaultValue, onChange, onClear, endContent, disabled, className = \"\", ...props }, ref) => {\n    const [internal, setInternal] = useState(defaultValue ?? \"\");\n    const current = value !== undefined ? String(value) : String(internal);\n    const clear = () => {\n      if (value === undefined) setInternal(\"\");\n      onChange?.({ target: { value: \"\" }, currentTarget: { value: \"\" } } as React.ChangeEvent<HTMLInputElement>);\n      onClear?.();\n    };\n    return (\n      <div className=\"haki-search-field\" data-haki-search=\"\">\n        <Input\n          {...props}\n          ref={ref}\n          className={className}\n          type=\"search\"\n          disabled={disabled}\n          value={value}\n          defaultValue={value === undefined ? defaultValue : undefined}\n          onChange={(event) => {\n            if (value === undefined) setInternal(event.target.value);\n            onChange?.(event);\n          }}\n          startContent={<Search aria-hidden />}\n          endContent={\n            current ? (\n              <button type=\"button\" data-haki-search-clear=\"\" className=\"haki-input__toggle haki-focus haki-press\" aria-label=\"Clear search\" disabled={disabled} onClick={clear}>\n                <X size={16} aria-hidden />\n              </button>\n            ) : endContent\n          }\n        />\n      </div>\n    );\n  },\n);\nSearchField.displayName = \"SearchField\";\n"
+      },
+      {
+        "path": "lib/resolve-menu-portal-tokens.ts",
+        "content": "import type { CSSProperties } from \"react\";\n\nexport type MenuPortalStyle = CSSProperties & {\n  \"--dropdown-hover-bg\": string;\n  \"--dropdown-hover-fg\": string;\n  \"--dropdown-hover-muted\": string;\n  \"--dropdown-text\": string;\n  \"--dropdown-text-muted\": string;\n};\n\n/** Theme tokens for portal menus (Dropdown, Autocomplete), read from trigger/shell element. */\nexport const resolveMenuPortalTokens = (\n  computedStyle: CSSStyleDeclaration,\n): Omit<MenuPortalStyle, keyof CSSProperties> & {\n  backgroundColor: string;\n  borderColor: string;\n  borderRadius: string;\n} => {\n  const get = (name: string, fallback: string) => computedStyle.getPropertyValue(name).trim() || fallback;\n  return {\n    backgroundColor: get(\"--surface\", \"#FFFFFF\"),\n    borderColor: get(\"--border\", \"#EBEBEB\"),\n    borderRadius: get(\"--haki-radius-card\", \"16px\"),\n    \"--dropdown-hover-bg\": get(\"--bg-soft\", \"#F7F7F7\"),\n    \"--dropdown-hover-fg\": get(\"--text\", \"#0A0A0A\"),\n    \"--dropdown-hover-muted\": get(\"--text-muted\", \"#656565\"),\n    \"--dropdown-text\": get(\"--text\", \"#0A0A0A\"),\n    \"--dropdown-text-muted\": get(\"--text-muted\", \"#656565\"),\n  };\n};\n\nconst PORTAL_THEME_VARS = [\n  \"--ui-primary\",\n  \"--ui-on-primary\",\n  \"--ui-success\",\n  \"--ui-warning\",\n  \"--ui-danger\",\n  \"--haki-motion-speed\",\n  \"--ui-primary-rgb\",\n  \"--ui-gradient\",\n  \"--ui-primary-bg\",\n  \"--ui-font\",\n  \"--ui-radius\",\n  \"--bg\",\n  \"--bg-soft\",\n  \"--surface\",\n  \"--border\",\n  \"--input\",\n  \"--text\",\n  \"--text-muted\",\n  \"--hover\",\n] as const;\n\n/**\n * Copy the theme CSS variables from an element inside the themed tree so a\n * portal rendered on document.body (outside the HakiProvider scope) can still\n * resolve var(--ui-primary), var(--surface), etc.\n */\nexport const resolveThemeVarStyle = (\n  computedStyle: CSSStyleDeclaration,\n): Record<string, string> => {\n  const style: Record<string, string> = {};\n  for (const name of PORTAL_THEME_VARS) {\n    const value = computedStyle.getPropertyValue(name).trim();\n    if (value) style[name] = value;\n  }\n  // Include semantic appearance and motion tokens, including future roles.\n  for (let i = 0; i < computedStyle.length; i++) {\n    const name = computedStyle.item(i);\n    if (name.startsWith(\"--haki-\") || name.startsWith(\"--chart-\")) {\n      const value = computedStyle.getPropertyValue(name).trim();\n      if (value) style[name] = value;\n    }\n  }\n  return style;\n};\n\nexport const defaultMenuPortalStyle = (): MenuPortalStyle => ({\n  backgroundColor: \"var(--surface)\", borderColor: \"var(--border)\",\n  borderRadius: \"var(--haki-radius-card, 16px)\",\n  \"--dropdown-hover-bg\": \"var(--bg-soft)\",\n  \"--dropdown-hover-fg\": \"var(--text)\", \"--dropdown-hover-muted\": \"var(--text-muted)\",\n  \"--dropdown-text\": \"var(--text)\", \"--dropdown-text-muted\": \"var(--text-muted)\",\n});\n\nconst PORTAL_SCOPE_ATTRIBUTES = [\"data-haki-style\", \"data-haki-palette\", \"data-haki-accent\", \"data-haki-refract\", \"data-haki-contrast\"] as const;\n\n/**\n * Theme attributes for a portal root. Variables travel inline through\n * resolveThemeVarStyle, but UI style rules (src/presets.css) are scoped by\n * `data-haki-style`, so a portal on document.body copies the nearest\n * themed ancestor's attributes too.\n */\nexport const resolvePortalAttributes = (el: Element | null | undefined): Record<string, string> => {\n  const attrs: Record<string, string> = {};\n  if (!el) return attrs;\n  for (const name of PORTAL_SCOPE_ATTRIBUTES) {\n    const owner = el.closest(`[${name}]`);\n    if (owner) attrs[name] = owner.getAttribute(name) ?? \"\";\n  }\n  return attrs;\n};\n"
+      },
+      {
+        "path": "lib/radius.ts",
+        "content": "import type { CSSProperties } from \"react\";\n\nexport type Radius = \"none\" | \"sm\" | \"md\" | \"lg\" | \"full\";\n\nexport const getRadiusStyle = (radius: Radius | undefined = undefined, role: \"control\" | \"card\" | \"panel\" | \"sm\" | \"chip\" = \"control\"): CSSProperties => {\n  if (radius === undefined) return { borderRadius: role === \"chip\" ? \"calc(var(--ui-radius) * .6)\" : `var(--haki-radius-${role})` };\n  if (radius === \"none\") return { borderRadius: 0 };\n  if (radius === \"sm\") return { borderRadius: \"calc(var(--ui-radius) * 0.5)\" };\n  if (radius === \"lg\") return { borderRadius: \"calc(var(--ui-radius) * 1.5)\" };\n  if (radius === \"full\") return { borderRadius: \"9999px\" };\n  return { borderRadius: \"var(--ui-radius)\" };\n};\n"
+      },
+      {
+        "path": "lib/motion.ts",
+        "content": "/**\n * Safety timeout for \"unmount after exit transition\" logic. Reads the\n * element's actual (token-scaled) transition duration so a slow\n * `motionSpeed` never cuts an exit short, and `motion: \"none\"` unmounts\n * immediately.\n */\nexport function transitionFallbackMs(el: Element | null, padding = 80): number {\n  if (!el || typeof getComputedStyle === \"undefined\") return 300;\n  const { transitionDuration, transitionDelay } = getComputedStyle(el);\n  const max = (value: string) =>\n    Math.max(\n      0,\n      ...value.split(\",\").map((v) => {\n        const n = parseFloat(v);\n        return Number.isNaN(n) ? 0 : v.trim().endsWith(\"ms\") ? n : n * 1000;\n      }),\n    );\n  return max(transitionDuration) + max(transitionDelay) + padding;\n}\n\n/**\n * Like transitionFallbackMs, but also counts CSS animations, which the\n * recipe classes (.haki-pop, .haki-panel, .haki-rise…) use for exits.\n */\nexport function motionFallbackMs(el: Element | null, padding = 40): number {\n  if (!el || typeof getComputedStyle === \"undefined\") return 200;\n  const cs = getComputedStyle(el);\n  const max = (value: string) =>\n    Math.max(\n      0,\n      ...value.split(\",\").map((v) => {\n        const n = parseFloat(v);\n        return Number.isNaN(n) ? 0 : v.trim().endsWith(\"ms\") ? n : n * 1000;\n      }),\n    );\n  return (\n    Math.max(\n      max(cs.transitionDuration) + max(cs.transitionDelay),\n      max(cs.animationDuration) + max(cs.animationDelay),\n    ) + padding\n  );\n}\n"
+      },
+      {
+        "path": "lib/list-keys.ts",
+        "content": "/** Arrow, Home, End and type-to-find for a list of options (React and Svelte Dropdown). */\nexport type TypedSearch = { text: string; at: number };\n\nconst SEARCH_RESET_MS = 500;\n\n/**\n * The index a key moves to among the enabled options, given their labels and\n * the current index (-1 for none). `null` when the key is not a list key, so the\n * caller leaves the event alone. Updates `typed` in place.\n */\nexport function listKeyIndex(key: string, labels: readonly string[], current: number, typed: TypedSearch): number | null {\n  const count = labels.length;\n  if (!count) return null;\n  if (key === \"ArrowDown\") return current < 0 ? 0 : (current + 1) % count;\n  if (key === \"ArrowUp\") return current < 0 ? count - 1 : (current - 1 + count) % count;\n  if (key === \"Home\") return 0;\n  if (key === \"End\") return count - 1;\n  if (key.length !== 1) return null;\n\n  const now = Date.now();\n  if (now - typed.at > SEARCH_RESET_MS) typed.text = \"\";\n  // A space on its own still presses the focused button.\n  if (key === \" \" && !typed.text) return null;\n  typed.text += key.toLowerCase();\n  typed.at = now;\n\n  // Repeating one letter steps through the options that start with it.\n  const repeated = [...typed.text].every((c) => c === typed.text[0]);\n  const query = repeated ? typed.text[0]! : typed.text;\n  const from = repeated ? current + 1 : Math.max(current, 0);\n  for (let step = 0; step < count; step++) {\n    const index = (from + step) % count;\n    if (labels[index]!.trim().toLowerCase().startsWith(query)) return index;\n  }\n  return Math.max(current, 0);\n}\n"
+      },
+      {
+        "path": "lib/money-input.ts",
+        "content": "export const defaultCurrencies: readonly string[] = [\"USD\", \"IDR\", \"EUR\", \"GBP\", \"JPY\", \"SGD\"];\nexport const moneyInputPattern = \"-?[0-9,]+([.][0-9]+)?\";\n\nexport function formatMoneyInput(value: string | number) {\n  const source = typeof value === \"number\"\n    ? value.toLocaleString(\"en-US\", { useGrouping: false, maximumSignificantDigits: 21 })\n    : value;\n  const text = source.replace(/[^0-9.-]/g, \"\");\n  const sign = text.startsWith(\"-\") ? \"-\" : \"\";\n  const [integer, ...fraction] = text.replace(/-/g, \"\").split(\".\");\n  const grouped = integer.replace(/\\B(?=(\\d{3})+(?!\\d))/g, \",\");\n  if (!fraction.length) return sign + grouped;\n  return sign + (grouped || \"0\") + \".\" + fraction.join(\"\");\n}\n\nexport function formatMoneyEdit(input: HTMLInputElement, event: Event) {\n  const { value, selectionStart } = input;\n  const { isComposing, inputType } = event as InputEvent;\n  if (isComposing) return value;\n\n  const formatted = formatMoneyInput(value);\n  if (formatted === value) return value;\n\n  input.value = formatted;\n  if (selectionStart !== null) {\n    const prefix = formatMoneyInput(value.slice(0, selectionStart)).replace(/,/g, \"\");\n    let caret = 0;\n    for (let count = 0; caret < formatted.length && count < prefix.length; caret++) {\n      if (formatted[caret] !== \",\") count++;\n    }\n    if (inputType === \"deleteContentForward\" && formatted[caret] === \",\") caret++;\n    input.setSelectionRange(caret, caret);\n  }\n  return formatted;\n}\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/SearchField.svelte",
+        "content": "<script lang=\"ts\">\n  export let label = \"\";\n  export let labelPlacement: \"top\" | \"left\" | \"inside\" = \"top\";\n  export let value = \"\";\n  export let placeholder = \"Search\";\n  export let disabled = false;\n  export let className = \"\";\n</script>\n\n<label class={`haki-field haki-search-field ${labelPlacement === \"left\" ? \"haki-field--left\" : \"\"} ${className}`.trim()} data-haki-search>\n  {#if label && labelPlacement !== \"inside\"}<span class=\"haki-label\">{label}</span>{/if}\n  <span class=\"haki-input-shell\">\n    <span class=\"haki-input__adornment\" aria-hidden=\"true\">\n      <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"7\"></circle><path d=\"M20 20l-3.5-3.5\"></path></svg>\n    </span>\n    {#if label && labelPlacement === \"inside\"}<span class=\"haki-label haki-label--inside\">{label}</span>{/if}\n    <input class=\"haki-input__value\" type=\"search\" {placeholder} {disabled} bind:value {...$$restProps} />\n    <button type=\"button\" class=\"haki-input__toggle\" data-haki-search-clear aria-label=\"Clear search\" hidden>\n      <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"></path></svg>\n    </button>\n  </span>\n</label>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": false
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

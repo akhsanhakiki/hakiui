@@ -1,0 +1,52 @@
+{
+  "name": "drawer",
+  "title": "Drawer",
+  "description": "Edge-anchored panel from left, right, top, or bottom.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [
+    "lucide-react"
+  ],
+  "tokens": [
+    "--bg",
+    "--border",
+    "--hover",
+    "--text",
+    "--ui-font"
+  ],
+  "recipes": [
+    "haki-slide-panel",
+    "haki-scrim"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/drawer.tsx",
+        "content": "import React, { type ReactNode, useEffect, useId, useRef } from \"react\";\nimport { X } from \"lucide-react\";\n\nimport { useDialogFocus } from \"../../lib/dialog-focus\";\n\nexport type DrawerSide = \"left\" | \"right\" | \"top\" | \"bottom\";\n\nexport interface DrawerProps {\n  isOpen: boolean;\n  onClose: () => void;\n  /** Edge the drawer slides in from. Defaults to \"left\". */\n  side?: DrawerSide;\n  /** Panel width (left/right) or height (top/bottom). Defaults to \"320px\". */\n  size?: string;\n  title?: ReactNode;\n  children: ReactNode;\n  closeOnOverlayClick?: boolean;\n  showCloseButton?: boolean;\n  className?: string;\n}\n\nconst edgePosition: Record<DrawerSide, string> = {\n  left: \"inset-y-0 left-0\",\n  right: \"inset-y-0 right-0\",\n  top: \"inset-x-0 top-0\",\n  bottom: \"inset-x-0 bottom-0\",\n};\n\nconst edgeBorder: Record<DrawerSide, React.CSSProperties> = {\n  left: { borderRight: \"1px solid var(--border)\" },\n  right: { borderLeft: \"1px solid var(--border)\" },\n  top: { borderBottom: \"1px solid var(--border)\" },\n  bottom: { borderTop: \"1px solid var(--border)\" },\n};\n\nconst closedTransform: Record<DrawerSide, string> = {\n  left: \"-translate-x-full\",\n  right: \"translate-x-full\",\n  top: \"-translate-y-full\",\n  bottom: \"translate-y-full\",\n};\n\nconst isHorizontal = (side: DrawerSide) => side === \"left\" || side === \"right\";\n\nexport const Drawer = ({\n  isOpen,\n  onClose,\n  side = \"left\",\n  size = \"320px\",\n  title,\n  children,\n  closeOnOverlayClick = true,\n  showCloseButton = true,\n  className = \"\",\n}: DrawerProps) => {\n  const panelRef = useRef<HTMLDivElement>(null);\n  const titleId = useId();\n  useDialogFocus(panelRef, isOpen);\n  useEffect(() => {\n    if (!isOpen) return;\n    const onKeyDown = (event: KeyboardEvent) => {\n      if (event.key === \"Escape\") onClose();\n    };\n    window.addEventListener(\"keydown\", onKeyDown);\n    return () => window.removeEventListener(\"keydown\", onKeyDown);\n  }, [isOpen, onClose]);\n\n  const horizontal = isHorizontal(side);\n  const panelShell: React.CSSProperties = {\n    fontFamily: \"var(--ui-font)\",\n    background: \"var(--haki-style-overlay-bg, var(--bg))\",\n    color: \"var(--text)\",\n    ...(horizontal\n      ? { width: size, maxWidth: \"85vw\" }\n      : { height: size, maxHeight: \"85vh\" }),\n    ...edgeBorder[side],\n  };\n\n  return (\n    <div\n      className={`fixed inset-0 z-50 transition-opacity ${\n        isOpen\n          ? \"opacity-100 duration-(--haki-duration-base) ease-(--haki-ease-standard)\"\n          : \"pointer-events-none opacity-0 duration-(--haki-duration-base) ease-(--haki-ease-in)\"\n      }`}\n      aria-hidden={!isOpen}\n      inert={!isOpen || undefined}\n    >\n      <div\n        className=\"absolute inset-0 bg-black/40 backdrop-blur-xs\"\n        onClick={closeOnOverlayClick ? onClose : undefined}\n        role=\"presentation\"\n      />\n      <div\n        className={`haki-drawer-surface haki-slide-panel absolute flex flex-col transition-transform ${edgePosition[side]} ${\n          isOpen\n            ? \"translate-x-0 translate-y-0 duration-(--haki-duration-slow) ease-(--haki-ease-out)\"\n            : `${closedTransform[side]} duration-(--haki-duration-base) ease-(--haki-ease-in)`\n        } ${className}`}\n        style={panelShell}\n        data-side={side}\n        ref={panelRef}\n        tabIndex={-1}\n        role=\"dialog\"\n        aria-modal=\"true\"\n        aria-labelledby={title ? titleId : undefined}\n      >\n        {(title || showCloseButton) && (\n          <header\n            className=\"flex shrink-0 items-center gap-3 px-6 py-5\"\n            style={{ borderBottom: \"1px solid var(--border)\" }}\n          >\n            {title && (\n              <h3\n                id={titleId}\n                className=\"min-w-0 flex-1 truncate text-base font-semibold\"\n              >\n                {title}\n              </h3>\n            )}\n            {showCloseButton && (\n              <button\n                type=\"button\"\n                onClick={onClose}\n                className=\"haki-drawer__close haki-focus haki-press rounded-md text-(--text-muted) transition-[background-color,color,transform] duration-(--haki-duration-fast) hover:bg-(--hover) hover:text-(--text)\"\n                aria-label=\"Close\"\n              >\n                <X size={18} strokeWidth={2} />\n              </button>\n            )}\n          </header>\n        )}\n        <div className=\"min-h-0 flex-1 overflow-y-auto px-6 py-5\">\n          {children}\n        </div>\n      </div>\n    </div>\n  );\n};\n"
+      },
+      {
+        "path": "lib/dialog-focus.ts",
+        "content": "import { useEffect, useRef, type RefObject } from \"react\";\n\n/** Keep keyboard navigation inside an open modal surface and restore its trigger. */\nexport function useDialogFocus(ref: RefObject<HTMLElement | null>, open: boolean) {\n  const wasOpen = useRef(false);\n  const triggerRef = useRef<HTMLElement | null>(null);\n  if (open && !wasOpen.current && typeof document !== \"undefined\") triggerRef.current = document.activeElement as HTMLElement | null;\n  wasOpen.current = open;\n  useEffect(() => {\n    const panel = ref.current;\n    if (!open || !panel) return;\n    const trigger = triggerRef.current;\n    const focusable = () => Array.from(panel.querySelectorAll<HTMLElement>(\n      'a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex=\"-1\"])',\n    )).filter(el => !el.closest('[hidden], [inert]') && getComputedStyle(el).display !== \"none\" && getComputedStyle(el).visibility !== \"hidden\");\n    if (!panel.contains(document.activeElement)) (focusable()[0] ?? panel).focus();\n    const keydown = (event: KeyboardEvent) => {\n      if (event.key !== \"Tab\") return;\n      const items = focusable();\n      const first = items[0] ?? panel;\n      const last = items[items.length - 1] ?? panel;\n      if (!panel.contains(document.activeElement) || (event.shiftKey ? document.activeElement === first : document.activeElement === last)) {\n        event.preventDefault();\n        (event.shiftKey ? last : first).focus();\n      }\n    };\n    document.addEventListener(\"keydown\", keydown);\n    return () => {\n      document.removeEventListener(\"keydown\", keydown);\n      if (trigger?.isConnected) trigger.focus();\n    };\n  }, [open, ref]);\n}\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Drawer.svelte",
+        "content": "<script lang=\"ts\">\n  import { onDestroy } from \"svelte\";\n  import { exitMs } from \"./presence\";\n\n  export let open = false;\n  export let className = \"\";\n\n  let node: HTMLElement;\n  let mounted = open;\n  let state: \"open\" | \"closed\" = open ? \"open\" : \"closed\";\n  let timer: ReturnType<typeof setTimeout> | undefined;\n\n  function sync(next: boolean) {\n    clearTimeout(timer);\n    if (next) {\n      mounted = true;\n      state = \"open\";\n    } else if (mounted) {\n      state = \"closed\";\n      timer = setTimeout(() => (mounted = false), exitMs(node));\n    }\n  }\n\n  $: sync(open);\n  onDestroy(() => clearTimeout(timer));\n</script>\n\n{#if mounted}\n  <div bind:this={node} class={`haki-drawer ${className}`.trim()} data-state={state} inert={state === \"closed\" || undefined} role=\"dialog\" aria-modal=\"true\" {...$$restProps}><slot /></div>\n{/if}\n"
+      },
+      {
+        "path": "svelte/presence.ts",
+        "content": "/** Longest running animation/transition (incl. delay) on a node and its direct children. */\nexport function exitMs(node: Element | null | undefined, padding = 40): number {\n  if (!node || typeof getComputedStyle === \"undefined\") return 0;\n  const toMs = (list: string) =>\n    list.split(\",\").map((v) => {\n      const n = parseFloat(v);\n      return Number.isNaN(n) ? 0 : v.trim().endsWith(\"ms\") ? n : n * 1000;\n    });\n  const longest = (el: Element) => {\n    const cs = getComputedStyle(el);\n    let max = 0;\n    for (const [d, w] of [\n      [cs.animationDuration, cs.animationDelay],\n      [cs.transitionDuration, cs.transitionDelay],\n    ]) {\n      const ds = toMs(d);\n      const ws = toMs(w);\n      ds.forEach((ms, i) => (max = Math.max(max, ms + (ws[i % ws.length] || 0))));\n    }\n    return max;\n  };\n  let max = longest(node);\n  for (const child of Array.from(node.children)) max = Math.max(max, longest(child));\n  return max ? max + padding : 0;\n}\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": true
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

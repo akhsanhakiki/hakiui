@@ -1,0 +1,81 @@
+{
+  "name": "code-block",
+  "title": "CodeBlock",
+  "category": "Data display",
+  "description": "A file pane with a name, optional diff counts, and numbered source lines.",
+  "use": "Showing a file an agent is editing.",
+  "avoid": "Editable code; this is a viewer.",
+  "a11y": "The filename is the accessible name of the source.",
+  "motion": "No motion.",
+  "recipes": [],
+  "related": [
+    "kbd",
+    "tree"
+  ],
+  "import": {
+    "react": "import { CodeBlock } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/code-block",
+    "svelte": "import { CodeBlock } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "CodeBlock",
+      "props": [
+        {
+          "name": "code",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "filename",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "added",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "removed",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/CodeBlock.svelte",
+    "props": [
+      "filename",
+      "code",
+      "language",
+      "added",
+      "removed",
+      "className"
+    ],
+    "notInReact": []
+  }
+}

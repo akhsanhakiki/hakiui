@@ -1,0 +1,48 @@
+{
+  "name": "badge",
+  "title": "Badge",
+  "description": "Small status or count label.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [],
+  "tokens": [
+    "--text",
+    "--ui-danger",
+    "--ui-font",
+    "--ui-on-primary",
+    "--ui-primary",
+    "--ui-radius",
+    "--ui-success",
+    "--ui-warning"
+  ],
+  "recipes": [
+    "color"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/badge.tsx",
+        "content": "import React, { type ReactNode } from \"react\";\nimport { getRadiusStyle, type Radius } from \"../../lib/radius\";\n\nexport type BadgeColor =\n  | \"primary\"\n  | \"neutral\"\n  | \"success\"\n  | \"warning\"\n  | \"danger\";\nexport type BadgeVariant = \"solid\" | \"soft\" | \"outline\";\n\nexport interface BadgeProps {\n  children: ReactNode;\n  color?: BadgeColor;\n  variant?: BadgeVariant;\n  size?: \"sm\" | \"md\";\n  radius?: Radius;\n  className?: string;\n}\n\nconst COLOR_HEX: Record<BadgeColor, string> = {\n  primary: \"var(--ui-primary)\",\n  neutral: \"var(--text-muted)\",\n  success: \"var(--ui-success, #0CA30C)\",\n  warning: \"var(--ui-warning, #B87A00)\",\n  danger: \"var(--ui-danger, #D03B3B)\",\n};\n\nexport const Badge = ({\n  children,\n  color = \"primary\",\n  variant = \"soft\",\n  size = \"md\",\n  radius = \"full\",\n  className = \"\",\n}: BadgeProps) => {\n  const base = COLOR_HEX[color];\n  // The status inks and on-colours exist only in high contrast.\n  const tone = color === \"success\" || color === \"warning\" || color === \"danger\" ? color : undefined;\n  const ink = color === \"primary\" ? \"var(--haki-accent-ink)\" : `color-mix(in srgb, ${tone ? `var(--haki-${tone}-ink, ${base})` : base} 72%, var(--text))`;\n\n  const variantStyle: React.CSSProperties =\n    variant === \"solid\"\n      ? { backgroundColor: base, color: color === \"primary\" ? \"var(--ui-on-primary)\" : `var(--haki-on-${color}, #ffffff)` }\n      : variant === \"outline\"\n        ? {\n            backgroundColor: \"transparent\",\n            color: ink,\n            border: `1px solid color-mix(in srgb, ${base} 55%, transparent)`,\n          }\n        : {\n            backgroundColor: `color-mix(in srgb, ${base} 13%, transparent)`,\n            color: ink,\n          };\n\n  return (\n    <span\n      className={`haki-counter inline-flex items-center gap-1 font-medium transition-[background-color,color,border-color] duration-(--haki-duration-base) ease-(--haki-ease-standard) ${size === \"sm\" ? \"px-2 py-0.5 text-[11px]\" : \"px-2.5 py-0.5 text-xs\"} ${className}`}\n      style={{\n        ...getRadiusStyle(radius),\n        fontFamily: \"var(--ui-font)\",\n        ...variantStyle,\n      }}\n    >\n      {children}\n    </span>\n  );\n};\n"
+      },
+      {
+        "path": "lib/radius.ts",
+        "content": "import type { CSSProperties } from \"react\";\n\nexport type Radius = \"none\" | \"sm\" | \"md\" | \"lg\" | \"full\";\n\nexport const getRadiusStyle = (radius: Radius | undefined = undefined, role: \"control\" | \"card\" | \"panel\" | \"sm\" | \"chip\" = \"control\"): CSSProperties => {\n  if (radius === undefined) return { borderRadius: role === \"chip\" ? \"calc(var(--ui-radius) * .6)\" : `var(--haki-radius-${role})` };\n  if (radius === \"none\") return { borderRadius: 0 };\n  if (radius === \"sm\") return { borderRadius: \"calc(var(--ui-radius) * 0.5)\" };\n  if (radius === \"lg\") return { borderRadius: \"calc(var(--ui-radius) * 1.5)\" };\n  if (radius === \"full\") return { borderRadius: \"9999px\" };\n  return { borderRadius: \"var(--ui-radius)\" };\n};\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Badge.svelte",
+        "content": "<script lang=\"ts\">\n  export let color: \"primary\" | \"neutral\" | \"success\" | \"warning\" | \"danger\" = \"primary\";\n  export let variant: \"solid\" | \"soft\" | \"outline\" = \"soft\";\n  export let size: \"sm\" | \"md\" = \"md\";\n  export let className = \"\";\n</script>\n\n<span class={`haki-badge haki-badge--${color} ${variant === \"soft\" ? \"\" : `haki-badge--${variant}`} ${size === \"md\" ? \"\" : \"haki-badge--sm\"} ${className}`.trim()} {...$$restProps}><slot /></span>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": false
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

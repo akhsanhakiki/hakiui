@@ -1,0 +1,502 @@
+{
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "components": [
+    {
+      "name": "accordion",
+      "title": "Accordion",
+      "category": "Disclosure",
+      "description": "Vertically stacked sections that expand to reveal content.",
+      "exports": [
+        "Accordion",
+        "AccordionItem"
+      ]
+    },
+    {
+      "name": "agent-thinking",
+      "title": "AgentThinking",
+      "category": "AI",
+      "description": "A compact agent status with four indicators, a shimmer label, and an optional elapsed timer.",
+      "exports": [
+        "AgentThinking"
+      ]
+    },
+    {
+      "name": "alert",
+      "title": "Alert",
+      "category": "Feedback",
+      "description": "Inline, persistent message with success, warning, or danger tone.",
+      "exports": [
+        "Alert"
+      ]
+    },
+    {
+      "name": "autocomplete",
+      "title": "Autocomplete",
+      "category": "Inputs",
+      "description": "Text field with a filtered option list (combobox).",
+      "exports": [
+        "Autocomplete"
+      ]
+    },
+    {
+      "name": "avatar",
+      "title": "Avatar",
+      "category": "Data display",
+      "description": "User image with initials fallback; AvatarGroup stacks several.",
+      "exports": [
+        "Avatar",
+        "AvatarGroup"
+      ]
+    },
+    {
+      "name": "badge",
+      "title": "Badge",
+      "category": "Data display",
+      "description": "Small status or count label.",
+      "exports": [
+        "Badge"
+      ]
+    },
+    {
+      "name": "bar-chart",
+      "title": "BarChart",
+      "category": "Charts",
+      "description": "Grouped, stacked, or layered bars for comparing categories.",
+      "exports": [
+        "BarChart"
+      ]
+    },
+    {
+      "name": "breadcrumbs",
+      "title": "Breadcrumbs",
+      "category": "Navigation",
+      "description": "Path of ancestors leading to the current page.",
+      "exports": [
+        "Breadcrumbs"
+      ]
+    },
+    {
+      "name": "button",
+      "title": "Button",
+      "category": "Actions",
+      "description": "Primary interactive control with primary, gradient, secondary, outline, and ghost variants. Primary is the solid brand color; gradient blends brand colors with an adjustable start, end, and direction.",
+      "exports": [
+        "Button"
+      ]
+    },
+    {
+      "name": "button-group",
+      "title": "ButtonGroup",
+      "category": "Actions",
+      "description": "Joins sibling buttons into one segmented control.",
+      "exports": [
+        "ButtonGroup"
+      ]
+    },
+    {
+      "name": "calendar",
+      "title": "Calendar",
+      "category": "Inputs",
+      "description": "Month grid for viewing and picking a day.",
+      "exports": [
+        "Calendar"
+      ]
+    },
+    {
+      "name": "chat-message",
+      "title": "ChatMessage",
+      "category": "AI",
+      "description": "Message bubble for user or assistant turns, with streaming caret.",
+      "exports": [
+        "ChatMessage"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "title": "Checkbox",
+      "category": "Inputs",
+      "description": "Binary or multi-select choice.",
+      "exports": [
+        "Checkbox"
+      ]
+    },
+    {
+      "name": "chip",
+      "title": "Chip",
+      "category": "Data display",
+      "description": "Compact, optionally removable or clickable token.",
+      "exports": [
+        "Chip"
+      ]
+    },
+    {
+      "name": "code-block",
+      "title": "CodeBlock",
+      "category": "Data display",
+      "description": "A file pane with a name, optional diff counts, and numbered source lines.",
+      "exports": [
+        "CodeBlock"
+      ]
+    },
+    {
+      "name": "combo-chart",
+      "title": "ComboChart",
+      "category": "Charts",
+      "description": "Rounded bars and a smooth line with independent axes, a period selector, and summary tiles.",
+      "exports": [
+        "ComboChart"
+      ]
+    },
+    {
+      "name": "date-picker",
+      "title": "DatePicker",
+      "category": "Inputs",
+      "description": "Single-date field with a calendar popover.",
+      "exports": [
+        "DatePicker"
+      ]
+    },
+    {
+      "name": "divider",
+      "title": "Divider",
+      "category": "Data display",
+      "description": "Hairline rule, with an optional centered label.",
+      "exports": [
+        "Divider"
+      ]
+    },
+    {
+      "name": "document-editor",
+      "title": "Document Editor",
+      "category": "Inputs",
+      "description": "A lightweight rich-text and template document editor with a formatting toolbar, paper canvas, zoom, and live word count.",
+      "exports": [
+        "DocumentEditorTool",
+        "DocumentEditor"
+      ]
+    },
+    {
+      "name": "donut-chart",
+      "title": "DonutChart",
+      "category": "Charts",
+      "description": "A ring chart with a center total and a legend showing values and percentages.",
+      "exports": [
+        "DonutChart"
+      ]
+    },
+    {
+      "name": "drawer",
+      "title": "Drawer",
+      "category": "Overlays",
+      "description": "Edge-anchored panel from left, right, top, or bottom.",
+      "exports": [
+        "Drawer"
+      ]
+    },
+    {
+      "name": "dropdown",
+      "title": "Dropdown",
+      "category": "Inputs",
+      "description": "Select control with a styled option menu.",
+      "exports": [
+        "Dropdown"
+      ]
+    },
+    {
+      "name": "gauge",
+      "title": "Gauge",
+      "category": "Charts",
+      "description": "A segmented semicircular meter with a centered value and caption.",
+      "exports": [
+        "Gauge"
+      ]
+    },
+    {
+      "name": "input",
+      "title": "Input",
+      "category": "Inputs",
+      "description": "Single-line field with labels, adornments and a money variant.",
+      "exports": [
+        "Input"
+      ]
+    },
+    {
+      "name": "kbd",
+      "title": "Kbd",
+      "category": "Data display",
+      "description": "Keyboard shortcut hint.",
+      "exports": [
+        "Kbd"
+      ]
+    },
+    {
+      "name": "line-chart",
+      "title": "LineChart",
+      "category": "Charts",
+      "description": "Line or area chart using the --chart-1..8 palette.",
+      "exports": [
+        "LineChart"
+      ]
+    },
+    {
+      "name": "menu",
+      "title": "Menu",
+      "category": "Overlays",
+      "description": "Action menu opened from a trigger, with headings and separators.",
+      "exports": [
+        "Menu"
+      ]
+    },
+    {
+      "name": "modal",
+      "title": "Modal",
+      "category": "Overlays",
+      "description": "Centered dialog that blocks the page.",
+      "exports": [
+        "Modal"
+      ]
+    },
+    {
+      "name": "model-selector",
+      "title": "ModelSelector",
+      "category": "AI",
+      "description": "Picker for choosing an AI model.",
+      "exports": [
+        "ModelSelector"
+      ]
+    },
+    {
+      "name": "otp-input",
+      "title": "OtpInput",
+      "category": "Inputs",
+      "description": "Segmented one-time-code entry.",
+      "exports": [
+        "OtpInput"
+      ]
+    },
+    {
+      "name": "pagination",
+      "title": "Pagination",
+      "category": "Navigation",
+      "description": "Page switcher with previous/next.",
+      "exports": [
+        "Pagination"
+      ]
+    },
+    {
+      "name": "pie-chart",
+      "title": "PieChart",
+      "category": "Charts",
+      "description": "A circular chart with proportional slices and a legend showing values and percentages.",
+      "exports": [
+        "PieChart"
+      ]
+    },
+    {
+      "name": "popover",
+      "title": "Popover",
+      "category": "Overlays",
+      "description": "Non-modal panel anchored to a trigger.",
+      "exports": [
+        "Popover"
+      ]
+    },
+    {
+      "name": "progress",
+      "title": "Progress",
+      "category": "Feedback",
+      "description": "Determinate or indeterminate progress bar.",
+      "exports": [
+        "Progress"
+      ]
+    },
+    {
+      "name": "prompt-input",
+      "title": "PromptInput",
+      "category": "AI",
+      "description": "Auto-growing prompt box with send/stop.",
+      "exports": [
+        "PromptInput"
+      ]
+    },
+    {
+      "name": "prompt-suggestions",
+      "title": "PromptSuggestions",
+      "category": "AI",
+      "description": "Starter prompts shown before a conversation.",
+      "exports": [
+        "PromptSuggestions"
+      ]
+    },
+    {
+      "name": "radio",
+      "title": "Radio",
+      "category": "Inputs",
+      "description": "Single choice from a small set.",
+      "exports": [
+        "Radio"
+      ]
+    },
+    {
+      "name": "search-field",
+      "title": "SearchField",
+      "category": "Inputs",
+      "description": "Search field with an icon and a clear button.",
+      "exports": [
+        "SearchField"
+      ]
+    },
+    {
+      "name": "sidebar",
+      "title": "Sidebar",
+      "category": "Navigation",
+      "description": "Collapsible app navigation with sections and items.",
+      "exports": [
+        "Sidebar",
+        "SidebarSection",
+        "SidebarItem"
+      ]
+    },
+    {
+      "name": "skeleton",
+      "title": "Skeleton",
+      "category": "Feedback",
+      "description": "Placeholder shape while content loads.",
+      "exports": [
+        "Skeleton"
+      ]
+    },
+    {
+      "name": "slider",
+      "title": "Slider",
+      "category": "Inputs",
+      "description": "Single-thumb range control.",
+      "exports": [
+        "Slider"
+      ]
+    },
+    {
+      "name": "spinner",
+      "title": "Spinner",
+      "category": "Feedback",
+      "description": "Indeterminate loading indicator.",
+      "exports": [
+        "Spinner"
+      ]
+    },
+    {
+      "name": "stepper",
+      "title": "Stepper",
+      "category": "Inputs",
+      "description": "Numeric input with plus and minus buttons.",
+      "exports": [
+        "Stepper"
+      ]
+    },
+    {
+      "name": "switch",
+      "title": "Switch",
+      "category": "Inputs",
+      "description": "Immediate on/off toggle.",
+      "exports": [
+        "Switch"
+      ]
+    },
+    {
+      "name": "table",
+      "title": "Table",
+      "category": "Data display",
+      "description": "Composable table with header, body, rows, columns, cells.",
+      "exports": [
+        "Table",
+        "TableColumn",
+        "TableCell",
+        "TableRow",
+        "TableHeader",
+        "TableBody"
+      ]
+    },
+    {
+      "name": "tabs",
+      "title": "Tabs",
+      "category": "Navigation",
+      "description": "Underline or segmented tabs with keyboard support.",
+      "exports": [
+        "Tabs"
+      ]
+    },
+    {
+      "name": "tag-group",
+      "title": "TagGroup",
+      "category": "Inputs",
+      "description": "A row of selectable tags, single or multiple.",
+      "exports": [
+        "TagGroup"
+      ]
+    },
+    {
+      "name": "textarea",
+      "title": "Textarea",
+      "category": "Inputs",
+      "description": "Multi-line text field with the same filled shell as Input.",
+      "exports": [
+        "Textarea"
+      ]
+    },
+    {
+      "name": "thinking-steps",
+      "title": "ThinkingSteps",
+      "category": "AI",
+      "description": "Collapsible reasoning trail with a shimmering label while streaming.",
+      "exports": [
+        "ThinkingSteps"
+      ]
+    },
+    {
+      "name": "toast",
+      "title": "ToastProvider",
+      "category": "Feedback",
+      "description": "Transient notification via ToastProvider and useToast.",
+      "exports": [
+        "ToastProvider"
+      ]
+    },
+    {
+      "name": "tool-calls",
+      "title": "ToolCalls",
+      "category": "AI",
+      "description": "Badge row of tool invocations with live status.",
+      "exports": [
+        "ToolCalls"
+      ]
+    },
+    {
+      "name": "tooltip",
+      "title": "Tooltip",
+      "category": "Overlays",
+      "description": "Short hover/focus hint.",
+      "exports": [
+        "Tooltip"
+      ]
+    },
+    {
+      "name": "tree",
+      "title": "Tree",
+      "category": "Navigation",
+      "description": "Expandable folders and nested items with guides, selection, and keyboard navigation.",
+      "exports": [
+        "Tree"
+      ]
+    },
+    {
+      "name": "workflow-stepper",
+      "title": "WorkflowStepper",
+      "category": "Navigation",
+      "description": "Progress through a multi-step workflow with numbered, dot, or segmented indicators.",
+      "exports": [
+        "WorkflowStepper"
+      ]
+    }
+  ]
+}

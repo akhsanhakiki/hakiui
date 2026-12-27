@@ -1,0 +1,175 @@
+{
+  "name": "input",
+  "title": "Input",
+  "category": "Inputs",
+  "description": "Single-line field with labels, adornments and a money variant.",
+  "use": "Single-line text or monetary amounts with currency selection.",
+  "avoid": "Multi-line text; use Textarea.",
+  "a11y": "Label is associated with the control; error text is announced.",
+  "motion": "Border and ring transition on --haki-duration-fast; password toggle presses. Honors data-haki-motion.",
+  "recipes": [
+    "color",
+    "haki-press"
+  ],
+  "related": [
+    "textarea",
+    "search-field",
+    "otp-input"
+  ],
+  "import": {
+    "react": "import { Input } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/input",
+    "svelte": "import { Input } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Input",
+      "props": [
+        {
+          "name": "currencies",
+          "type": "readonly string[]",
+          "required": false,
+          "default": "[\"USD\", \"IDR\", \"EUR\", \"GBP\", \"JPY\", \"SGD\"]",
+          "description": "Currency codes to display in the money selector."
+        },
+        {
+          "name": "currency",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Selected currency code for a controlled selector."
+        },
+        {
+          "name": "currencyLabel",
+          "type": "string",
+          "required": false,
+          "default": "Currency",
+          "description": "Accessible name of the currency selector."
+        },
+        {
+          "name": "currencyName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Form field name for the selected currency."
+        },
+        {
+          "name": "defaultCurrency",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Initial currency code. Defaults to the first option."
+        },
+        {
+          "name": "description",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "endContent",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "errorMessage",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Replaces the description while invalid."
+        },
+        {
+          "name": "isInvalid",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Applies the invalid visual state without changing native form validation."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "labelPlacement",
+          "type": "\"top\" | \"left\" | \"inside\" | \"border\"",
+          "required": false,
+          "default": "top",
+          "description": ""
+        },
+        {
+          "name": "onCurrencyChange",
+          "type": "((currency: string) => void)",
+          "required": false,
+          "default": null,
+          "description": "Called with the selected currency code."
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "md",
+          "description": ""
+        },
+        {
+          "name": "startContent",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "variant",
+          "type": "\"text\" | \"money\"",
+          "required": false,
+          "default": null,
+          "description": "Formats an amount with comma grouping and adds a currency selector."
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Input.svelte",
+    "props": [
+      "variant",
+      "currencies",
+      "currency",
+      "defaultCurrency",
+      "onCurrencyChange",
+      "currencyName",
+      "currencyLabel",
+      "value",
+      "size",
+      "className",
+      "type",
+      "label",
+      "labelPlacement",
+      "description",
+      "isInvalid",
+      "errorMessage",
+      "disabled",
+      "required",
+      "id",
+      "radius"
+    ],
+    "notInReact": [
+      "value",
+      "type",
+      "disabled",
+      "required",
+      "id"
+    ]
+  }
+}

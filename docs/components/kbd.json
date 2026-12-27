@@ -1,0 +1,58 @@
+{
+  "name": "kbd",
+  "title": "Kbd",
+  "category": "Data display",
+  "description": "Keyboard shortcut hint.",
+  "use": "Menus, tooltips, docs.",
+  "avoid": "Non-keyboard text.",
+  "a11y": "Rendered as a kbd element.",
+  "motion": "Keycap depresses on :active (haki-keycap). Honors data-haki-motion.",
+  "recipes": [
+    "haki-keycap"
+  ],
+  "related": [
+    "menu",
+    "tooltip"
+  ],
+  "import": {
+    "react": "import { Kbd } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/kbd",
+    "svelte": "import { Kbd } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Kbd",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "keys",
+          "type": "string[]",
+          "required": false,
+          "default": null,
+          "description": "Keys rendered as separate caps, e.g. [\"⌘\", \"K\"]."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "required": false,
+          "default": "sm",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Kbd.svelte",
+    "props": [
+      "keys",
+      "className"
+    ],
+    "notInReact": []
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "name": "badge",
+  "title": "Badge",
+  "category": "Data display",
+  "description": "Small status or count label.",
+  "use": "Statuses, counts, tags that are not interactive.",
+  "avoid": "Clickable filters; use Chip.",
+  "a11y": "Do not rely on color alone; include text.",
+  "motion": "Color and background cross-fade on --haki-duration-base; no movement. Honors data-haki-motion.",
+  "recipes": [
+    "color"
+  ],
+  "related": [
+    "chip",
+    "alert"
+  ],
+  "import": {
+    "react": "import { Badge } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/badge",
+    "svelte": "import { Badge } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Badge",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "color",
+          "type": "BadgeColor",
+          "required": false,
+          "default": "primary",
+          "description": ""
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": "full",
+          "description": ""
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "required": false,
+          "default": "md",
+          "description": ""
+        },
+        {
+          "name": "variant",
+          "type": "BadgeVariant",
+          "required": false,
+          "default": "soft",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Badge.svelte",
+    "props": [
+      "color",
+      "variant",
+      "size",
+      "className"
+    ],
+    "notInReact": []
+  }
+}

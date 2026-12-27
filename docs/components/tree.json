@@ -1,0 +1,107 @@
+{
+  "name": "tree",
+  "title": "Tree",
+  "category": "Navigation",
+  "description": "Expandable folders and nested items with guides, selection, and keyboard navigation.",
+  "use": "Project files and nested navigation beside a workspace.",
+  "avoid": "A flat list of pages; use Sidebar.",
+  "a11y": "Tab enters the tree. Arrow keys navigate, expand, and collapse; Home and End jump to visible endpoints, typing finds a label, and Space selects. Collapsed descendants are removed from keyboard navigation.",
+  "motion": "Branches transition their height, opacity, and blur; chevrons rotate. Branch motion stops in reduced motion.",
+  "recipes": [
+    "haki-collapse"
+  ],
+  "related": [
+    "sidebar",
+    "code-block"
+  ],
+  "import": {
+    "react": "import { Tree } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/tree",
+    "svelte": "import { Tree } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Tree",
+      "props": [
+        {
+          "name": "items",
+          "type": "TreeNode[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "defaultExpandedIds",
+          "type": "readonly string[]",
+          "required": false,
+          "default": null,
+          "description": "Initially open branches. Defaults to all branches."
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "expandedIds",
+          "type": "readonly string[]",
+          "required": false,
+          "default": null,
+          "description": "Branch IDs to show when expansion is controlled by the caller."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "Tree",
+          "description": "Accessible name for the tree."
+        },
+        {
+          "name": "onChange",
+          "type": "((id: string) => void)",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onExpandedChange",
+          "type": "((ids: string[]) => void)",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Tree.svelte",
+    "props": [
+      "items",
+      "value",
+      "defaultValue",
+      "onChange",
+      "expandedIds",
+      "defaultExpandedIds",
+      "onExpandedChange",
+      "label",
+      "className"
+    ],
+    "notInReact": []
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "checkbox",
+  "title": "Checkbox",
+  "description": "Binary or multi-select choice.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [],
+  "tokens": [
+    "--ui-radius"
+  ],
+  "recipes": [
+    "haki-draw"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/checkbox.tsx",
+        "content": "import { type ReactNode } from \"react\";\nimport { getRadiusStyle, type Radius } from \"../../lib/radius\";\n\nexport const Checkbox = ({ checked, onChange, children, radius }: {\n  checked: boolean; onChange: (val: boolean) => void; children?: ReactNode; radius?: Radius;\n}) => (\n  <label className=\"haki-checkbox\">\n    <input type=\"checkbox\" checked={checked} onChange={e => onChange(e.target.checked)} />\n    <span className=\"haki-checkbox__box\" style={radius ? getRadiusStyle(radius) : undefined} aria-hidden />\n    {children && <span>{children}</span>}\n  </label>\n);\n"
+      },
+      {
+        "path": "lib/radius.ts",
+        "content": "import type { CSSProperties } from \"react\";\n\nexport type Radius = \"none\" | \"sm\" | \"md\" | \"lg\" | \"full\";\n\nexport const getRadiusStyle = (radius: Radius | undefined = undefined, role: \"control\" | \"card\" | \"panel\" | \"sm\" | \"chip\" = \"control\"): CSSProperties => {\n  if (radius === undefined) return { borderRadius: role === \"chip\" ? \"calc(var(--ui-radius) * .6)\" : `var(--haki-radius-${role})` };\n  if (radius === \"none\") return { borderRadius: 0 };\n  if (radius === \"sm\") return { borderRadius: \"calc(var(--ui-radius) * 0.5)\" };\n  if (radius === \"lg\") return { borderRadius: \"calc(var(--ui-radius) * 1.5)\" };\n  if (radius === \"full\") return { borderRadius: \"9999px\" };\n  return { borderRadius: \"var(--ui-radius)\" };\n};\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Checkbox.svelte",
+        "content": "<script lang=\"ts\">export let checked = false; export let disabled = false; export let className = \"\";</script>\n<label class={`haki-checkbox ${className}`.trim()}><input type=\"checkbox\" bind:checked {disabled} {...$$restProps} /><span class=\"haki-checkbox__box\"></span><slot /></label>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": false
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

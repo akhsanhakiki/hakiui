@@ -1,0 +1,52 @@
+{
+  "name": "tooltip",
+  "title": "Tooltip",
+  "category": "Overlays",
+  "description": "Short hover/focus hint.",
+  "use": "Icon-only controls.",
+  "avoid": "Essential information.",
+  "a11y": "Do not hide critical content in a tooltip.",
+  "motion": "Opens after 300ms, then instantly for neighbours (warm window); slides 4px from its side and scales from --haki-scale-enter (haki-tip); exits faster. Honors data-haki-motion.",
+  "recipes": [
+    "haki-tip"
+  ],
+  "related": [
+    "kbd"
+  ],
+  "import": {
+    "react": "import { Tooltip } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/tooltip",
+    "svelte": "import { Tooltip } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Tooltip",
+      "props": [
+        {
+          "name": "content",
+          "type": "ReactNode",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "position",
+          "type": "\"top\" | \"bottom\" | \"left\" | \"right\"",
+          "required": false,
+          "default": "top",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Tooltip.svelte",
+    "props": [
+      "className",
+      "as"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

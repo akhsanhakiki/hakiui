@@ -1,0 +1,33 @@
+{
+  "name": "divider",
+  "title": "Divider",
+  "description": "Hairline rule, with an optional centered label.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [],
+  "tokens": [],
+  "recipes": [],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/divider.tsx",
+        "content": "import type { ReactNode } from \"react\";\n\nexport interface DividerProps {\n  orientation?: \"horizontal\" | \"vertical\";\n  children?: ReactNode;\n  className?: string;\n}\n\n/** A hairline rule, with an optional label centered in the gap. */\nexport const Divider = ({ orientation = \"horizontal\", children, className = \"\" }: DividerProps) => (\n  <div\n    role=\"separator\"\n    aria-orientation={orientation}\n    className={`haki-divider ${orientation === \"vertical\" ? \"haki-divider--vertical\" : \"\"} ${className}`.trim()}\n  >\n    {children}\n  </div>\n);\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Divider.svelte",
+        "content": "<script lang=\"ts\">\n  export let orientation: \"horizontal\" | \"vertical\" = \"horizontal\";\n  export let className = \"\";\n</script>\n\n<div\n  role=\"separator\"\n  aria-orientation={orientation}\n  class={`haki-divider ${orientation === \"vertical\" ? \"haki-divider--vertical\" : \"\"} ${className}`.trim()}\n  {...$$restProps}\n>\n  <slot />\n</div>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": true
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

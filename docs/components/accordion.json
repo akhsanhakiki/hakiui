@@ -1,0 +1,58 @@
+{
+  "name": "accordion",
+  "title": "Accordion",
+  "category": "Disclosure",
+  "description": "Vertically stacked sections that expand to reveal content.",
+  "use": "FAQs, settings groups, long forms split into sections.",
+  "avoid": "Content users must see at once; use Tabs for peer views.",
+  "a11y": "Trigger is a native button with aria-expanded; chevron is decorative.",
+  "motion": "Panel height collapses with haki-collapse (grid rows, --haki-duration-base, ease-out); chevron rotates; closed panels are inert. Honors data-haki-motion.",
+  "recipes": [
+    "haki-collapse"
+  ],
+  "related": [
+    "tabs",
+    "drawer"
+  ],
+  "import": {
+    "react": "import { Accordion, AccordionItem } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/accordion",
+    "svelte": "import { Accordion } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Accordion",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "AccordionItem",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Accordion.svelte",
+    "props": [
+      "className",
+      "as"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

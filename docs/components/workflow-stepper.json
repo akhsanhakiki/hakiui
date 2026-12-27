@@ -1,0 +1,105 @@
+{
+  "name": "workflow-stepper",
+  "title": "WorkflowStepper",
+  "category": "Navigation",
+  "description": "Progress through a multi-step workflow with numbered, dot, or segmented indicators.",
+  "use": "Onboarding, checkout, and other ordered workflows.",
+  "avoid": "Continuous progress without distinct steps. Use Progress.",
+  "a11y": "Ordered list with the current step identified and optional keyboard-operable step buttons.",
+  "motion": "Connectors fill and indicators transition as the active step changes. Honors reduced motion.",
+  "recipes": [],
+  "related": [
+    "stepper",
+    "progress",
+    "tabs"
+  ],
+  "import": {
+    "react": "import { WorkflowStepper } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/workflow-stepper",
+    "svelte": "import { WorkflowStepper } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "WorkflowStepper",
+      "props": [
+        {
+          "name": "steps",
+          "type": "readonly WorkflowStep[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "activeStep",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "Zero-based current step. Pass steps.length to mark every step complete."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": "Progress",
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "defaultActiveStep",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "Initial current step when activeStep is uncontrolled."
+        },
+        {
+          "name": "interactive",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Makes steps selectable with buttons."
+        },
+        {
+          "name": "onStepChange",
+          "type": "((index: number) => void)",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "orientation",
+          "type": "\"horizontal\" | \"vertical\"",
+          "required": false,
+          "default": "horizontal",
+          "description": ""
+        },
+        {
+          "name": "variant",
+          "type": "\"numbered\" | \"dots\" | \"segments\"",
+          "required": false,
+          "default": "numbered",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/WorkflowStepper.svelte",
+    "props": [
+      "steps",
+      "activeStep",
+      "defaultActiveStep",
+      "onStepChange",
+      "orientation",
+      "variant",
+      "interactive",
+      "className"
+    ],
+    "notInReact": []
+  }
+}

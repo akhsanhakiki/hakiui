@@ -1,0 +1,104 @@
+{
+  "name": "gauge",
+  "title": "Gauge",
+  "category": "Charts",
+  "description": "A segmented semicircular meter with a centered value and caption.",
+  "use": "Show a single metric within a known range.",
+  "avoid": "Comparing multiple values or showing trends over time.",
+  "a11y": "Give the meter a label that identifies the metric. The current value and range are announced to screen readers.",
+  "motion": "Static.",
+  "recipes": [],
+  "related": [
+    "bar-chart",
+    "donut-chart"
+  ],
+  "import": {
+    "react": "import { Gauge } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/gauge",
+    "svelte": "import { Gauge } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Gauge",
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "Defaults to 100."
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "Defaults to 0."
+        },
+        {
+          "name": "segments",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "Number of wedges in the arc, between 3 and 40. Defaults to 14."
+        },
+        {
+          "name": "valueFormatter",
+          "type": "((value: number) => string)",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Gauge.svelte",
+    "props": [
+      "value",
+      "min",
+      "max",
+      "segments",
+      "label",
+      "color",
+      "valueFormatter",
+      "className"
+    ],
+    "notInReact": []
+  }
+}

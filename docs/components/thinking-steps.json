@@ -1,0 +1,75 @@
+{
+  "name": "thinking-steps",
+  "title": "ThinkingSteps",
+  "category": "AI",
+  "description": "Collapsible reasoning trail with a shimmering label while streaming.",
+  "use": "Showing agent reasoning.",
+  "avoid": "Final answers.",
+  "a11y": "Disclosure button with aria-expanded.",
+  "motion": "Panel collapses (haki-collapse); each new step rises in. Honors data-haki-motion.",
+  "recipes": [
+    "haki-collapse",
+    "haki-rise"
+  ],
+  "related": [
+    "tool-calls",
+    "chat-message"
+  ],
+  "import": {
+    "react": "import { ThinkingSteps } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/thinking-steps",
+    "svelte": "import { ThinkingSteps } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "ThinkingSteps",
+      "props": [
+        {
+          "name": "steps",
+          "type": "string[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Still reasoning: shows a shimmering label and keeps the list live."
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/ThinkingSteps.svelte",
+    "props": [
+      "className",
+      "as"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

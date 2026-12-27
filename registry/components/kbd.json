@@ -1,0 +1,39 @@
+{
+  "name": "kbd",
+  "title": "Kbd",
+  "description": "Keyboard shortcut hint.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [],
+  "tokens": [
+    "--input",
+    "--text",
+    "--ui-font"
+  ],
+  "recipes": [
+    "haki-keycap"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/kbd.tsx",
+        "content": "import { type ReactNode } from \"react\";\n\nexport interface KbdProps {\n  /** Keys rendered as separate caps, e.g. [\"⌘\", \"K\"]. */\n  keys?: string[];\n  children?: ReactNode;\n  size?: \"sm\" | \"md\";\n  className?: string;\n}\n\n/** A keyboard shortcut: one cap per key, in the UI mono stack. */\nexport const Kbd = ({ keys, children, size = \"sm\", className = \"\" }: KbdProps) => {\n  const caps = keys ?? (children !== undefined ? [children] : []);\n  const cap = size === \"sm\" ? \"min-w-4 px-1 text-[10px] leading-4\" : \"min-w-5 px-1.5 text-[11px] leading-5\";\n  return (\n    <span className={`inline-flex items-center gap-0.5 ${className}`} aria-label={keys?.join(\" \")}>\n      {caps.map((k, i) => (\n        <kbd\n          key={i}\n          className={`haki-shortcut-cap haki-keycap inline-flex items-center justify-center rounded font-medium tabular-nums ${cap}`}\n          style={{\n            fontFamily: \"var(--ui-font)\",\n            color: \"var(--text-muted)\",\n            backgroundColor: \"var(--input)\",\n            border: \"none\",\n            boxShadow: \"none\",\n          }}\n        >\n          {k}\n        </kbd>\n      ))}\n    </span>\n  );\n};\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Kbd.svelte",
+        "content": "<script lang=\"ts\">export let keys: string[] = []; export let className = \"\";</script><span class={`haki-kbd ${className}`.trim()} {...$$restProps}>{#if keys.length}{#each keys as key}<kbd>{key}</kbd>{/each}{:else}<slot />{/if}</span>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": false
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

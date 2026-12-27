@@ -1,0 +1,55 @@
+{
+  "name": "chip",
+  "title": "Chip",
+  "description": "Compact, optionally removable or clickable token.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [
+    "lucide-react"
+  ],
+  "tokens": [
+    "--bg",
+    "--border",
+    "--hover",
+    "--text",
+    "--ui-font",
+    "--ui-primary",
+    "--ui-radius"
+  ],
+  "recipes": [
+    "haki-press",
+    "haki-collapse-x",
+    "haki-pop"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/chip.tsx",
+        "content": "import React, { useRef, useState, type ReactNode } from \"react\";\nimport { Check, X } from \"lucide-react\";\nimport { motionFallbackMs } from \"../../lib/motion\";\nimport { getRadiusStyle, type Radius } from \"../../lib/radius\";\n\nexport interface ChipProps {\n  children: ReactNode;\n  /** Renders as a button when set. */\n  onClick?: () => void;\n  /** Shows a remove affordance and renders it as a second button. */\n  onRemove?: () => void;\n  selected?: boolean;\n  disabled?: boolean;\n  size?: \"sm\" | \"md\";\n  color?: \"primary\" | \"neutral\";\n  icon?: ReactNode;\n  radius?: Radius;\n  className?: string;\n}\n\n/**\n * An interactive tag: a suggestion, a filter, a selected option. Unlike\n * Badge it is meant to be clicked, so it has hover, selected and disabled\n * states and an optional remove button.\n */\nexport const Chip = ({\n  children,\n  onClick,\n  onRemove,\n  selected = false,\n  disabled = false,\n  size = \"md\",\n  color = \"neutral\",\n  icon,\n  radius,\n  className = \"\",\n}: ChipProps) => {\n  const ref = useRef<HTMLSpanElement>(null);\n  const [leaving, setLeaving] = useState(false);\n  const remove = () => {\n    if (!onRemove || leaving) return;\n    setLeaving(true);\n    window.setTimeout(onRemove, motionFallbackMs(ref.current));\n  };\n  const accent = color === \"primary\" || selected;\n  const base = accent ? \"var(--ui-primary)\" : \"var(--text)\";\n  const shell: React.CSSProperties = {\n    ...getRadiusStyle(radius, \"chip\"),\n    fontFamily: \"var(--ui-font)\",\n    color: accent ? \"var(--haki-accent-ink)\" : \"var(--text)\",\n    backgroundColor: selected\n      ? `color-mix(in srgb, ${base} 12%, transparent)`\n      : \"var(--bg-soft)\",\n    border: `1px solid ${selected ? `color-mix(in srgb, ${base} 45%, transparent)` : \"var(--border)\"}`,\n  };\n  const sizing = size === \"sm\" ? \"h-6 px-1.5 text-xs gap-1\" : \"h-7 px-1.5 text-sm gap-1.5\";\n  const Tag = onClick ? \"button\" : \"span\";\n  return (\n    <span\n      ref={ref}\n      data-state={leaving ? \"closed\" : \"open\"}\n      className={`haki-chip-surface inline-flex items-center overflow-hidden transition-[background-color,border-color,color] duration-(--haki-duration-base) ease-(--haki-ease-standard) ${leaving ? \"haki-pop\" : \"\"} ${className}`}\n      style={shell}\n    >\n      <Tag\n        type={onClick ? \"button\" : undefined}\n        onClick={onClick}\n        disabled={onClick ? disabled : undefined}\n        aria-pressed={onClick && selected ? true : undefined}\n        className={`inline-flex items-center font-medium transition-[background-color,transform] duration-(--haki-duration-fast) ${onClick ? \"haki-press\" : \"\"} ${sizing} ${onClick ? \"cursor-pointer hover:bg-(--hover) disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-primary)/35\" : \"\"}`}\n      >\n        {onClick && !icon && (\n          <span className={`haki-collapse-x transition-[margin] duration-(--haki-duration-base) ease-(--haki-ease-out) ${selected ? \"\" : size === \"sm\" ? \"-mr-1\" : \"-mr-1.5\"}`} data-state={selected ? \"open\" : \"closed\"} aria-hidden>\n            <span><Check size={size === \"sm\" ? 11 : 12} strokeWidth={2.5} /></span>\n          </span>\n        )}\n        {icon && <span className=\"shrink-0\">{icon}</span>}\n        {children}\n      </Tag>\n      {onRemove && (\n        <button\n          type=\"button\"\n          onClick={remove}\n          disabled={disabled}\n          aria-label=\"Remove\"\n          className=\"flex h-full items-center border-l border-(--border) px-1.5 text-(--text-muted) transition-colors duration-(--haki-duration-fast) hover:bg-(--hover) hover:text-(--text) disabled:opacity-50\"\n        >\n          <X size={size === \"sm\" ? 11 : 12} />\n        </button>\n      )}\n    </span>\n  );\n};\n"
+      },
+      {
+        "path": "lib/radius.ts",
+        "content": "import type { CSSProperties } from \"react\";\n\nexport type Radius = \"none\" | \"sm\" | \"md\" | \"lg\" | \"full\";\n\nexport const getRadiusStyle = (radius: Radius | undefined = undefined, role: \"control\" | \"card\" | \"panel\" | \"sm\" | \"chip\" = \"control\"): CSSProperties => {\n  if (radius === undefined) return { borderRadius: role === \"chip\" ? \"calc(var(--ui-radius) * .6)\" : `var(--haki-radius-${role})` };\n  if (radius === \"none\") return { borderRadius: 0 };\n  if (radius === \"sm\") return { borderRadius: \"calc(var(--ui-radius) * 0.5)\" };\n  if (radius === \"lg\") return { borderRadius: \"calc(var(--ui-radius) * 1.5)\" };\n  if (radius === \"full\") return { borderRadius: \"9999px\" };\n  return { borderRadius: \"var(--ui-radius)\" };\n};\n"
+      },
+      {
+        "path": "lib/motion.ts",
+        "content": "/**\n * Safety timeout for \"unmount after exit transition\" logic. Reads the\n * element's actual (token-scaled) transition duration so a slow\n * `motionSpeed` never cuts an exit short, and `motion: \"none\"` unmounts\n * immediately.\n */\nexport function transitionFallbackMs(el: Element | null, padding = 80): number {\n  if (!el || typeof getComputedStyle === \"undefined\") return 300;\n  const { transitionDuration, transitionDelay } = getComputedStyle(el);\n  const max = (value: string) =>\n    Math.max(\n      0,\n      ...value.split(\",\").map((v) => {\n        const n = parseFloat(v);\n        return Number.isNaN(n) ? 0 : v.trim().endsWith(\"ms\") ? n : n * 1000;\n      }),\n    );\n  return max(transitionDuration) + max(transitionDelay) + padding;\n}\n\n/**\n * Like transitionFallbackMs, but also counts CSS animations, which the\n * recipe classes (.haki-pop, .haki-panel, .haki-rise…) use for exits.\n */\nexport function motionFallbackMs(el: Element | null, padding = 40): number {\n  if (!el || typeof getComputedStyle === \"undefined\") return 200;\n  const cs = getComputedStyle(el);\n  const max = (value: string) =>\n    Math.max(\n      0,\n      ...value.split(\",\").map((v) => {\n        const n = parseFloat(v);\n        return Number.isNaN(n) ? 0 : v.trim().endsWith(\"ms\") ? n : n * 1000;\n      }),\n    );\n  return (\n    Math.max(\n      max(cs.transitionDuration) + max(cs.transitionDelay),\n      max(cs.animationDuration) + max(cs.animationDelay),\n    ) + padding\n  );\n}\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Chip.svelte",
+        "content": "<script lang=\"ts\">export let selected = false; export let color: \"primary\" | \"neutral\" = \"neutral\"; export let size: \"sm\" | \"md\" = \"md\"; export let className = \"\"; export let type: \"button\" | \"submit\" | \"reset\" = \"button\";</script><button {type} class={`haki-chip ${selected || color === \"primary\" ? \"haki-chip--primary\" : \"\"} ${size === \"sm\" ? \"haki-chip--sm\" : \"\"} ${className}`.trim()} aria-pressed={selected} {...$$restProps}><slot /></button>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": false
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

@@ -1,0 +1,41 @@
+{
+  "name": "agent-thinking",
+  "title": "AgentThinking",
+  "description": "A compact agent status with four indicators, a shimmer label, and an optional elapsed timer.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [],
+  "tokens": [],
+  "recipes": [],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/agent-thinking.tsx",
+        "content": "import { useEffect, useState, type CSSProperties } from \"react\";\nimport { agentTime, infinityPath, spinOrder, startAgentClock, waveOrder, type AgentThinkingOptions } from \"../../lib/agent-thinking\";\n\nexport type { AgentThinkingVariant } from \"../../lib/agent-thinking\";\n\nexport interface AgentThinkingProps extends AgentThinkingOptions {\n  className?: string;\n}\n\nfunction AgentElapsed({ active, elapsedSeconds }: Pick<AgentThinkingProps, \"active\" | \"elapsedSeconds\">) {\n  const [elapsed, setElapsed] = useState(0);\n  const shouldTime = active && elapsedSeconds === undefined;\n  useEffect(() => {\n    if (shouldTime) return startAgentClock(setElapsed);\n  }, [shouldTime]);\n  return <span className=\"haki-agent-thinking__time\" aria-hidden=\"true\">{agentTime(elapsedSeconds ?? elapsed)}</span>;\n}\n\nexport function AgentThinking({\n  variant = \"wave\", label = \"Thinking\", active = true, showTimer = true, elapsedSeconds,\n  shimmer = true, tone = variant === \"stars\" ? \"subtle\" : \"neutral\", className = \"\",\n}: AgentThinkingProps) {\n  const dots = variant === \"spin\" ? spinOrder : variant === \"stars\" ? [0, 1, 2, 3, 4] : waveOrder;\n\n  return (\n    <span className={`haki-agent-thinking ${className}`.trim()} data-variant={variant} data-tone={tone} data-active={active}>\n      {variant === \"infinity\" ? (\n        <svg className=\"haki-agent-thinking__orbit\" viewBox=\"0 0 18 12\" aria-hidden=\"true\">\n          <path d={infinityPath} />\n          <path className=\"haki-agent-thinking__comet\" d={infinityPath} pathLength={1} />\n        </svg>\n      ) : (\n        <span className=\"haki-agent-thinking__dots\" aria-hidden=\"true\">\n          {dots.map((phase, index) => (\n            <span key={index} className=\"haki-agent-thinking__dot\" data-static={phase < 0 || undefined}\n              style={{ \"--i\": phase } as CSSProperties} />\n          ))}\n        </span>\n      )}\n      <span className=\"haki-agent-thinking__label\" data-shimmer={shimmer} role=\"status\">{label}</span>\n      {showTimer && <AgentElapsed active={active} elapsedSeconds={elapsedSeconds} />}\n    </span>\n  );\n}\n"
+      },
+      {
+        "path": "lib/agent-thinking.ts",
+        "content": "export type AgentThinkingVariant = \"wave\" | \"spin\" | \"stars\" | \"infinity\";\n\nexport interface AgentThinkingOptions {\n  variant?: AgentThinkingVariant;\n  label?: string;\n  /** Set false to freeze the indicator and its internal clock. */\n  active?: boolean;\n  showTimer?: boolean;\n  /** Override the internal clock with elapsed seconds from your request. */\n  elapsedSeconds?: number;\n  shimmer?: boolean;\n  tone?: \"neutral\" | \"subtle\" | \"accent\";\n}\n\nexport const waveOrder = [0, 1, 2, 1, 2, 3, 2, 3, 4];\nexport const spinOrder = [0, 1, 2, 7, -1, 3, 6, 5, 4];\nexport const infinityPath = \"M8 4.5C5.5 1 2 2 2 6s3.5 5 6 1.5l2-3C12.5 1 16 2 16 6s-3.5 5-6 1.5Z\";\n\nexport function startAgentClock(update: (seconds: number) => void) {\n  const start = performance.now();\n  update(0);\n  const id = setInterval(() => update((performance.now() - start) / 1000), 100);\n  return () => clearInterval(id);\n}\n\nexport function agentTime(seconds: number) {\n  return (Number.isFinite(seconds) ? Math.max(0, seconds) : 0).toFixed(1) + \"s\";\n}\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/AgentThinking.svelte",
+        "content": "<script lang=\"ts\">\n  import { onDestroy, onMount } from \"svelte\";\n  import { agentTime, infinityPath, spinOrder, startAgentClock, waveOrder, type AgentThinkingOptions } from \"../lib/agent-thinking\";\n\n  export let variant: NonNullable<AgentThinkingOptions[\"variant\"]> = \"wave\";\n  export let label = \"Thinking\";\n  export let active = true;\n  export let showTimer = true;\n  export let elapsedSeconds: number | undefined = undefined;\n  export let shimmer = true;\n  export let tone: AgentThinkingOptions[\"tone\"] = undefined;\n  export let className = \"\";\n  let mounted = false;\n  let elapsed = 0;\n  let stop: (() => void) | undefined;\n  onMount(() => { mounted = true; });\n  onDestroy(() => stop?.());\n\n  function syncClock(enabled: boolean) {\n    stop?.();\n    stop = enabled ? startAgentClock((seconds) => { elapsed = seconds; }) : undefined;\n  }\n  $: syncClock(mounted && active && showTimer && elapsedSeconds === undefined);\n  $: dots = variant === \"spin\" ? spinOrder : variant === \"stars\" ? [0, 1, 2, 3, 4] : waveOrder;\n</script>\n\n<span class={`haki-agent-thinking ${className}`.trim()} data-variant={variant}\n  data-tone={tone ?? (variant === \"stars\" ? \"subtle\" : \"neutral\")} data-active={active}>\n  {#if variant === \"infinity\"}\n    <svg class=\"haki-agent-thinking__orbit\" viewBox=\"0 0 18 12\" aria-hidden=\"true\">\n      <path d={infinityPath} />\n      <path class=\"haki-agent-thinking__comet\" d={infinityPath} pathLength=\"1\" />\n    </svg>\n  {:else}\n    <span class=\"haki-agent-thinking__dots\" aria-hidden=\"true\">\n      {#each dots as phase}\n        <span class=\"haki-agent-thinking__dot\" data-static={phase < 0 ? \"\" : undefined} style:--i={phase}></span>\n      {/each}\n    </span>\n  {/if}\n  <span class=\"haki-agent-thinking__label\" data-shimmer={shimmer} role=\"status\">{label}</span>\n  {#if showTimer}<span class=\"haki-agent-thinking__time\" aria-hidden=\"true\">{agentTime(elapsedSeconds ?? elapsed)}</span>{/if}\n</span>\n"
+      },
+      {
+        "path": "lib/agent-thinking.ts",
+        "content": "export type AgentThinkingVariant = \"wave\" | \"spin\" | \"stars\" | \"infinity\";\n\nexport interface AgentThinkingOptions {\n  variant?: AgentThinkingVariant;\n  label?: string;\n  /** Set false to freeze the indicator and its internal clock. */\n  active?: boolean;\n  showTimer?: boolean;\n  /** Override the internal clock with elapsed seconds from your request. */\n  elapsedSeconds?: number;\n  shimmer?: boolean;\n  tone?: \"neutral\" | \"subtle\" | \"accent\";\n}\n\nexport const waveOrder = [0, 1, 2, 1, 2, 3, 2, 3, 4];\nexport const spinOrder = [0, 1, 2, 7, -1, 3, 6, 5, 4];\nexport const infinityPath = \"M8 4.5C5.5 1 2 2 2 6s3.5 5 6 1.5l2-3C12.5 1 16 2 16 6s-3.5 5-6 1.5Z\";\n\nexport function startAgentClock(update: (seconds: number) => void) {\n  const start = performance.now();\n  update(0);\n  const id = setInterval(() => update((performance.now() - start) / 1000), 100);\n  return () => clearInterval(id);\n}\n\nexport function agentTime(seconds: number) {\n  return (Number.isFinite(seconds) ? Math.max(0, seconds) : 0).toFixed(1) + \"s\";\n}\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": true
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

@@ -1,0 +1,76 @@
+{
+  "name": "menu",
+  "title": "Menu",
+  "category": "Overlays",
+  "description": "Action menu opened from a trigger, with headings and separators.",
+  "use": "Row actions, overflow actions.",
+  "avoid": "Form selection; use Dropdown.",
+  "a11y": "menu/menuitem roles, arrow-key navigation.",
+  "motion": "Panel pops from its side (data-side) and items stagger; exit uses --haki-duration-exit with ease-in. Honors data-haki-motion.",
+  "recipes": [
+    "haki-pop",
+    "haki-stagger"
+  ],
+  "related": [
+    "dropdown",
+    "kbd"
+  ],
+  "import": {
+    "react": "import { Menu } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/menu",
+    "svelte": "import { Menu } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Menu",
+      "props": [
+        {
+          "name": "items",
+          "type": "MenuItem[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "trigger",
+          "type": "(props: { ref: Ref<HTMLButtonElement>; onClick: () => void; \"aria-haspopup\": \"menu\"; \"aria-expanded\": boolean; \"aria-controls\": string; }) => ReactNode",
+          "required": true,
+          "default": null,
+          "description": "Renders the trigger; spread `props` onto a button-like element."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "placement",
+          "type": "\"bottom\" | \"above\" | \"left\" | \"right\" | \"bottom-start\" | \"bottom-end\" | \"top-start\" | \"top-end\"",
+          "required": false,
+          "default": "bottom-end",
+          "description": "`bottom` and `above` stack on the trigger. `left` and `right` sit beside it."
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Menu.svelte",
+    "props": [
+      "className",
+      "as",
+      "placement"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

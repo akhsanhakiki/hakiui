@@ -1,0 +1,125 @@
+{
+  "name": "slider",
+  "title": "Slider",
+  "category": "Inputs",
+  "description": "Single-thumb range control.",
+  "use": "Continuous values like volume.",
+  "avoid": "Precise numeric entry; use Stepper.",
+  "a11y": "Native range input with label and value.",
+  "motion": "Thumb grows while dragging; value bubble pops above it (haki-pop). Honors data-haki-motion.",
+  "recipes": [
+    "haki-pop"
+  ],
+  "related": [
+    "stepper"
+  ],
+  "import": {
+    "react": "import { Slider } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/slider",
+    "svelte": "import { Slider } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Slider",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "defaultValue",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "formatValue",
+          "type": "((value: number) => string)",
+          "required": false,
+          "default": "(v) => String(v)",
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "100",
+          "description": ""
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": ""
+        },
+        {
+          "name": "onChange",
+          "type": "((value: number) => void)",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "showValue",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Show the current value next to the label."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "required": false,
+          "default": "md",
+          "description": ""
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Slider.svelte",
+    "props": [
+      "value",
+      "min",
+      "max",
+      "step",
+      "label",
+      "showValue",
+      "className"
+    ],
+    "notInReact": []
+  }
+}

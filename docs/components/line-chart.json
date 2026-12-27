@@ -1,0 +1,111 @@
+{
+  "name": "line-chart",
+  "title": "LineChart",
+  "category": "Charts",
+  "description": "Line or area chart using the --chart-1..8 palette.",
+  "use": "Trends over time.",
+  "avoid": "Few categories without order; use BarChart.",
+  "a11y": "Pass aria-label; dots carry value titles.",
+  "motion": "Line draws left to right (haki-stroke-in, pathLength=1); area and dots fade in; tooltip pops. Honors data-haki-motion.",
+  "recipes": [
+    "haki-stroke-in",
+    "haki-fade",
+    "haki-pop"
+  ],
+  "related": [
+    "bar-chart",
+    "table"
+  ],
+  "import": {
+    "react": "import { LineChart } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/line-chart",
+    "svelte": "import { LineChart } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "LineChart",
+      "props": [
+        {
+          "name": "data",
+          "type": "LineChartDatum[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "series",
+          "type": "ChartSeries[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "xKey",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": "Key into each row holding the x-axis label."
+        },
+        {
+          "name": "area",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Fill a soft area under each line."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "curve",
+          "type": "\"smooth\" | \"linear\"",
+          "required": false,
+          "default": "smooth",
+          "description": "\"smooth\" (default) draws a monotone curve; \"linear\" straight segments."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": "260",
+          "description": ""
+        },
+        {
+          "name": "showDots",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Always render point markers (they always appear on hover)."
+        },
+        {
+          "name": "valueFormatter",
+          "type": "((value: number) => string)",
+          "required": false,
+          "default": "(value: number): string => {\n  if (!Number.isFinite(value)) return \"–\";\n  const abs = Math.abs(value);\n  if (abs >= 1_000_000_000) return `${trimZeros(value / 1_000_000_000)}B`;\n  if (abs >= 1_000_000) return `${trimZeros(value / 1_000_000)}M`;\n  if (abs >= 10_000) return `${trimZeros(value / 1_000)}K`;\n  return value.toLocaleString();\n}",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/LineChart.svelte",
+    "props": [
+      "className",
+      "as"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

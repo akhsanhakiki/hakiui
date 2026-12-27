@@ -1,0 +1,99 @@
+{
+  "name": "chat-message",
+  "title": "ChatMessage",
+  "category": "AI",
+  "description": "Message bubble for user or assistant turns, with streaming caret.",
+  "use": "Chat transcripts.",
+  "avoid": "Generic cards.",
+  "a11y": "Streaming caret is decorative and stops under reduced motion.",
+  "motion": "Message rises in (haki-rise); assistant blocks stagger; streaming caret blinks (haki-caret, off under reduced/none). Honors data-haki-motion.",
+  "recipes": [
+    "haki-rise",
+    "haki-stagger",
+    "haki-caret"
+  ],
+  "related": [
+    "prompt-input",
+    "thinking-steps",
+    "tool-calls"
+  ],
+  "import": {
+    "react": "import { ChatMessage } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/chat-message",
+    "svelte": "import { ChatMessage } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "ChatMessage",
+      "props": [
+        {
+          "name": "role",
+          "type": "\"user\" | \"assistant\"",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Row of small buttons under the message (copy, retry, feedback…)."
+        },
+        {
+          "name": "avatar",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Sender mark: an Avatar, a brand icon, or nothing."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Shows a blinking caret at the end while the answer streams."
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/ChatMessage.svelte",
+    "props": [
+      "role",
+      "className",
+      "as"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

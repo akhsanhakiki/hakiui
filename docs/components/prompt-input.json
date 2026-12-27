@@ -1,0 +1,160 @@
+{
+  "name": "prompt-input",
+  "title": "PromptInput",
+  "category": "AI",
+  "description": "Auto-growing prompt box with send/stop.",
+  "use": "Chat and agent surfaces.",
+  "avoid": "Single-line fields; use Input.",
+  "a11y": "Textarea labelled; send button disabled when empty.",
+  "motion": "Send and Stop swap in place (haki-swap, scale + blur); buttons press. Honors data-haki-motion.",
+  "recipes": [
+    "haki-swap",
+    "haki-press"
+  ],
+  "related": [
+    "chat-message",
+    "model-selector",
+    "prompt-suggestions"
+  ],
+  "import": {
+    "react": "import { PromptInput } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/prompt-input",
+    "svelte": "import { PromptInput } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "PromptInput",
+      "props": [
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onSubmit",
+          "type": "(value: string) => void",
+          "required": true,
+          "default": null,
+          "description": "Called with the trimmed draft on Enter or the send button."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": "Message",
+          "description": ""
+        },
+        {
+          "name": "attachments",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Files or context chips shown above the draft."
+        },
+        {
+          "name": "autoFocus",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "hint",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Hint under the box, e.g. \"Enter to send · Shift+Enter for a new line\"."
+        },
+        {
+          "name": "layout",
+          "type": "\"stacked\" | \"compact\"",
+          "required": false,
+          "default": "stacked",
+          "description": "Place the draft and controls on one row."
+        },
+        {
+          "name": "leading",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Toolbar slots on the bottom row: model picker, attach, etc."
+        },
+        {
+          "name": "maxRows",
+          "type": "number",
+          "required": false,
+          "default": "8",
+          "description": "Grows with content up to this many rows, then scrolls."
+        },
+        {
+          "name": "onStop",
+          "type": "(() => void)",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "default": "Ask anything…",
+          "description": ""
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "While a response streams the send button becomes a stop button."
+        },
+        {
+          "name": "trailing",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/PromptInput.svelte",
+    "props": [
+      "className",
+      "as"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

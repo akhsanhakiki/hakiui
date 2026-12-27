@@ -1,0 +1,55 @@
+{
+  "name": "radio",
+  "title": "Radio",
+  "category": "Inputs",
+  "description": "Single choice from a small set.",
+  "use": "Mutually exclusive options.",
+  "avoid": "Long lists; use Dropdown.",
+  "a11y": "Real input is visually hidden but focusable; focus ring on the dot.",
+  "motion": "Inner dot scales in with --haki-ease-standard. Honors data-haki-motion.",
+  "recipes": [
+    "haki-dot",
+    "haki-press"
+  ],
+  "related": [
+    "checkbox",
+    "switch"
+  ],
+  "import": {
+    "react": "import { Radio } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/radio",
+    "svelte": "import { Radio } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Radio",
+      "props": [
+        {
+          "name": "checked",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onChange",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Radio.svelte",
+    "props": [
+      "checked",
+      "disabled",
+      "className"
+    ],
+    "notInReact": [
+      "disabled"
+    ]
+  }
+}

@@ -1,0 +1,229 @@
+{
+  "$comment": "Editorial source for the per-style agent skills (ai/styles/<id>/SKILL.md) and ai/THEMES.md. Token values come from src/lib/styles.ts; research and sources are in docs/themes/RESEARCH.md. `allow` lists the surface treatments (ids in `treatments`) that are legitimate in a style and `limits` its hard rules, for design checkers. Regenerate with `npm run build && npm run llms`.",
+  "treatments": {
+    "flat-fill": "A solid, single-colour surface or control fill.",
+    "hairline": "A thin 1px border or rule.",
+    "drop-shadow": "A soft, blurred shadow under an element.",
+    "backdrop-blur": "A translucent fill that blurs what is behind it.",
+    "specular-rim": "Bright inset light around the whole edge of a translucent shape.",
+    "inner-highlight": "An inset top or side highlight.",
+    "inner-shadow": "An inset shade that dents or presses a shape.",
+    "tinted-shadow": "A drop shadow coloured by the primary colour.",
+    "dual-shadow": "A paired light and dark shadow that extrudes a shape from the page.",
+    "hard-offset-shadow": "A solid shadow with offset and no blur.",
+    "thick-outline": "A border of 1.5px or more in the ink colour.",
+    "gradient-surface": "A gradient fill on a surface or control.",
+    "gradient-border": "A border painted with a gradient.",
+    "mesh-backdrop": "Soft colour blobs behind the page.",
+    "pattern-backdrop": "A repeating dot grid or scanline page background.",
+    "glow": "A coloured glow around an element or its text.",
+    "emboss": "A one-pixel text shadow that stamps a label in or out.",
+    "svg-refraction": "Opt-in SVG displacement behind a floating element (Chromium only)."
+  },
+  "styles": {
+    "default": {
+      "allow": ["flat-fill", "hairline", "drop-shadow"],
+      "limits": {"maxPrimaryActionsPerView": 1},
+      "triggers": ["default", "flat", "minimal", "clean", "neutral"],
+      "summary": "HakiUI's base look: flat surfaces, hairline borders, small soft shadows, Inter. Every other style falls back to it under reduced transparency or high contrast.",
+      "use": ["Product UI, admin tools and dashboards that should feel calm and dense.", "Any screen where content, not chrome, is the focus."],
+      "avoid": ["Marketing pages that need a strong visual signature: pick a style instead."],
+      "composition": [
+        "Elevation comes from --haki-shadow-card and --haki-shadow-menu; do not add extra shadows.",
+        "Use one primary action per view; secondary and ghost buttons for the rest."
+      ],
+      "fonts": "Inter (the --ui-font default).",
+      "a11y": ["Default neutrals keep --text-muted at AA on --surface in both modes."],
+      "knobs": []
+    },
+    "glass": {
+      "allow": ["backdrop-blur", "hairline", "inner-highlight", "drop-shadow", "mesh-backdrop", "flat-fill"],
+      "limits": {"maxStackedBlurLayers": 2, "minSurfaceOpacity": 0.45, "primaryButtonSolid": true, "needsBackdrop": true},
+      "triggers": ["glassmorphism", "glass", "frosted glass", "frosted", "translucent", "blur panels", "acrylic"],
+      "summary": "Frosted, translucent panels that blur a colourful backdrop. White hairline edges and a top highlight make each panel read as a sheet of glass.",
+      "use": ["Marketing pages, hero sections, dashboards over imagery or gradients.", "Floating chrome: nav bars, command menus, popovers, modals."],
+      "avoid": [
+        "Flat white or flat black pages: glass needs colour behind it or it looks like a grey box.",
+        "Long tables, feeds and lists of cards: backdrop-filter repaints what is behind each element and gets slow."
+      ],
+      "composition": [
+        "Give the page a backdrop: set the style on <html> (the body gets --haki-style-page-backdrop), or add class `haki-page-backdrop` to your app shell. Photos and gradient meshes work too.",
+        "Stack at most two glass layers (for example a card and the menu that opens from it). Nested cards inside a glass card turn their blur off automatically.",
+        "Keep text on surfaces at opacity .5 or more. The opacity knob is clamped to .45.",
+        "Primary buttons stay solid colour so the main action reads at a glance."
+      ],
+      "fonts": "Inter or SF Pro, weight 500–600.",
+      "a11y": [
+        "Contrast depends on what is behind the glass. Check text against the busiest part of the backdrop, not the average.",
+        "presets.css makes surfaces opaque under prefers-reduced-transparency, prefers-contrast: more and in browsers without backdrop-filter. Do not remove those rules.",
+        "Edges are white hairlines; under high contrast they become 1.5px solid --text."
+      ],
+      "knobs": [
+        ["blur", "number (px)", "20", "Backdrop blur. hype4 generator default."],
+        ["opacity", "0–1", ".52", "Surface fill. Clamped to at least .45 so text stays readable."],
+        ["saturation", "number (%)", "160", "Backdrop saturation. Higher makes colours behind the glass glow."],
+        ["borderOpacity", "0–1", ".5", "White edge opacity. Dark mode uses a fifth of it."],
+        ["depth", "number", "1", "Drop shadow scale. 0 removes the drop shadow."]
+      ],
+      "example": { "style": "glass", "styleOptions": { "glass": { "blur": 16, "opacity": 0.6 } } }
+    },
+    "liquid": {
+      "allow": ["backdrop-blur", "specular-rim", "inner-highlight", "hairline", "drop-shadow", "mesh-backdrop", "svg-refraction", "flat-fill"],
+      "limits": {"needsBackdrop": true, "longTextNeedsOpaqueLayer": true, "refractionOptIn": true},
+      "triggers": ["liquid glass", "apple liquid glass", "ios 26", "visionos", "refraction", "specular glass", "glass capsule"],
+      "summary": "Apple-style Liquid Glass: clearer than frosted glass, pill-shaped controls, a bright specular rim, a soft drop shadow and a springy press. Optional true refraction in Chromium.",
+      "use": ["Floating controls: tab bars, toolbars, segmented controls, FABs, media controls.", "Showcase and marketing surfaces over rich imagery."],
+      "avoid": [
+        "Dense data UI and long forms: the low blur makes text over busy backdrops hard to read.",
+        "Many refracting elements at once: the SVG displacement filter is expensive."
+      ],
+      "composition": [
+        "Controls become capsules (radius 999px). Cards and panels use 24–32px radius.",
+        "Light liquid glass has no edge line; dark liquid glass gets a white hairline rim so edges read on dark pages.",
+        "Put long text on an opaque inner layer (a Card inside the glass panel) rather than straight on the glass.",
+        "True refraction is opt-in: set styleOptions.liquid.refraction (adds data-haki-refract) or put class `haki-liquid-refract` on a floating element, and render LIQUID_GLASS_SVG once in the page. Only Chromium applies it; other browsers keep the frosted look."
+      ],
+      "fonts": "Inter or SF Pro, weight 600 for labels.",
+      "a11y": [
+        "Same transparency and contrast fallbacks as glass, applied automatically.",
+        "The spring press (scale .96 then 1.02) is removed under reduced motion."
+      ],
+      "knobs": [
+        ["material", "\"clear\" | \"tinted\"", "\"clear\"", "Tinted washes surfaces with the primary colour."],
+        ["tint", "0–1", ".3", "Surface opacity. onemorethink uses .85 on light and .62 on dark pages for content glass."],
+        ["blur", "number (px)", "8 (light), 10 (dark)", "Backdrop blur. Liquid glass is clearer than frosted glass."],
+        ["saturation", "number (%)", "180", "Backdrop saturation."],
+        ["specular", "0–1", ".75", "Strength of the specular rim and inner glow."],
+        ["refraction", "boolean", "false", "SVG displacement refraction on overlays. Chromium only."]
+      ],
+      "example": { "style": "liquid", "styleOptions": { "liquid": { "material": "tinted", "tint": 0.4 } } }
+    },
+    "clay": {
+      "allow": ["flat-fill", "tinted-shadow", "drop-shadow", "inner-shadow", "inner-highlight", "gradient-surface"],
+      "limits": {"minCardPaddingPx": 24, "noWhiteTextOnPastel": true, "cardShadowOnRows": false},
+      "triggers": ["claymorphism", "clay", "clay ui", "3d soft", "puffy", "inflated", "playful 3d"],
+      "summary": "Puffy, inflated shapes: large radius, a soft inner highlight on top, an inner shade at the bottom right and a drop shadow tinted with the primary colour.",
+      "use": ["Playful products: education, kids, games, onboarding, consumer apps.", "Feature cards and illustrations-led landing pages."],
+      "avoid": ["Dense enterprise tables and dashboards: the big shadows cost space and attention.", "Serious or regulated contexts (finance, health records) unless the brand is playful."],
+      "composition": [
+        "The tinted drop shadow is the signature. It follows --ui-primary; override it with the shadowColor knob.",
+        "Use pastel surfaces with dark text. Never put white text on pastel fills.",
+        "Give cards generous padding (24px or more) so the inner shadows do not crowd content.",
+        "Use the smaller control shadow on rows and list items, never the card shadow."
+      ],
+      "fonts": "Rounded geometric faces: Nunito, Quicksand or Baloo 2, weight 600–800. The style sets --haki-style-font-display to Nunito with fallbacks; load the font yourself.",
+      "a11y": [
+        "Surfaces have no border. Focus uses a 3px primary outline; keep it.",
+        "Under prefers-contrast: more, a 1.5px --text border is added."
+      ],
+      "knobs": [
+        ["radius", "number (px)", "26", "Card radius. Controls use .7×, panels 1.25×. hype4 roundness default."],
+        ["depth", "number", "8", "Puffiness. Scales every shadow offset. hype4 depth default."],
+        ["shadowColor", "CSS colour", "primary mixed with white (light) or black (dark)", "Colour of the drop shadow and inner shade."]
+      ],
+      "example": { "style": "clay", "accent": "violet", "styleOptions": { "clay": { "depth": 10 } } }
+    },
+    "brutal": {
+      "allow": ["flat-fill", "thick-outline", "hard-offset-shadow", "pattern-backdrop"],
+      "limits": {"maxLoudAccentsPerView": 1, "minOutlineWidthPx": 1.5},
+      "triggers": ["neo-brutalism", "neobrutalism", "brutalism", "brutalist", "neubrutalism", "bold borders", "hard shadow"],
+      "summary": "Neo-brutalism: thick ink outlines, hard offset shadows with no blur, flat saturated colour and buttons that physically press into their shadow.",
+      "use": ["Indie products, portfolios, creative tools, developer tools with personality.", "Landing pages that need to stand out; pricing and feature grids."],
+      "avoid": ["Products that need to feel quiet or premium.", "Very dense UIs: 2px outlines on every row get noisy; use borderWidth 1.5 or keep tables in default style."],
+      "composition": [
+        "Use one loud accent per view. Pair it with plenty of --surface white (or near-black in dark mode).",
+        "Buttons sink into their shadow on press (translate by the shadow offset, shadow to zero). press: \"lift\" reverses it.",
+        "Ink is --text, so dark mode flips outlines and shadows to near-white automatically.",
+        "Badges get an ink border; chart bars get a 2px ink stroke."
+      ],
+      "fonts": "Space Grotesk, Archivo Black, Lexend Mega or Public Sans, with heavy headings (700). The style sets --haki-style-font-display to Space Grotesk with fallbacks.",
+      "a11y": [
+        "High contrast by nature. Keep saturated fills light enough (HSL lightness 60% or more) for black text at 4.5:1.",
+        "Focus is a 3px accent outline, because everything else is already ink.",
+        "Under reduced motion the press translate is removed; the shadow change stays."
+      ],
+      "knobs": [
+        ["borderWidth", "number (px)", "2", "Outline width on surfaces, controls and inputs."],
+        ["shadowX", "number (px)", "4", "Hard shadow x offset on surfaces. Controls use .75×."],
+        ["shadowY", "number (px)", "4", "Hard shadow y offset on surfaces. Controls use .75×."],
+        ["radius", "number (px)", "5", "Radius for every role; panels use 1.6×. 0 for pure brutalism."],
+        ["press", "\"sink\" | \"lift\" | \"none\"", "\"sink\"", "How controls react to hover and press."]
+      ],
+      "example": { "style": "brutal", "accent": "amber", "styleOptions": { "brutal": { "radius": 0, "shadowX": 6, "shadowY": 6 } } }
+    },
+    "noir": {
+      "allow": ["flat-fill", "hairline"],
+      "limits": {"maxAccents": 1, "accentUse": "focus-ring", "shadows": false, "minBodyTextOnWhite": "#737373"},
+      "triggers": ["noir", "monochrome", "black and white", "editorial", "minimal luxury", "magazine", "ink"],
+      "summary": "Editorial monochrome: ink on paper, hairline rules, no shadows, square corners, serif display type and small uppercase tracked labels. The primary colour becomes ink.",
+      "use": ["Editorial and content sites, portfolios, luxury and fashion brands, writing tools.", "Reports and documents that should feel printed."],
+      "avoid": ["Status-heavy UIs where colour carries meaning (alerts, monitoring): noir greys out the brand colour, so keep status colours and add icons."],
+      "composition": [
+        "Elevation comes from hairlines and inverted fills, never shadows.",
+        "Primary buttons are solid ink with paper text. Ghost buttons become underlined text links.",
+        "Charts switch to a greyscale ramp; distinguish series with dashes, markers or direct labels too.",
+        "One optional accent (accent knob) is allowed, for focus rings only."
+      ],
+      "fonts": "Display: Playfair Display, Fraunces or Instrument Serif. Body: Inter or Inter Tight. Mono: JetBrains Mono. Add class `haki-display` to your own headings to use the display face.",
+      "a11y": [
+        "Strong contrast by default. Do not go lighter than #737373 for body text on white.",
+        "Never rely on grey shade alone for state; pair with icons or text."
+      ],
+      "knobs": [
+        ["serifDisplay", "boolean", "true", "Serif display type for headings. false uses --ui-font."],
+        ["radius", "number (px)", "0–6 by role", "One radius for every role."],
+        ["uppercaseLabels", "boolean", "true", "Uppercase tracked labels on buttons, tabs and table headers."],
+        ["accent", "CSS colour | \"none\"", "\"none\"", "One accent for focus rings, for example #E11D2E."]
+      ],
+      "example": { "style": "noir", "styleOptions": { "noir": { "accent": "#E11D2E" } } }
+    },
+    "soft": {
+      "allow": ["flat-fill", "hairline", "dual-shadow", "inner-shadow"],
+      "limits": {"keepSurfaceBorder": true, "primaryButtonColoured": true, "insetShadowAsOnlyStateCue": false},
+      "triggers": ["neumorphism", "soft ui", "neumorphic"],
+      "summary": "Experimental. Soft UI: surfaces extrude from the background with a paired light and dark shadow. A faint border is kept for WCAG 1.4.11.",
+      "use": ["Small decorative widgets, music players, smart-home controls."],
+      "avoid": ["Anything with many controls: boundaries are low contrast by design."],
+      "composition": ["Keep the primary button coloured, not soft.", "Never make the only state cue a pressed (inset) shadow."],
+      "fonts": "Poppins or Inter.",
+      "a11y": ["Component boundaries fail 3:1 without the border this recipe keeps. Do not remove it."],
+      "knobs": []
+    },
+    "terminal": {
+      "allow": ["flat-fill", "hairline", "glow", "pattern-backdrop"],
+      "limits": {"recommendedAccents": ["green", "amber"]},
+      "triggers": ["terminal", "crt", "retro terminal", "hacker", "console"],
+      "summary": "Experimental. Monospace type, square corners, primary-coloured outlines and, in dark mode, phosphor glow and scanlines.",
+      "use": ["Developer tools, CLIs on the web, retro and game UIs."],
+      "avoid": ["Long-form reading."],
+      "composition": ["Pair with a green or amber accent, or the Gruvbox palette."],
+      "fonts": "JetBrains Mono or IBM Plex Mono.",
+      "a11y": ["Glow and scanlines are decoration. Scanlines turn off under reduced transparency and high contrast; text glow turns off under high contrast."],
+      "knobs": []
+    },
+    "aurora": {
+      "allow": ["backdrop-blur", "gradient-surface", "gradient-border", "mesh-backdrop", "tinted-shadow", "drop-shadow"],
+      "limits": {"needsBackdrop": true, "checkButtonContrastAtLightestStop": true},
+      "triggers": ["aurora", "gradient mesh", "mesh gradient", "gradient borders"],
+      "summary": "Experimental. Gradient borders and gradient primary buttons over a colour mesh, with light glass surfaces.",
+      "use": ["AI products, launches, hero sections."],
+      "avoid": ["Data-dense screens."],
+      "composition": ["Check button text contrast at the lightest gradient stop."],
+      "fonts": "Inter, weight 600 labels.",
+      "a11y": ["Same transparency fallbacks as glass."],
+      "knobs": []
+    },
+    "skeuo": {
+      "allow": ["gradient-surface", "hairline", "inner-highlight", "inner-shadow", "drop-shadow", "emboss"],
+      "limits": {"subtleGradients": true},
+      "triggers": ["skeuomorphism", "skeuomorphic", "tactile", "embossed"],
+      "summary": "Experimental. Tactile gradients, top highlights, embossed labels and pressable controls.",
+      "use": ["Audio tools, hardware-like controls, nostalgic products."],
+      "avoid": ["Minimal or editorial brands."],
+      "composition": ["Keep gradients subtle; let shadows, not colour, carry depth."],
+      "fonts": "Inter or SF Pro.",
+      "a11y": ["Embossed text shadows turn off under prefers-contrast: more."],
+      "knobs": []
+    }
+  }
+}

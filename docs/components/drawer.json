@@ -1,0 +1,96 @@
+{
+  "name": "drawer",
+  "title": "Drawer",
+  "category": "Overlays",
+  "description": "Edge-anchored panel from left, right, top, or bottom.",
+  "use": "Secondary tasks, filters, details.",
+  "avoid": "Blocking confirmations; use Modal.",
+  "a11y": "role=\"dialog\" aria-modal; Escape and backdrop close.",
+  "motion": "Panel slides from its edge on --haki-duration-slow ease-out, leaves on --haki-duration-base ease-in; scrim fades. Reduced motion fades only. Honors data-haki-motion.",
+  "recipes": [
+    "haki-slide-panel",
+    "haki-scrim"
+  ],
+  "related": [
+    "modal",
+    "sidebar"
+  ],
+  "import": {
+    "react": "import { Drawer } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/drawer",
+    "svelte": "import { Drawer } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Drawer",
+      "props": [
+        {
+          "name": "isOpen",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "closeOnOverlayClick",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": ""
+        },
+        {
+          "name": "showCloseButton",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": ""
+        },
+        {
+          "name": "side",
+          "type": "DrawerSide",
+          "required": false,
+          "default": "left",
+          "description": "Edge the drawer slides in from. Defaults to \"left\"."
+        },
+        {
+          "name": "size",
+          "type": "string",
+          "required": false,
+          "default": "320px",
+          "description": "Panel width (left/right) or height (top/bottom). Defaults to \"320px\"."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Drawer.svelte",
+    "props": [
+      "open",
+      "className"
+    ],
+    "notInReact": [
+      "open"
+    ]
+  }
+}

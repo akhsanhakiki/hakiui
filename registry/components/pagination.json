@@ -1,0 +1,47 @@
+{
+  "name": "pagination",
+  "title": "Pagination",
+  "description": "Page switcher with previous/next.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [
+    "lucide-react"
+  ],
+  "tokens": [
+    "--hover",
+    "--text",
+    "--ui-on-primary",
+    "--ui-primary-bg"
+  ],
+  "recipes": [
+    "haki-indicator",
+    "haki-press"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/pagination.tsx",
+        "content": "import { useLayoutEffect, useRef, useState } from \"react\";\nimport { ChevronLeft, ChevronRight } from \"lucide-react\";\n\nexport type PaginationSize = \"sm\" | \"md\" | \"lg\";\n\nexport interface PaginationProps {\n  total: number;\n  page: number;\n  onChange: (page: number) => void;\n  size?: PaginationSize;\n}\n\nconst SIZE_STYLES: Record<\n  PaginationSize,\n  {\n    root: string;\n    rail: string;\n    page: string;\n    ellipsis: string;\n    indicator: string;\n    nav: string;\n    icon: number;\n  }\n> = {\n  sm: {\n    root: \"gap-1.5\",\n    rail: \"gap-0.5\",\n    page: \"h-7 w-7 text-xs\",\n    ellipsis: \"w-7 text-xs\",\n    indicator: \"h-7\",\n    nav: \"px-2 py-1 text-xs\",\n    icon: 14,\n  },\n  md: {\n    root: \"gap-2\",\n    rail: \"gap-1\",\n    page: \"h-8 w-8 text-sm\",\n    ellipsis: \"w-8 text-sm\",\n    indicator: \"h-8\",\n    nav: \"px-3 py-1.5 text-sm\",\n    icon: 16,\n  },\n  lg: {\n    root: \"gap-2.5\",\n    rail: \"gap-1.5\",\n    page: \"h-10 w-10 text-base\",\n    ellipsis: \"w-10 text-base\",\n    indicator: \"h-10\",\n    nav: \"px-3.5 py-2 text-base\",\n    icon: 18,\n  },\n};\n\nexport const Pagination = ({\n  total,\n  page,\n  onChange,\n  size = \"md\",\n}: PaginationProps) => {\n  const s = SIZE_STYLES[size];\n  const rail = useRef<HTMLDivElement>(null);\n  const [ind, setInd] = useState<{ x: number; w: number } | null>(null);\n  const root = useRef<HTMLDivElement>(null);\n  // Too narrow for one line: the numbers take their own, Previous and Next go below.\n  const [narrow, setNarrow] = useState(false);\n  useLayoutEffect(() => {\n    const el = root.current, host = el?.parentElement;\n    if (!el || !host || typeof ResizeObserver === \"undefined\") return;\n    const span = (box: Element): number => {\n      // Added up from the parts, so the answer does not change once they wrap.\n      const parts = [...box.children].filter((c) => !c.hasAttribute(\"aria-hidden\")) as HTMLElement[];\n      const gap = parseFloat(getComputedStyle(box).columnGap) || 0;\n      return parts.reduce((sum, c) => sum + (c === rail.current ? span(c) : c.offsetWidth), gap * (parts.length - 1));\n    };\n    const fit = () => {\n      const pad = getComputedStyle(host);\n      const room = host.clientWidth - (parseFloat(pad.paddingLeft) || 0) - (parseFloat(pad.paddingRight) || 0);\n      if (room > 0) setNarrow(span(el) > room + 1);\n    };\n    fit();\n    const watch = new ResizeObserver(fit);\n    watch.observe(host);\n    return () => watch.disconnect();\n  }, [page, total, size]);\n  useLayoutEffect(() => {\n    const el = rail.current?.querySelector<HTMLElement>('[aria-current=\"page\"]');\n    setInd(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);\n  }, [page, total, size, narrow]);\n\n  const getPages = () => {\n    if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);\n    if (page <= 3) return [1, 2, 3, 4, \"...\", total];\n    if (page >= total - 2)\n      return [1, \"...\", total - 3, total - 2, total - 1, total];\n    return [1, \"...\", page - 1, page, page + 1, \"...\", total];\n  };\n\n  return (\n    <div ref={root} className={`flex max-w-full flex-wrap items-center ${s.root} select-none ${narrow ? \"w-full justify-center\" : \"\"}`}>\n      <button\n        type=\"button\"\n        onClick={() => onChange(Math.max(1, page - 1))}\n        disabled={page === 1}\n        className={`haki-focus flex items-center gap-1 border-0 bg-transparent ${s.nav} text-(--text-muted) haki-press transition-[color,transform] duration-(--haki-duration-fast) hover:text-(--text) disabled:opacity-50 cursor-pointer`}\n      >\n        <ChevronLeft size={s.icon} /> Previous\n      </button>\n      <div ref={rail} className={`relative flex items-center ${s.rail} ${narrow ? \"order-first basis-full justify-center\" : \"\"}`}>\n        {ind && (\n          <span\n            aria-hidden\n            className={`haki-indicator top-0 ${s.indicator} rounded-full haki-indicator--raised`}\n            style={{ background: \"var(--ui-primary-bg)\", [\"--haki-ind-x\" as string]: `${ind.x}px`, [\"--haki-ind-w\" as string]: `${ind.w}px` }}\n          />\n        )}\n        {getPages().map((p, i) => {\n          if (p === \"...\")\n            return (\n              <span\n                key={`ellipsis-${i}`}\n                className={`flex ${s.ellipsis} items-center justify-center text-(--text-muted)`}\n              >\n                ...\n              </span>\n            );\n          const isActive = p === page;\n          return (\n            <button\n              type=\"button\"\n              key={`page-${p}`}\n              onClick={() => onChange(p as number)}\n              aria-current={isActive ? \"page\" : undefined}\n              className={`haki-focus haki-press relative flex ${s.page} items-center justify-center rounded-full cursor-pointer transition-[color,background-color,transform] duration-(--haki-duration-fast) ease-(--haki-ease-standard) ${isActive ? \"text-(--ui-on-primary,#fff)\" : \"bg-transparent text-(--text) hover:bg-(--hover)\"}`}\n            >\n              {p}\n            </button>\n          );\n        })}\n      </div>\n      <button\n        type=\"button\"\n        onClick={() => onChange(Math.min(total, page + 1))}\n        disabled={page === total}\n        className={`haki-focus flex items-center gap-1 border-0 bg-transparent ${s.nav} text-(--text-muted) haki-press transition-[color,transform] duration-(--haki-duration-fast) hover:text-(--text) disabled:opacity-50 cursor-pointer`}\n      >\n        Next <ChevronRight size={s.icon} />\n      </button>\n    </div>\n  );\n};\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Pagination.svelte",
+        "content": "<script lang=\"ts\">import Base from \"./_Base.svelte\"; export let className = \"\"; export let as = \"nav\";</script><Base component=\"pagination\" {as} {className} aria-label=\"Pagination\" {...$$restProps}><slot /></Base>\n"
+      },
+      {
+        "path": "svelte/_Base.svelte",
+        "content": "<script lang=\"ts\">\n  /**\n   * Shared shell for structural Svelte components. It deliberately only owns\n   * HakiUI's semantic class and leaves the element/attributes to the consumer.\n   */\n  export let component: string;\n  export let as: string = \"div\";\n  export let className = \"\";\n</script>\n\n<svelte:element this={as} class={`haki-${component} ${className}`.trim()} {...$$restProps}>\n  <slot />\n</svelte:element>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": false
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

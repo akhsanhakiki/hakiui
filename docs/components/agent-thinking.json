@@ -1,0 +1,98 @@
+{
+  "name": "agent-thinking",
+  "title": "AgentThinking",
+  "category": "AI",
+  "description": "A compact agent status with four indicators, a shimmer label, and an optional elapsed timer.",
+  "use": "Show waiting or processing above a chat composer.",
+  "avoid": "Determinate progress; use Progress when a total is known.",
+  "a11y": "The status text is announced. Decorative motion and timer ticks are hidden from screen readers.",
+  "motion": "Dot wave, dot spin, stars, and infinity use token-based loops. Reduced motion uses static indicators.",
+  "recipes": [],
+  "related": [
+    "prompt-input",
+    "thinking-steps",
+    "tool-calls"
+  ],
+  "import": {
+    "react": "import { AgentThinking } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/agent-thinking",
+    "svelte": "import { AgentThinking } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "AgentThinking",
+      "props": [
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Set false to freeze the indicator and its internal clock."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "elapsedSeconds",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "Override the internal clock with elapsed seconds from your request."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "Thinking",
+          "description": ""
+        },
+        {
+          "name": "shimmer",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": ""
+        },
+        {
+          "name": "showTimer",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": ""
+        },
+        {
+          "name": "tone",
+          "type": "\"neutral\" | \"subtle\" | \"accent\"",
+          "required": false,
+          "default": "variant === \"stars\" ? \"subtle\" : \"neutral",
+          "description": ""
+        },
+        {
+          "name": "variant",
+          "type": "AgentThinkingVariant",
+          "required": false,
+          "default": "wave",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/AgentThinking.svelte",
+    "props": [
+      "variant",
+      "label",
+      "active",
+      "showTimer",
+      "elapsedSeconds",
+      "shimmer",
+      "tone",
+      "className"
+    ],
+    "notInReact": []
+  }
+}

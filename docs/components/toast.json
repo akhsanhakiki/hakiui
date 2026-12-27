@@ -1,0 +1,53 @@
+{
+  "name": "toast",
+  "title": "ToastProvider",
+  "category": "Feedback",
+  "description": "Transient notification via ToastProvider and useToast.",
+  "use": "Confirmations that need no action.",
+  "avoid": "Errors the user must act on; use Alert.",
+  "a11y": "role=\"status\" region; dismiss button labelled.",
+  "motion": "Toast rises in from its edge (haki-rise, data-from); on dismiss it exits and its slot collapses so the stack reflows smoothly. Honors data-haki-motion.",
+  "recipes": [
+    "haki-rise",
+    "haki-collapse"
+  ],
+  "related": [
+    "alert"
+  ],
+  "import": {
+    "react": "import { ToastProvider } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/toast",
+    "svelte": "import { Toast } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "ToastProvider",
+      "props": [
+        {
+          "name": "position",
+          "type": "\"top-right\" | \"top-left\" | \"bottom-right\" | \"bottom-left\"",
+          "required": false,
+          "default": "bottom-right",
+          "description": "Corner where toasts stack."
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Toast.svelte",
+    "props": [
+      "className",
+      "as"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

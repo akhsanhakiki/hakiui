@@ -1,0 +1,122 @@
+{
+  "name": "otp-input",
+  "title": "OtpInput",
+  "category": "Inputs",
+  "description": "Segmented one-time-code entry.",
+  "use": "Verification codes.",
+  "avoid": "General numeric input.",
+  "a11y": "Each cell is labelled; paste fills all cells.",
+  "motion": "Cells settle in with --haki-ease-bounce when filled (haki-cell, data-filled). Honors data-haki-motion.",
+  "recipes": [
+    "haki-cell"
+  ],
+  "related": [
+    "input"
+  ],
+  "import": {
+    "react": "import { OtpInput } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/otp-input",
+    "svelte": "import { OtpInput } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "OtpInput",
+      "props": [
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "autoFocus",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "groups",
+          "type": "number[]",
+          "required": false,
+          "default": "[]",
+          "description": "Insert a visual gap after these cell indexes (1-based), e.g. [3]."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "One-time code",
+          "description": ""
+        },
+        {
+          "name": "length",
+          "type": "number",
+          "required": false,
+          "default": "6",
+          "description": "Number of cells. Default 6."
+        },
+        {
+          "name": "mode",
+          "type": "\"numeric\" | \"alphanumeric\"",
+          "required": false,
+          "default": "numeric",
+          "description": "Restrict to digits (default) or allow letters too."
+        },
+        {
+          "name": "onComplete",
+          "type": "((value: string) => void)",
+          "required": false,
+          "default": null,
+          "description": "Called once every cell is filled."
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": "md",
+          "description": ""
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "md",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/OtpInput.svelte",
+    "props": [
+      "className",
+      "as"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "name": "button-group",
+  "title": "ButtonGroup",
+  "category": "Actions",
+  "description": "Joins sibling buttons into one segmented control.",
+  "use": "A small set of related actions.",
+  "avoid": "Unrelated buttons; place them apart.",
+  "a11y": "role=group. Pass aria-label.",
+  "motion": "Each button presses. Honors data-haki-motion.",
+  "recipes": [
+    "haki-press"
+  ],
+  "related": [
+    "button",
+    "tabs"
+  ],
+  "import": {
+    "react": "import { ButtonGroup } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/button-group",
+    "svelte": "import { ButtonGroup } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "ButtonGroup",
+      "props": [
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/ButtonGroup.svelte",
+    "props": [
+      "className"
+    ],
+    "notInReact": []
+  }
+}

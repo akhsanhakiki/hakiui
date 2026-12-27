@@ -1,0 +1,87 @@
+{
+  "name": "tabs",
+  "title": "Tabs",
+  "category": "Navigation",
+  "description": "Underline or segmented tabs with keyboard support.",
+  "use": "Switching peer views.",
+  "avoid": "Sequential steps.",
+  "a11y": "tablist/tab/tabpanel roles with roving tabindex and arrow keys.",
+  "motion": "Underline bar / segmented pill slides to the active tab (haki-indicator); panel fades in. Honors data-haki-motion.",
+  "recipes": [
+    "haki-indicator",
+    "haki-fade"
+  ],
+  "related": [
+    "accordion",
+    "breadcrumbs"
+  ],
+  "import": {
+    "react": "import { Tabs } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/tabs",
+    "svelte": "import { Tabs } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Tabs",
+      "props": [
+        {
+          "name": "items",
+          "type": "{ id: string; label: ReactNode; content: ReactNode; }[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onChange",
+          "type": "((id: string) => void)",
+          "required": false,
+          "default": null,
+          "description": "Called with the tab id when the user picks another tab."
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": "md",
+          "description": ""
+        },
+        {
+          "name": "size",
+          "type": "TabsSize",
+          "required": false,
+          "default": "md",
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Selected tab id. Set it to control the tabs from outside."
+        },
+        {
+          "name": "variant",
+          "type": "TabsVariant",
+          "required": false,
+          "default": "underline",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Tabs.svelte",
+    "props": [
+      "className",
+      "as",
+      "variant",
+      "size",
+      "radius",
+      "value",
+      "onChange"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

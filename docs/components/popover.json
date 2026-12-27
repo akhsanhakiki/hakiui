@@ -1,0 +1,79 @@
+{
+  "name": "popover",
+  "title": "Popover",
+  "category": "Overlays",
+  "description": "Non-modal panel anchored to a trigger.",
+  "use": "Extra detail that should not block the page.",
+  "avoid": "A choice from a list; use Dropdown. A blocking task; use Modal.",
+  "a11y": "Trigger exposes aria-expanded. Escape and an outside click close the panel.",
+  "motion": "Panel pops from the trigger (haki-pop). Honors data-haki-motion.",
+  "recipes": [
+    "haki-pop"
+  ],
+  "related": [
+    "dropdown",
+    "tooltip",
+    "menu"
+  ],
+  "import": {
+    "react": "import { Popover } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/popover",
+    "svelte": "import { Popover } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Popover",
+      "props": [
+        {
+          "name": "trigger",
+          "type": "ReactElement<{ onClick?: ((event: MouseEvent<Element, MouseEvent>) => void) | undefined; }, string | JSXElementConstructor<any>>",
+          "required": true,
+          "default": null,
+          "description": "A button. Its click toggles the panel."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "onOpenChange",
+          "type": "((open: boolean) => void)",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "side",
+          "type": "\"bottom\" | \"top\"",
+          "required": false,
+          "default": "bottom",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Popover.svelte",
+    "props": [
+      "className"
+    ],
+    "notInReact": []
+  }
+}

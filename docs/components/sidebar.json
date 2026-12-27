@@ -1,0 +1,162 @@
+{
+  "name": "sidebar",
+  "title": "Sidebar",
+  "category": "Navigation",
+  "description": "Collapsible app navigation with sections and items.",
+  "use": "App shells.",
+  "avoid": "Marketing pages.",
+  "a11y": "nav landmark; toggle reports aria-expanded.",
+  "motion": "Width animates on --haki-duration-base ease-out; labels fade (haki-fade); toggle icon swaps. Honors data-haki-motion.",
+  "recipes": [
+    "haki-swap",
+    "haki-fade"
+  ],
+  "related": [
+    "breadcrumbs",
+    "drawer"
+  ],
+  "import": {
+    "react": "import { Sidebar, SidebarSection, SidebarItem } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/sidebar",
+    "svelte": "import { Sidebar } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Sidebar",
+      "props": [
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": "Sidebar",
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "collapsed",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Rail mode: 56px wide, items show icons only."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Account / settings area pinned to the bottom."
+        },
+        {
+          "name": "header",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Brand / new-chat area at the top."
+        },
+        {
+          "name": "onCollapsedChange",
+          "type": "((collapsed: boolean) => void)",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "width",
+          "type": "number",
+          "required": false,
+          "default": "260",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "name": "SidebarSection",
+      "props": [
+        {
+          "name": "action",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Group title, e.g. \"Pinned\", \"Today\". Hidden in rail mode."
+        }
+      ]
+    },
+    {
+      "name": "SidebarItem",
+      "props": [
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Hover-revealed controls, e.g. a Menu."
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "meta",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Secondary line, e.g. a relative date. Hidden in rail mode."
+        },
+        {
+          "name": "onClick",
+          "type": "(() => void)",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Sidebar.svelte",
+    "props": [
+      "className",
+      "as"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

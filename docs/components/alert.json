@@ -1,0 +1,72 @@
+{
+  "name": "alert",
+  "title": "Alert",
+  "category": "Feedback",
+  "description": "Inline, persistent message with success, warning, or danger tone.",
+  "use": "Form-level errors, page notices, inline confirmations.",
+  "avoid": "Transient confirmations; use Toast.",
+  "a11y": "role=\"alert\"; status colors meet AA on their tinted surface.",
+  "motion": "Enters with haki-rise; dismiss plays the rise exit (--haki-duration-exit, ease-in) before onClose. Honors data-haki-motion.",
+  "recipes": [
+    "haki-rise"
+  ],
+  "related": [
+    "toast",
+    "badge"
+  ],
+  "import": {
+    "react": "import { Alert } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/alert",
+    "svelte": "import { Alert } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Alert",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "onClose",
+          "type": "(() => void)",
+          "required": false,
+          "default": null,
+          "description": "Called when the user dismisses the alert; omit to hide the close button."
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "variant",
+          "type": "AlertVariant",
+          "required": false,
+          "default": "info",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Alert.svelte",
+    "props": [
+      "variant",
+      "className"
+    ],
+    "notInReact": []
+  }
+}

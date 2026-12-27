@@ -1,0 +1,33 @@
+{
+  "name": "code-block",
+  "title": "CodeBlock",
+  "description": "A file pane with a name, optional diff counts, and numbered source lines.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [],
+  "tokens": [],
+  "recipes": [],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/code-block.tsx",
+        "content": "export interface CodeBlockProps {\n  filename: string;\n  code: string;\n  language?: string;\n  added?: number;\n  removed?: number;\n  className?: string;\n}\n\n/** A file pane: name, optional diff counts, and numbered source lines. */\nexport const CodeBlock = ({ filename, code, language, added, removed, className = \"\" }: CodeBlockProps) => {\n  const lines = code.replace(/\\n$/, \"\").split(\"\\n\");\n  return (\n    <figure className={`haki-code-block ${className}`.trim()}>\n      <figcaption className=\"haki-code-block__bar\">\n        <span className=\"min-w-0 truncate\">{filename}</span>\n        <span className=\"haki-code-block__stats\">\n          {language && <span>{language}</span>}\n          {added != null && <span className=\"haki-code-block__add\">+{added}</span>}\n          {removed != null && <span className=\"haki-code-block__del\">−{removed}</span>}\n        </span>\n      </figcaption>\n      <pre tabIndex={0} aria-label={filename}>\n        <code>\n          {lines.map((line, index) => (\n            <span className=\"haki-code-block__line\" key={index}>\n              <span className=\"haki-code-block__no\" aria-hidden>{index + 1}</span>\n              <span>{line || \" \"}</span>\n            </span>\n          ))}\n        </code>\n      </pre>\n    </figure>\n  );\n};\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/CodeBlock.svelte",
+        "content": "<script lang=\"ts\">\n  export let filename = \"file.txt\";\n  export let code = \"\";\n  export let language = \"\";\n  export let added: number | undefined = undefined;\n  export let removed: number | undefined = undefined;\n  export let className = \"\";\n\n  $: lines = code.replace(/\\n$/, \"\").split(\"\\n\");\n</script>\n\n<figure class={`haki-code-block ${className}`.trim()}>\n  <figcaption class=\"haki-code-block__bar\">\n    <span class=\"min-w-0 truncate\">{filename}</span>\n    <span class=\"haki-code-block__stats\">\n      {#if language}<span>{language}</span>{/if}\n      {#if added != null}<span class=\"haki-code-block__add\">+{added}</span>{/if}\n      {#if removed != null}<span class=\"haki-code-block__del\">−{removed}</span>{/if}\n    </span>\n  </figcaption>\n  <pre aria-label={filename}><code\n    >{#each lines as line, index (index)}<span class=\"haki-code-block__line\"><span class=\"haki-code-block__no\" aria-hidden=\"true\">{index + 1}</span><span>{line || \" \"}</span></span>{/each}</code\n  ></pre>\n</figure>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": false
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

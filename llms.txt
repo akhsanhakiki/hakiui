@@ -1,0 +1,30 @@
+# @hakistudio/hakiui v2.13.1
+
+> HakiUI's themable UI kit: React, Svelte and plain HTML components that share one set of CSS-variable tokens, with built-in motion tokens and light/dark modes. Install: `npm install @hakistudio/hakiui@2.13.1`.
+
+Read `llms-full.txt` before writing code: it is the complete prop reference, token table and rules. Prop names not listed there do not exist; do not guess from shadcn, MUI or Chakra.
+
+## Start here
+- [Public installation guide](https://hakiui.akhsanhakiki.com/install): React, Svelte, and HTML examples available without JavaScript
+- [Component manifest](https://hakiui.akhsanhakiki.com/manifest.json) and [design tokens](https://hakiui.akhsanhakiki.com/registry/tokens.json): machine-readable JSON
+- [Source registry](https://hakiui.akhsanhakiki.com/registry/index.json): component IDs and copyable source at https://hakiui.akhsanhakiki.com/registry/components/<id>.json
+- [llms-full.txt](llms-full.txt): setup, tokens, motion, every component API
+- [ai/DESIGN.md](ai/DESIGN.md): principles and do/don't rules
+- [ai/THEMES.md](ai/THEMES.md): palettes, accents and UI styles (glass, liquid glass, clay, neo-brutalism, noir); one skill per style in ai/styles/<style>/SKILL.md
+- [ai/hakiui.mdc](ai/hakiui.mdc): Cursor rule  |  [ai/SKILL.md](ai/SKILL.md): Claude skill  |  [ai/AGENTS.snippet.md](ai/AGENTS.snippet.md): AGENTS.md snippet
+- [MCP setup](https://hakiui.akhsanhakiki.com/docs/mcp): with Node.js 20 or newer, start the stdio server with `npx --yes --package=@hakistudio/hakiui@2.13.1 hakiui mcp serve`
+- Copy source into your app: `npx --yes --package=@hakistudio/hakiui@2.13.1 hakiui init --framework react`, then `npx --yes --package=@hakistudio/hakiui@2.13.1 hakiui add button`
+
+## Components
+- Disclosure: Accordion
+- AI: AgentThinking, ChatMessage, ModelSelector, PromptInput, PromptSuggestions, ThinkingSteps, ToolCalls
+- Feedback: Alert, Progress, Skeleton, Spinner, ToastProvider
+- Inputs: Autocomplete, Calendar, Checkbox, DatePicker, Document Editor, Dropdown, Input, OtpInput, Radio, SearchField, Slider, Stepper, Switch, TagGroup, Textarea
+- Data display: Avatar, Badge, Chip, CodeBlock, Divider, Kbd, Table
+- Charts: BarChart, ComboChart, DonutChart, Gauge, LineChart, PieChart
+- Navigation: Breadcrumbs, Pagination, Sidebar, Tabs, Tree, WorkflowStepper
+- Actions: Button, ButtonGroup
+- Overlays: Drawer, Menu, Modal, Popover, Tooltip
+
+## Rules in one breath
+Load the stylesheet for your framework. Use documented components, token variables, and motion recipes. Read llms-full.txt for details.

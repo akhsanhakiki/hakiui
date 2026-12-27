@@ -1,0 +1,39 @@
+{
+  "name": "slider",
+  "title": "Slider",
+  "description": "Single-thumb range control.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [],
+  "tokens": [
+    "--bg",
+    "--text",
+    "--ui-font"
+  ],
+  "recipes": [
+    "haki-pop"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/slider.tsx",
+        "content": "import { useId, useState, type CSSProperties } from \"react\";\n\nexport interface SliderProps {\n  value?: number;\n  defaultValue?: number;\n  onChange?: (value: number) => void;\n  min?: number;\n  max?: number;\n  step?: number;\n  label?: string;\n  /** Show the current value next to the label. */\n  showValue?: boolean;\n  formatValue?: (value: number) => string;\n  size?: \"sm\" | \"md\";\n  disabled?: boolean;\n  className?: string;\n}\n\nconst TRACK_HEIGHT = { sm: 4, md: 6 } as const;\nconst THUMB = { sm: 14, md: 18 } as const;\n\nexport const Slider = ({\n  value,\n  defaultValue = 0,\n  onChange,\n  min = 0,\n  max = 100,\n  step = 1,\n  label,\n  showValue = false,\n  formatValue = (v) => String(v),\n  size = \"md\",\n  disabled = false,\n  className = \"\",\n}: SliderProps) => {\n  const id = useId();\n  const [internalValue, setInternalValue] = useState(defaultValue);\n  const [dragging, setDragging] = useState(false);\n  const current = value ?? internalValue;\n  const percent = max > min ? ((current - min) / (max - min)) * 100 : 0;\n  const trackH = TRACK_HEIGHT[size];\n  const thumbPx = THUMB[size];\n\n  return (\n    <div\n      className={`w-full ${disabled ? \"opacity-50\" : \"\"} ${className}`}\n      style={{ fontFamily: \"var(--ui-font)\" }}\n    >\n      {(label || showValue) && (\n        <div className=\"mb-1.5 flex items-center justify-between gap-3\">\n          {label && (\n            <label\n              htmlFor={id}\n              className=\"text-sm font-medium text-(--text)\"\n            >\n              {label}\n            </label>\n          )}\n          {showValue && (\n            <span className=\"text-xs tabular-nums text-(--text-muted)\">\n              {formatValue(current)}\n            </span>\n          )}\n        </div>\n      )}\n      <div className=\"relative\">\n      {dragging && !disabled && (\n        <span\n          aria-hidden\n          className=\"haki-pop pointer-events-none absolute -top-7 -translate-x-1/2 rounded-md px-1.5 py-0.5 text-[11px] font-medium tabular-nums\"\n          data-side=\"top\"\n          style={{ left: `calc(${percent}% + ${(0.5 - percent / 100) * thumbPx}px)`, background: \"var(--text)\", color: \"var(--bg)\" }}\n        >\n          {formatValue(current)}\n        </span>\n      )}\n      <input\n        id={id}\n        type=\"range\"\n        onPointerDown={() => setDragging(true)}\n        onPointerUp={() => setDragging(false)}\n        onPointerCancel={() => setDragging(false)}\n        onBlur={() => setDragging(false)}\n        className=\"haki-slider__input\"\n        style={{ \"--haki-slider-pct\": `${percent}%`, \"--haki-slider-thumb\": `${thumbPx}px`, \"--haki-slider-track-height\": `${trackH}px` } as CSSProperties}\n        min={min}\n        max={max}\n        step={step}\n        value={current}\n        disabled={disabled}\n        onChange={(e) => {\n          const next = Number(e.target.value);\n          if (value === undefined) setInternalValue(next);\n          onChange?.(next);\n        }}\n      />\n      </div>\n    </div>\n  );\n};\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Slider.svelte",
+        "content": "<script lang=\"ts\">\n  export let value = 0;\n  export let min = 0;\n  export let max = 100;\n  export let step = 1;\n  export let label = \"\";\n  export let showValue = true;\n  export let className = \"\";\n  $: pct = max > min ? ((value - min) / (max - min)) * 100 : 0;\n</script>\n\n<div class={`haki-slider ${className}`.trim()}>\n  {#if label}\n    <div class=\"haki-slider__head\"><span>{label}</span>{#if showValue}<span class=\"haki-slider__value\">{value}</span>{/if}</div>\n  {/if}\n  <input class=\"haki-slider__input\" type=\"range\" bind:value {min} {max} {step} aria-label={label || undefined} style={`--haki-slider-pct:${pct}%`} {...$$restProps} />\n</div>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": true
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

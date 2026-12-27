@@ -1,0 +1,65 @@
+{
+  "name": "modal",
+  "title": "Modal",
+  "description": "Centered dialog that blocks the page.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [
+    "lucide-react"
+  ],
+  "tokens": [
+    "--bg",
+    "--border",
+    "--hover",
+    "--text",
+    "--ui-font",
+    "--ui-radius"
+  ],
+  "recipes": [
+    "haki-panel",
+    "haki-scrim"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/modal.tsx",
+        "content": "import React, { useEffect, useId, type ReactNode } from \"react\";\nimport { useDialogFocus } from \"../../lib/dialog-focus\";\nimport { usePresence } from \"../../lib/presence\";\nimport { X } from \"lucide-react\";\nimport { getRadiusStyle } from \"../../lib/radius\";\n\nexport interface ModalProps {\n  isOpen: boolean;\n  onClose: () => void;\n  title: string;\n  children: ReactNode;\n}\n\nexport const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {\n  const { mounted, state, ref } = usePresence<HTMLDivElement>(isOpen);\n  const titleId = useId();\n  useDialogFocus(ref, isOpen && mounted);\n  useEffect(() => {\n    if (!isOpen) return;\n    const onKey = (e: KeyboardEvent) => e.key === \"Escape\" && onClose();\n    document.addEventListener(\"keydown\", onKey);\n    return () => document.removeEventListener(\"keydown\", onKey);\n  }, [isOpen, onClose]);\n  if (!mounted) return null;\n\n  const panelShell: React.CSSProperties = {\n    ...getRadiusStyle(undefined, \"panel\"),\n    fontFamily: \"var(--ui-font)\",\n    background: \"var(--haki-style-overlay-bg, var(--bg))\",\n    color: \"var(--text)\",\n    border: \"var(--haki-style-surface-border, 1px solid var(--border))\",\n  };\n\n  return (\n    <div className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${state === \"closed\" ? \"pointer-events-none\" : \"\"}`}>\n      <div\n        className=\"haki-scrim absolute inset-0 bg-black/40 backdrop-blur-xs\"\n        data-state={state}\n        onClick={onClose}\n        role=\"presentation\"\n      />\n      <div\n        ref={ref}\n        data-state={state}\n        className=\"haki-dialog-panel haki-panel relative flex w-full max-w-md min-h-0 flex-col overflow-hidden text-(--text)\"\n        style={panelShell}\n        role=\"dialog\"\n        aria-modal=\"true\"\n        aria-labelledby={titleId}\n        tabIndex={-1}\n      >\n        <header\n          className=\"flex shrink-0 items-center gap-3 px-6 py-5\"\n          style={{ borderBottom: \"1px solid var(--border)\" }}\n        >\n          <h3 id={titleId} className=\"min-w-0 flex-1 truncate text-base font-semibold\">\n            {title}\n          </h3>\n          <button\n            type=\"button\"\n            onClick={onClose}\n            className=\"haki-focus haki-press flex shrink-0 rounded-md p-1.5 text-(--text-muted) transition-[background-color,color,transform] duration-(--haki-duration-fast) hover:bg-(--hover) hover:text-(--text)\"\n            aria-label=\"Close\"\n          >\n            <X size={18} strokeWidth={2} />\n          </button>\n        </header>\n        <div className=\"min-h-0 flex-1 overflow-y-auto px-6 py-5\">{children}</div>\n      </div>\n    </div>\n  );\n};\n"
+      },
+      {
+        "path": "lib/radius.ts",
+        "content": "import type { CSSProperties } from \"react\";\n\nexport type Radius = \"none\" | \"sm\" | \"md\" | \"lg\" | \"full\";\n\nexport const getRadiusStyle = (radius: Radius | undefined = undefined, role: \"control\" | \"card\" | \"panel\" | \"sm\" | \"chip\" = \"control\"): CSSProperties => {\n  if (radius === undefined) return { borderRadius: role === \"chip\" ? \"calc(var(--ui-radius) * .6)\" : `var(--haki-radius-${role})` };\n  if (radius === \"none\") return { borderRadius: 0 };\n  if (radius === \"sm\") return { borderRadius: \"calc(var(--ui-radius) * 0.5)\" };\n  if (radius === \"lg\") return { borderRadius: \"calc(var(--ui-radius) * 1.5)\" };\n  if (radius === \"full\") return { borderRadius: \"9999px\" };\n  return { borderRadius: \"var(--ui-radius)\" };\n};\n"
+      },
+      {
+        "path": "lib/presence.ts",
+        "content": "import { useEffect, useRef, useState } from \"react\";\nimport { motionFallbackMs } from \"./motion\";\n\nexport type PresenceState = \"open\" | \"closed\";\n\n/**\n * Keeps an element mounted while its exit recipe plays. Returns `mounted`\n * (render or not), `state` (put on `data-state`) and a ref for the animated\n * node, whose computed animation/transition time sets the unmount delay.\n */\nexport function usePresence<T extends Element = HTMLElement>(open: boolean) {\n  const [mounted, setMounted] = useState(open);\n  const [state, setState] = useState<PresenceState>(open ? \"open\" : \"closed\");\n  const ref = useRef<T>(null);\n\n  useEffect(() => {\n    if (open) {\n      setMounted(true);\n      setState(\"open\");\n      return;\n    }\n    if (!mounted) return;\n    setState(\"closed\");\n    const id = window.setTimeout(() => setMounted(false), motionFallbackMs(ref.current));\n    return () => window.clearTimeout(id);\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, [open]);\n\n  return { mounted, state, ref };\n}\n"
+      },
+      {
+        "path": "lib/motion.ts",
+        "content": "/**\n * Safety timeout for \"unmount after exit transition\" logic. Reads the\n * element's actual (token-scaled) transition duration so a slow\n * `motionSpeed` never cuts an exit short, and `motion: \"none\"` unmounts\n * immediately.\n */\nexport function transitionFallbackMs(el: Element | null, padding = 80): number {\n  if (!el || typeof getComputedStyle === \"undefined\") return 300;\n  const { transitionDuration, transitionDelay } = getComputedStyle(el);\n  const max = (value: string) =>\n    Math.max(\n      0,\n      ...value.split(\",\").map((v) => {\n        const n = parseFloat(v);\n        return Number.isNaN(n) ? 0 : v.trim().endsWith(\"ms\") ? n : n * 1000;\n      }),\n    );\n  return max(transitionDuration) + max(transitionDelay) + padding;\n}\n\n/**\n * Like transitionFallbackMs, but also counts CSS animations, which the\n * recipe classes (.haki-pop, .haki-panel, .haki-rise…) use for exits.\n */\nexport function motionFallbackMs(el: Element | null, padding = 40): number {\n  if (!el || typeof getComputedStyle === \"undefined\") return 200;\n  const cs = getComputedStyle(el);\n  const max = (value: string) =>\n    Math.max(\n      0,\n      ...value.split(\",\").map((v) => {\n        const n = parseFloat(v);\n        return Number.isNaN(n) ? 0 : v.trim().endsWith(\"ms\") ? n : n * 1000;\n      }),\n    );\n  return (\n    Math.max(\n      max(cs.transitionDuration) + max(cs.transitionDelay),\n      max(cs.animationDuration) + max(cs.animationDelay),\n    ) + padding\n  );\n}\n"
+      },
+      {
+        "path": "lib/dialog-focus.ts",
+        "content": "import { useEffect, useRef, type RefObject } from \"react\";\n\n/** Keep keyboard navigation inside an open modal surface and restore its trigger. */\nexport function useDialogFocus(ref: RefObject<HTMLElement | null>, open: boolean) {\n  const wasOpen = useRef(false);\n  const triggerRef = useRef<HTMLElement | null>(null);\n  if (open && !wasOpen.current && typeof document !== \"undefined\") triggerRef.current = document.activeElement as HTMLElement | null;\n  wasOpen.current = open;\n  useEffect(() => {\n    const panel = ref.current;\n    if (!open || !panel) return;\n    const trigger = triggerRef.current;\n    const focusable = () => Array.from(panel.querySelectorAll<HTMLElement>(\n      'a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex=\"-1\"])',\n    )).filter(el => !el.closest('[hidden], [inert]') && getComputedStyle(el).display !== \"none\" && getComputedStyle(el).visibility !== \"hidden\");\n    if (!panel.contains(document.activeElement)) (focusable()[0] ?? panel).focus();\n    const keydown = (event: KeyboardEvent) => {\n      if (event.key !== \"Tab\") return;\n      const items = focusable();\n      const first = items[0] ?? panel;\n      const last = items[items.length - 1] ?? panel;\n      if (!panel.contains(document.activeElement) || (event.shiftKey ? document.activeElement === first : document.activeElement === last)) {\n        event.preventDefault();\n        (event.shiftKey ? last : first).focus();\n      }\n    };\n    document.addEventListener(\"keydown\", keydown);\n    return () => {\n      document.removeEventListener(\"keydown\", keydown);\n      if (trigger?.isConnected) trigger.focus();\n    };\n  }, [open, ref]);\n}\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Modal.svelte",
+        "content": "<script lang=\"ts\">\n  import { onDestroy } from \"svelte\";\n  import { exitMs } from \"./presence\";\n\n  export let open = false;\n  export let className = \"\";\n\n  let node: HTMLElement;\n  let mounted = open;\n  let state: \"open\" | \"closed\" = open ? \"open\" : \"closed\";\n  let timer: ReturnType<typeof setTimeout> | undefined;\n\n  function sync(next: boolean) {\n    clearTimeout(timer);\n    if (next) {\n      mounted = true;\n      state = \"open\";\n    } else if (mounted) {\n      state = \"closed\";\n      timer = setTimeout(() => (mounted = false), exitMs(node));\n    }\n  }\n\n  $: sync(open);\n  onDestroy(() => clearTimeout(timer));\n</script>\n\n{#if mounted}\n  <div bind:this={node} class={`haki-modal ${className}`.trim()} data-state={state} inert={state === \"closed\" || undefined} role=\"dialog\" aria-modal=\"true\" {...$$restProps}><slot /></div>\n{/if}\n"
+      },
+      {
+        "path": "svelte/presence.ts",
+        "content": "/** Longest running animation/transition (incl. delay) on a node and its direct children. */\nexport function exitMs(node: Element | null | undefined, padding = 40): number {\n  if (!node || typeof getComputedStyle === \"undefined\") return 0;\n  const toMs = (list: string) =>\n    list.split(\",\").map((v) => {\n      const n = parseFloat(v);\n      return Number.isNaN(n) ? 0 : v.trim().endsWith(\"ms\") ? n : n * 1000;\n    });\n  const longest = (el: Element) => {\n    const cs = getComputedStyle(el);\n    let max = 0;\n    for (const [d, w] of [\n      [cs.animationDuration, cs.animationDelay],\n      [cs.transitionDuration, cs.transitionDelay],\n    ]) {\n      const ds = toMs(d);\n      const ws = toMs(w);\n      ds.forEach((ms, i) => (max = Math.max(max, ms + (ws[i % ws.length] || 0))));\n    }\n    return max;\n  };\n  let max = longest(node);\n  for (const child of Array.from(node.children)) max = Math.max(max, longest(child));\n  return max ? max + padding : 0;\n}\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": true
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

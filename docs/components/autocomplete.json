@@ -1,0 +1,124 @@
+{
+  "name": "autocomplete",
+  "title": "Autocomplete",
+  "category": "Inputs",
+  "description": "Text field with a filtered option list (combobox).",
+  "use": "Large option sets where users know what they are looking for.",
+  "avoid": "Short fixed lists; use Dropdown.",
+  "a11y": "combobox/listbox roles, arrow-key navigation, Enter to select, Escape to close.",
+  "motion": "List pops in from the input with haki-pop (scale --haki-scale-enter, ease-out) and exits faster with ease-in; options stagger by --haki-duration-stagger. Honors data-haki-motion.",
+  "recipes": [
+    "haki-pop-t",
+    "haki-stagger"
+  ],
+  "related": [
+    "dropdown",
+    "input"
+  ],
+  "import": {
+    "react": "import { Autocomplete } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/autocomplete",
+    "svelte": "import { Autocomplete } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Autocomplete",
+      "props": [
+        {
+          "name": "options",
+          "type": "AutocompleteOption[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "emptyMessage",
+          "type": "string",
+          "required": false,
+          "default": "No options found",
+          "description": ""
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onChange",
+          "type": "((value: string) => void)",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onInputChange",
+          "type": "((value: string) => void)",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "default": "Search...",
+          "description": ""
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "md",
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Autocomplete.svelte",
+    "props": [
+      "className",
+      "as"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

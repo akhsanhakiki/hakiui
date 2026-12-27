@@ -1,0 +1,41 @@
+{
+  "name": "workflow-stepper",
+  "title": "WorkflowStepper",
+  "description": "Progress through a multi-step workflow with numbered, dot, or segmented indicators.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [],
+  "tokens": [],
+  "recipes": [],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/workflow-stepper.tsx",
+        "content": "import { useState } from \"react\";\nimport { clampWorkflowStep, workflowStepState, type WorkflowStep } from \"../../lib/workflow-stepper\";\n\nexport type { WorkflowStep } from \"../../lib/workflow-stepper\";\n\nexport interface WorkflowStepperProps {\n  steps: readonly WorkflowStep[];\n  /** Zero-based current step. Pass steps.length to mark every step complete. */\n  activeStep?: number;\n  /** Initial current step when activeStep is uncontrolled. */\n  defaultActiveStep?: number;\n  onStepChange?: (index: number) => void;\n  orientation?: \"horizontal\" | \"vertical\";\n  variant?: \"numbered\" | \"dots\" | \"segments\";\n  /** Makes steps selectable with buttons. */\n  interactive?: boolean;\n  className?: string;\n  \"aria-label\"?: string;\n}\n\nexport function WorkflowStepper({\n  steps,\n  activeStep,\n  defaultActiveStep = 0,\n  onStepChange,\n  orientation = \"horizontal\",\n  variant = \"numbered\",\n  interactive = false,\n  className = \"\",\n  \"aria-label\": ariaLabel = \"Progress\",\n}: WorkflowStepperProps) {\n  const [internalStep, setInternalStep] = useState(defaultActiveStep);\n  const current = clampWorkflowStep(activeStep ?? internalStep, steps.length);\n  const Control = interactive ? \"button\" : \"span\";\n\n  if (!steps.length) return null;\n\n  return (\n    <ol className={`haki-workflow-stepper ${className}`} role=\"list\" aria-label={ariaLabel}\n      data-orientation={orientation} data-variant={variant}>\n      {steps.map(({ label, description, disabled }, index) => {\n        const state = workflowStepState(index, current);\n        return (\n          <li key={index} className=\"haki-workflow-stepper__item\" data-state={state} data-disabled={disabled || undefined}\n            aria-current={state === \"current\" ? \"step\" : undefined}>\n            <Control className=\"haki-workflow-stepper__step\" {...(interactive ? {\n              type: \"button\", disabled, onClick: () => {\n                if (index === current) return;\n                if (activeStep === undefined) setInternalStep(index);\n                onStepChange?.(index);\n              },\n            } : {})}>\n              <span className=\"haki-workflow-stepper__marker\" aria-hidden=\"true\">\n                <span>{index + 1}</span>\n              </span>\n              <span className=\"haki-workflow-stepper__copy\">\n                <span className=\"haki-workflow-stepper__label\">{label}</span>\n                {description && <span className=\"haki-workflow-stepper__description\">{description}</span>}\n                <span className=\"haki-workflow-stepper__status\">{state === \"complete\" ? \"Completed\" : state === \"current\" ? \"Current step\" : \"Upcoming\"}</span>\n              </span>\n            </Control>\n          </li>\n        );\n      })}\n    </ol>\n  );\n}\n"
+      },
+      {
+        "path": "lib/workflow-stepper.ts",
+        "content": "export interface WorkflowStep {\n  label: string;\n  description?: string;\n  disabled?: boolean;\n}\n\nexport function clampWorkflowStep(index: number, count: number) {\n  return Number.isFinite(index) ? Math.max(0, Math.min(Math.trunc(index), count)) : 0;\n}\n\nexport function workflowStepState(index: number, active: number) {\n  return index < active ? \"complete\" : index === active ? \"current\" : \"upcoming\";\n}\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/WorkflowStepper.svelte",
+        "content": "<script lang=\"ts\">\n  import { clampWorkflowStep, workflowStepState, type WorkflowStep } from \"../lib/workflow-stepper\";\n\n  export let steps: readonly WorkflowStep[];\n  export let activeStep: number | undefined = undefined;\n  export let defaultActiveStep = 0;\n  export let onStepChange: ((index: number) => void) | undefined = undefined;\n  export let orientation: \"horizontal\" | \"vertical\" = \"horizontal\";\n  export let variant: \"numbered\" | \"dots\" | \"segments\" = \"numbered\";\n  export let interactive = false;\n  export let className = \"\";\n\n  let internalStep: number | undefined;\n  $: current = clampWorkflowStep(activeStep ?? internalStep ?? defaultActiveStep, steps.length);\n\n  function choose(index: number) {\n    if (!interactive || steps[index].disabled || index === current) return;\n    if (activeStep === undefined) internalStep = index;\n    onStepChange?.(index);\n  }\n</script>\n\n{#if steps.length}\n  <ol class={`haki-workflow-stepper ${className}`} role=\"list\" aria-label={$$restProps[\"aria-label\"] ?? \"Progress\"}\n    data-orientation={orientation} data-variant={variant}>\n    {#each steps as { label, description, disabled }, index}\n      {@const state = workflowStepState(index, current)}\n      <li class=\"haki-workflow-stepper__item\" data-state={state} data-disabled={disabled || undefined}\n        aria-current={state === \"current\" ? \"step\" : undefined}>\n        <!-- svelte-ignore a11y-no-static-element-interactions (Interactive steps render native buttons.) -->\n        <svelte:element this={interactive ? \"button\" : \"span\"} class=\"haki-workflow-stepper__step\"\n          type={interactive ? \"button\" : undefined} disabled={interactive ? disabled : undefined} on:click={() => choose(index)}>\n          <span class=\"haki-workflow-stepper__marker\" aria-hidden=\"true\"><span>{index + 1}</span></span>\n          <span class=\"haki-workflow-stepper__copy\">\n            <span class=\"haki-workflow-stepper__label\">{label}</span>\n            {#if description}<span class=\"haki-workflow-stepper__description\">{description}</span>{/if}\n            <span class=\"haki-workflow-stepper__status\">{state === \"complete\" ? \"Completed\" : state === \"current\" ? \"Current step\" : \"Upcoming\"}</span>\n          </span>\n        </svelte:element>\n      </li>\n    {/each}\n  </ol>\n{/if}\n"
+      },
+      {
+        "path": "lib/workflow-stepper.ts",
+        "content": "export interface WorkflowStep {\n  label: string;\n  description?: string;\n  disabled?: boolean;\n}\n\nexport function clampWorkflowStep(index: number, count: number) {\n  return Number.isFinite(index) ? Math.max(0, Math.min(Math.trunc(index), count)) : 0;\n}\n\nexport function workflowStepState(index: number, active: number) {\n  return index < active ? \"complete\" : index === active ? \"current\" : \"upcoming\";\n}\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": true
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

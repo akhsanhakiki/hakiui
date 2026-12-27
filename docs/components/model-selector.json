@@ -1,0 +1,103 @@
+{
+  "name": "model-selector",
+  "title": "ModelSelector",
+  "category": "AI",
+  "description": "Picker for choosing an AI model.",
+  "use": "Chat headers and prompt bars.",
+  "avoid": "Generic selection; use Dropdown.",
+  "a11y": "Button with aria-expanded and listbox options.",
+  "motion": "Same as Menu: pop from the trigger side, staggered options, fast exit. Honors data-haki-motion.",
+  "recipes": [
+    "haki-pop",
+    "haki-stagger"
+  ],
+  "related": [
+    "prompt-input",
+    "dropdown"
+  ],
+  "import": {
+    "react": "import { ModelSelector } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/model-selector",
+    "svelte": "import { ModelSelector } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "ModelSelector",
+      "props": [
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "options",
+          "type": "ModelOption[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": ""
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "placement",
+          "type": "\"top\" | \"bottom\"",
+          "required": false,
+          "default": "top",
+          "description": "Menu opens upward — the default inside a bottom-anchored PromptInput."
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": "full",
+          "description": ""
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "required": false,
+          "default": "sm",
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/ModelSelector.svelte",
+    "props": [
+      "className",
+      "as"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "name": "modal",
+  "title": "Modal",
+  "category": "Overlays",
+  "description": "Centered dialog that blocks the page.",
+  "use": "Confirmations and short focused tasks.",
+  "avoid": "Long content; use Drawer.",
+  "a11y": "role=\"dialog\" aria-modal with a labelled title.",
+  "motion": "Scrim fades and panel pops (haki-panel: scale + blur + rise) on --haki-duration-slow; exit is shorter with ease-in and the node unmounts after it. Honors data-haki-motion.",
+  "recipes": [
+    "haki-panel",
+    "haki-scrim"
+  ],
+  "related": [
+    "drawer",
+    "alert"
+  ],
+  "import": {
+    "react": "import { Modal } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/modal",
+    "svelte": "import { Modal } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Modal",
+      "props": [
+        {
+          "name": "isOpen",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Modal.svelte",
+    "props": [
+      "open",
+      "className"
+    ],
+    "notInReact": [
+      "open"
+    ]
+  }
+}

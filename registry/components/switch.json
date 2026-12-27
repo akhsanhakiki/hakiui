@@ -1,0 +1,35 @@
+{
+  "name": "switch",
+  "title": "Switch",
+  "description": "Immediate on/off toggle.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [],
+  "tokens": [],
+  "recipes": [
+    "haki-thumb"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/switch.tsx",
+        "content": "const Sun = () => (\n  <svg className=\"haki-switch__icon haki-switch__sun\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\">\n    <circle cx=\"12\" cy=\"12\" r=\"4\" stroke=\"currentColor\" strokeWidth=\"2\" />\n    <path d=\"M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" />\n  </svg>\n);\n\nconst Moon = () => (\n  <svg className=\"haki-switch__icon haki-switch__moon\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\">\n    <path d=\"M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" strokeLinejoin=\"round\" />\n  </svg>\n);\n\nexport const Switch = ({\n  checked,\n  onChange,\n  size = \"md\",\n  variant = \"default\",\n  \"aria-label\": ariaLabel,\n}: {\n  checked: boolean;\n  onChange: (val: boolean) => void;\n  size?: \"sm\" | \"md\" | \"lg\";\n  /** `appearance` puts a sun and moon in the thumb for a light/dark control. */\n  variant?: \"default\" | \"appearance\";\n  \"aria-label\"?: string;\n}) => (\n  <label className={`haki-switch haki-switch--${size}${variant === \"appearance\" ? \" haki-switch--appearance\" : \"\"}`}>\n    <input type=\"checkbox\" role=\"switch\" aria-label={ariaLabel} checked={checked} onChange={(e) => onChange(e.target.checked)} />\n    <span className=\"haki-switch__track\">\n      <span className=\"haki-switch__thumb\">\n        {variant === \"appearance\" && (\n          <>\n            <Sun />\n            <Moon />\n          </>\n        )}\n      </span>\n    </span>\n  </label>\n);\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Switch.svelte",
+        "content": "<script lang=\"ts\">\n  export let checked = false;\n  export let size: \"sm\" | \"md\" | \"lg\" = \"md\";\n  export let variant: \"default\" | \"appearance\" = \"default\";\n  export let disabled = false;\n  export let className = \"\";\n</script>\n\n<label class={`haki-switch haki-switch--${size} ${variant === \"appearance\" ? \"haki-switch--appearance\" : \"\"} ${className}`.trim()}>\n  <input type=\"checkbox\" role=\"switch\" bind:checked {disabled} {...$$restProps} />\n  <span class=\"haki-switch__track\">\n    <span class=\"haki-switch__thumb\">\n      {#if variant === \"appearance\"}\n        <svg class=\"haki-switch__icon haki-switch__sun\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\">\n          <circle cx=\"12\" cy=\"12\" r=\"4\" stroke=\"currentColor\" stroke-width=\"2\" />\n          <path d=\"M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" />\n        </svg>\n        <svg class=\"haki-switch__icon haki-switch__moon\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\">\n          <path d=\"M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" />\n        </svg>\n      {/if}\n    </span>\n  </span>\n  <slot />\n</label>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": false
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

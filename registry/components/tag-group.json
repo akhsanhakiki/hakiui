@@ -1,0 +1,50 @@
+{
+  "name": "tag-group",
+  "title": "TagGroup",
+  "description": "A row of selectable tags, single or multiple.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [
+    "chip"
+  ],
+  "npmDeps": [
+    "lucide-react"
+  ],
+  "tokens": [
+    "--ui-radius"
+  ],
+  "recipes": [
+    "haki-press",
+    "haki-collapse-x"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/tag-group.tsx",
+        "content": "import { useState } from \"react\";\nimport { Chip } from \"./chip\";\n\nexport interface TagOption {\n  label: string;\n  value: string;\n  disabled?: boolean;\n}\n\nexport interface TagGroupProps {\n  label?: string;\n  options: TagOption[];\n  /** Selected values. One entry in single mode. */\n  value?: string[];\n  defaultValue?: string[];\n  onChange?: (value: string[]) => void;\n  selectionMode?: \"single\" | \"multiple\";\n  className?: string;\n}\n\n/** A row of selectable tags. Single mode keeps one pressed; multiple toggles each. */\nexport const TagGroup = ({ label, options, value, defaultValue = [], onChange, selectionMode = \"multiple\", className = \"\" }: TagGroupProps) => {\n  const [internal, setInternal] = useState(defaultValue);\n  const selected = value ?? internal;\n\n  const commit = (next: string[]) => {\n    if (value === undefined) setInternal(next);\n    onChange?.(next);\n  };\n\n  const toggle = (optionValue: string) => {\n    const on = selected.includes(optionValue);\n    if (selectionMode === \"single\") commit(on ? [] : [optionValue]);\n    else commit(on ? selected.filter((item) => item !== optionValue) : [...selected, optionValue]);\n  };\n\n  return (\n    <div className={`haki-tag-group ${className}`.trim()} role={selectionMode === \"single\" ? \"radiogroup\" : \"group\"} aria-label={label}>\n      {label && <span className=\"haki-label\">{label}</span>}\n      <div className=\"haki-tag-group__list\">\n        {options.map((option) => (\n          <Chip key={option.value} selected={selected.includes(option.value)} disabled={option.disabled} onClick={() => toggle(option.value)}>\n            {option.label}\n          </Chip>\n        ))}\n      </div>\n    </div>\n  );\n};\n"
+      },
+      {
+        "path": "lib/radius.ts",
+        "content": "import type { CSSProperties } from \"react\";\n\nexport type Radius = \"none\" | \"sm\" | \"md\" | \"lg\" | \"full\";\n\nexport const getRadiusStyle = (radius: Radius | undefined = undefined, role: \"control\" | \"card\" | \"panel\" | \"sm\" | \"chip\" = \"control\"): CSSProperties => {\n  if (radius === undefined) return { borderRadius: role === \"chip\" ? \"calc(var(--ui-radius) * .6)\" : `var(--haki-radius-${role})` };\n  if (radius === \"none\") return { borderRadius: 0 };\n  if (radius === \"sm\") return { borderRadius: \"calc(var(--ui-radius) * 0.5)\" };\n  if (radius === \"lg\") return { borderRadius: \"calc(var(--ui-radius) * 1.5)\" };\n  if (radius === \"full\") return { borderRadius: \"9999px\" };\n  return { borderRadius: \"var(--ui-radius)\" };\n};\n"
+      },
+      {
+        "path": "lib/motion.ts",
+        "content": "/**\n * Safety timeout for \"unmount after exit transition\" logic. Reads the\n * element's actual (token-scaled) transition duration so a slow\n * `motionSpeed` never cuts an exit short, and `motion: \"none\"` unmounts\n * immediately.\n */\nexport function transitionFallbackMs(el: Element | null, padding = 80): number {\n  if (!el || typeof getComputedStyle === \"undefined\") return 300;\n  const { transitionDuration, transitionDelay } = getComputedStyle(el);\n  const max = (value: string) =>\n    Math.max(\n      0,\n      ...value.split(\",\").map((v) => {\n        const n = parseFloat(v);\n        return Number.isNaN(n) ? 0 : v.trim().endsWith(\"ms\") ? n : n * 1000;\n      }),\n    );\n  return max(transitionDuration) + max(transitionDelay) + padding;\n}\n\n/**\n * Like transitionFallbackMs, but also counts CSS animations, which the\n * recipe classes (.haki-pop, .haki-panel, .haki-rise…) use for exits.\n */\nexport function motionFallbackMs(el: Element | null, padding = 40): number {\n  if (!el || typeof getComputedStyle === \"undefined\") return 200;\n  const cs = getComputedStyle(el);\n  const max = (value: string) =>\n    Math.max(\n      0,\n      ...value.split(\",\").map((v) => {\n        const n = parseFloat(v);\n        return Number.isNaN(n) ? 0 : v.trim().endsWith(\"ms\") ? n : n * 1000;\n      }),\n    );\n  return (\n    Math.max(\n      max(cs.transitionDuration) + max(cs.transitionDelay),\n      max(cs.animationDuration) + max(cs.animationDelay),\n    ) + padding\n  );\n}\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/TagGroup.svelte",
+        "content": "<script lang=\"ts\">\n  export let label = \"\";\n  export let className = \"\";\n  export let selectionMode: \"single\" | \"multiple\" = \"multiple\";\n</script>\n\n<div class={`haki-tag-group ${className}`.trim()} data-haki-tag-group data-selection={selectionMode} role={selectionMode === \"single\" ? \"radiogroup\" : \"group\"} aria-label={label || undefined} {...$$restProps}>\n  {#if label}<span class=\"haki-label\">{label}</span>{/if}\n  <div class=\"haki-tag-group__list\"><slot /></div>\n</div>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": true
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}

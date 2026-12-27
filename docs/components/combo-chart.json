@@ -1,0 +1,146 @@
+{
+  "name": "combo-chart",
+  "title": "ComboChart",
+  "category": "Charts",
+  "description": "Rounded bars and a smooth line with independent axes, a period selector, and summary tiles.",
+  "use": "Compare a count and a rate across the same periods.",
+  "avoid": "Comparing magnitudes directly across the two scales.",
+  "a11y": "Focus the plot and use arrow keys or Home and End. Escape clears the selection. A data table is available to screen readers.",
+  "motion": "Bars rise from zero and the line reveals from left to right on period changes. A brief halo highlights the active point. Honors reduced motion.",
+  "recipes": [
+    "haki-grow-y"
+  ],
+  "related": [
+    "bar-chart",
+    "line-chart"
+  ],
+  "import": {
+    "react": "import { ComboChart } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/combo-chart",
+    "svelte": "import { ComboChart } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "ComboChart",
+      "props": [
+        {
+          "name": "bar",
+          "type": "ComboChartSeries",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "line",
+          "type": "ComboChartSeries",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "data",
+          "type": "readonly ComboChartDatum[]",
+          "required": false,
+          "default": null,
+          "description": "Rows displayed when there are no selectable periods."
+        },
+        {
+          "name": "defaultRange",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "delta",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "Relative change for the base dataset."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "description": "Plot height in pixels, excluding header and summary."
+        },
+        {
+          "name": "onRangeChange",
+          "type": "((id: string) => void)",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "range",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Static period label when there are no selectable periods."
+        },
+        {
+          "name": "ranges",
+          "type": "readonly ComboChartRange[]",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "tiles",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Show the bar total and line average. Defaults to true."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "xKey",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "description": "Key holding the category label. Defaults to \"label\"."
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/ComboChart.svelte",
+    "props": [
+      "title",
+      "data",
+      "xKey",
+      "bar",
+      "line",
+      "delta",
+      "range",
+      "ranges",
+      "defaultRange",
+      "onRangeChange",
+      "height",
+      "tiles",
+      "className"
+    ],
+    "notInReact": []
+  }
+}

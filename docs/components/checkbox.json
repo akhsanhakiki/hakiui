@@ -1,0 +1,61 @@
+{
+  "name": "checkbox",
+  "title": "Checkbox",
+  "category": "Inputs",
+  "description": "Binary or multi-select choice.",
+  "use": "Independent options.",
+  "avoid": "Immediate on/off settings; use Switch.",
+  "a11y": "Real input is visually hidden but keyboard focusable; focus ring is shown on the box.",
+  "motion": "Checkmark and selected gradient cross-fade in the shared semantic CSS. Honors data-haki-motion.",
+  "recipes": [
+    "haki-draw"
+  ],
+  "related": [
+    "radio",
+    "switch"
+  ],
+  "import": {
+    "react": "import { Checkbox } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/checkbox",
+    "svelte": "import { Checkbox } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Checkbox",
+      "props": [
+        {
+          "name": "checked",
+          "type": "boolean",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onChange",
+          "type": "(val: boolean) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Checkbox.svelte",
+    "props": [
+      "checked",
+      "disabled",
+      "className"
+    ],
+    "notInReact": [
+      "disabled"
+    ]
+  }
+}

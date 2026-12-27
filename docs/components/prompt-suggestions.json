@@ -1,0 +1,74 @@
+{
+  "name": "prompt-suggestions",
+  "title": "PromptSuggestions",
+  "category": "AI",
+  "description": "Starter prompts shown before a conversation.",
+  "use": "Empty chat states.",
+  "avoid": "Navigation menus.",
+  "a11y": "Each suggestion is a button.",
+  "motion": "Cards stagger in (haki-stagger) and press; arrow nudges on hover. Honors data-haki-motion.",
+  "recipes": [
+    "haki-stagger",
+    "haki-press"
+  ],
+  "related": [
+    "prompt-input"
+  ],
+  "import": {
+    "react": "import { PromptSuggestions } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/prompt-suggestions",
+    "svelte": "import { PromptSuggestions } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "PromptSuggestions",
+      "props": [
+        {
+          "name": "items",
+          "type": "PromptSuggestion[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "onPick",
+          "type": "(prompt: string) => void",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "columns",
+          "type": "1 | 2 | 3",
+          "required": false,
+          "default": "2",
+          "description": "Grid columns from the sm breakpoint."
+        },
+        {
+          "name": "radius",
+          "type": "Radius",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/PromptSuggestions.svelte",
+    "props": [
+      "className",
+      "as"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

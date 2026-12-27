@@ -1,0 +1,60 @@
+{
+  "name": "breadcrumbs",
+  "title": "Breadcrumbs",
+  "category": "Navigation",
+  "description": "Path of ancestors leading to the current page.",
+  "use": "Hierarchies three or more levels deep.",
+  "avoid": "Flat apps; use Tabs or Sidebar.",
+  "a11y": "nav landmark with aria-current on the last item.",
+  "motion": "Link color transition on --haki-duration-fast. Honors data-haki-motion.",
+  "recipes": [
+    "color"
+  ],
+  "related": [
+    "sidebar",
+    "tabs"
+  ],
+  "import": {
+    "react": "import { Breadcrumbs } from \"@hakistudio/hakiui\";",
+    "subpath": "@hakistudio/hakiui/breadcrumbs",
+    "svelte": "import { Breadcrumbs } from \"@hakistudio/hakiui/svelte\";"
+  },
+  "exports": [
+    {
+      "name": "Breadcrumbs",
+      "props": [
+        {
+          "name": "items",
+          "type": "BreadcrumbItem[]",
+          "required": true,
+          "default": null,
+          "description": ""
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        {
+          "name": "separator",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": ""
+        }
+      ]
+    }
+  ],
+  "svelte": {
+    "file": "src/svelte/Breadcrumbs.svelte",
+    "props": [
+      "className",
+      "as"
+    ],
+    "notInReact": [
+      "as"
+    ]
+  }
+}

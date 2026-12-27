@@ -1,0 +1,59 @@
+{
+  "name": "alert",
+  "title": "Alert",
+  "description": "Inline, persistent message with success, warning, or danger tone.",
+  "package": "@hakistudio/hakiui",
+  "version": "2.13.1",
+  "internalDeps": [],
+  "npmDeps": [
+    "lucide-react"
+  ],
+  "tokens": [
+    "--border",
+    "--surface",
+    "--text",
+    "--ui-danger",
+    "--ui-font",
+    "--ui-primary",
+    "--ui-radius",
+    "--ui-success",
+    "--ui-warning"
+  ],
+  "recipes": [
+    "haki-rise"
+  ],
+  "files": {
+    "react": [
+      {
+        "path": "components/ui/alert.tsx",
+        "content": "import { useRef, useState, type ReactNode } from \"react\";\nimport { motionFallbackMs } from \"../../lib/motion\";\nimport { AlertTriangle, CheckCircle2, Info, XCircle } from \"lucide-react\";\nimport { getRadiusStyle, type Radius } from \"../../lib/radius\";\n\nexport type AlertVariant = \"info\" | \"success\" | \"warning\" | \"danger\";\n\nexport interface AlertProps {\n  variant?: AlertVariant;\n  title?: string;\n  children?: ReactNode;\n  radius?: Radius;\n  /** Called when the user dismisses the alert; omit to hide the close button. */\n  onClose?: () => void;\n  className?: string;\n}\n\nconst VARIANT_META: Record<\n  AlertVariant,\n  { icon: typeof Info; color: string }\n> = {\n  info: { icon: Info, color: \"var(--ui-primary)\" },\n  success: { icon: CheckCircle2, color: \"var(--ui-success, #0CA30C)\" },\n  warning: { icon: AlertTriangle, color: \"var(--ui-warning, #B87A00)\" },\n  danger: { icon: XCircle, color: \"var(--ui-danger, #D03B3B)\" },\n};\n\nexport const Alert = ({\n  variant = \"info\",\n  title,\n  children,\n  radius,\n  onClose,\n  className = \"\",\n}: AlertProps) => {\n  const meta = VARIANT_META[variant];\n  const ref = useRef<HTMLDivElement>(null);\n  const [leaving, setLeaving] = useState(false);\n  const dismiss = () => {\n    if (!onClose || leaving) return;\n    setLeaving(true);\n    window.setTimeout(onClose, motionFallbackMs(ref.current));\n  };\n  const Icon = meta.icon;\n\n  return (\n    <div\n      ref={ref}\n      role=\"alert\"\n      data-state={leaving ? \"closed\" : \"open\"}\n      className={`haki-notification haki-rise flex w-full items-start gap-3 px-4 py-3 ${className}`}\n      style={{\n        ...getRadiusStyle(radius, \"card\"),\n        fontFamily: \"var(--ui-font)\",\n        backgroundColor: `color-mix(in srgb, ${meta.color} 5%, var(--surface))`,\n        border: `1px solid color-mix(in srgb, ${meta.color} 15%, var(--border))`,\n        color: \"var(--text)\",\n      }}\n    >\n      <Icon\n        size={17}\n        className=\"mt-0.5 shrink-0\"\n        style={{ color: meta.color }}\n        aria-hidden\n      />\n      <div className=\"min-w-0 flex-1\">\n        {title && <div className=\"text-sm font-medium\">{title}</div>}\n        {children && (\n          <div className={`text-sm text-(--text-muted) ${title ? \"mt-0.5\" : \"\"}`}>\n            {children}\n          </div>\n        )}\n      </div>\n      {onClose && (\n        <button\n          type=\"button\"\n          onClick={dismiss}\n          className=\"haki-focus haki-press shrink-0 rounded p-0.5 text-(--text-muted) transition-colors hover:text-(--text)\"\n          aria-label=\"Dismiss alert\"\n        >\n          <XCircle size={15} />\n        </button>\n      )}\n    </div>\n  );\n};\n"
+      },
+      {
+        "path": "lib/radius.ts",
+        "content": "import type { CSSProperties } from \"react\";\n\nexport type Radius = \"none\" | \"sm\" | \"md\" | \"lg\" | \"full\";\n\nexport const getRadiusStyle = (radius: Radius | undefined = undefined, role: \"control\" | \"card\" | \"panel\" | \"sm\" | \"chip\" = \"control\"): CSSProperties => {\n  if (radius === undefined) return { borderRadius: role === \"chip\" ? \"calc(var(--ui-radius) * .6)\" : `var(--haki-radius-${role})` };\n  if (radius === \"none\") return { borderRadius: 0 };\n  if (radius === \"sm\") return { borderRadius: \"calc(var(--ui-radius) * 0.5)\" };\n  if (radius === \"lg\") return { borderRadius: \"calc(var(--ui-radius) * 1.5)\" };\n  if (radius === \"full\") return { borderRadius: \"9999px\" };\n  return { borderRadius: \"var(--ui-radius)\" };\n};\n"
+      },
+      {
+        "path": "lib/motion.ts",
+        "content": "/**\n * Safety timeout for \"unmount after exit transition\" logic. Reads the\n * element's actual (token-scaled) transition duration so a slow\n * `motionSpeed` never cuts an exit short, and `motion: \"none\"` unmounts\n * immediately.\n */\nexport function transitionFallbackMs(el: Element | null, padding = 80): number {\n  if (!el || typeof getComputedStyle === \"undefined\") return 300;\n  const { transitionDuration, transitionDelay } = getComputedStyle(el);\n  const max = (value: string) =>\n    Math.max(\n      0,\n      ...value.split(\",\").map((v) => {\n        const n = parseFloat(v);\n        return Number.isNaN(n) ? 0 : v.trim().endsWith(\"ms\") ? n : n * 1000;\n      }),\n    );\n  return max(transitionDuration) + max(transitionDelay) + padding;\n}\n\n/**\n * Like transitionFallbackMs, but also counts CSS animations, which the\n * recipe classes (.haki-pop, .haki-panel, .haki-rise…) use for exits.\n */\nexport function motionFallbackMs(el: Element | null, padding = 40): number {\n  if (!el || typeof getComputedStyle === \"undefined\") return 200;\n  const cs = getComputedStyle(el);\n  const max = (value: string) =>\n    Math.max(\n      0,\n      ...value.split(\",\").map((v) => {\n        const n = parseFloat(v);\n        return Number.isNaN(n) ? 0 : v.trim().endsWith(\"ms\") ? n : n * 1000;\n      }),\n    );\n  return (\n    Math.max(\n      max(cs.transitionDuration) + max(cs.transitionDelay),\n      max(cs.animationDuration) + max(cs.animationDelay),\n    ) + padding\n  );\n}\n"
+      }
+    ],
+    "svelte": [
+      {
+        "path": "svelte/Alert.svelte",
+        "content": "<script lang=\"ts\">import Base from \"./_Base.svelte\"; export let variant: \"info\" | \"success\" | \"warning\" | \"danger\" = \"info\"; export let className = \"\";</script><Base component={`alert haki-alert--${variant}`} className={className} role=\"alert\" {...$$restProps}><slot /></Base>\n"
+      },
+      {
+        "path": "svelte/_Base.svelte",
+        "content": "<script lang=\"ts\">\n  /**\n   * Shared shell for structural Svelte components. It deliberately only owns\n   * HakiUI's semantic class and leaves the element/attributes to the consumer.\n   */\n  export let component: string;\n  export let as: string = \"div\";\n  export let className = \"\";\n</script>\n\n<svelte:element this={as} class={`haki-${component} ${className}`.trim()} {...$$restProps}>\n  <slot />\n</svelte:element>\n"
+      }
+    ],
+    "html": {
+      "assets": [
+        "styles/hakiui.css",
+        "styles/hakiui.js"
+      ],
+      "needsScript": false
+    }
+  },
+  "styles": "Import registry/styles/copy.css after Tailwind (React/Svelte), or link styles/hakiui.css (+ hakiui.js) in plain HTML."
+}
