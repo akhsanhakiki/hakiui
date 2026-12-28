@@ -1,0 +1,35 @@
+{
+ "$comment": "Read by scripts/check-slop.mjs. treatments, allow and limits are copied from HakiUI docs/themes/styles.json. checker holds what only the checker needs: numeric ceilings, the fonts a style is built on, and extra treatments the style recipe uses that have no kit id.",
+ "treatments": {
+   "flat-fill": "A solid, single-colour surface or control fill.",
+   "hairline": "A thin 1px border or rule.",
+   "drop-shadow": "A soft, blurred shadow under an element.",
+   "backdrop-blur": "A translucent fill that blurs what is behind it.",
+   "specular-rim": "Bright inset light around the whole edge of a translucent shape.",
+   "inner-highlight": "An inset top or side highlight.",
+   "inner-shadow": "An inset shade that dents or presses a shape.",
+   "tinted-shadow": "A drop shadow coloured by the primary colour.",
+   "dual-shadow": "A paired light and dark shadow that extrudes a shape from the page.",
+   "hard-offset-shadow": "A solid shadow with offset and no blur.",
+   "thick-outline": "A border of 1.5px or more in the ink colour.",
+   "gradient-surface": "A gradient fill on a surface or control.",
+   "gradient-border": "A border painted with a gradient.",
+   "mesh-backdrop": "Soft colour blobs behind the page.",
+   "pattern-backdrop": "A repeating dot grid or scanline page background.",
+   "glow": "A coloured glow around an element or its text.",
+   "emboss": "A one-pixel text shadow that stamps a label in or out.",
+   "svg-refraction": "Opt-in SVG displacement behind a floating element (Chromium only)."
+ },
+ "styles": {
+  "default": {"allow": ["flat-fill", "hairline", "drop-shadow"], "limits": {"maxPrimaryActionsPerView": 1}, "checker": {"ceilings": {"shadowBlurPx": 40, "cardRadiusPx": 24}, "fonts": ["Inter"]}},
+  "glass": {"allow": ["backdrop-blur", "hairline", "inner-highlight", "drop-shadow", "mesh-backdrop", "flat-fill"], "limits": {"maxStackedBlurLayers": 2, "minSurfaceOpacity": 0.45, "primaryButtonSolid": true, "needsBackdrop": true}, "checker": {"ceilings": {"backdropBlurPx": 24, "shadowBlurPx": 40, "cardRadiusPx": 24}, "fonts": ["Inter"]}},
+  "liquid": {"allow": ["backdrop-blur", "specular-rim", "inner-highlight", "hairline", "drop-shadow", "mesh-backdrop", "svg-refraction", "flat-fill"], "limits": {"needsBackdrop": true, "longTextNeedsOpaqueLayer": true, "refractionOptIn": true}, "checker": {"ceilings": {"backdropBlurPx": 16, "shadowBlurPx": 40, "cardRadiusPx": 32}, "fonts": ["Inter"]}},
+  "clay": {"allow": ["flat-fill", "tinted-shadow", "drop-shadow", "inner-shadow", "inner-highlight", "gradient-surface"], "limits": {"minCardPaddingPx": 24, "noWhiteTextOnPastel": true, "cardShadowOnRows": false}, "checker": {"ceilings": {"shadowBlurPx": 48, "cardRadiusPx": 32}, "fonts": []}},
+  "brutal": {"allow": ["flat-fill", "thick-outline", "hard-offset-shadow", "pattern-backdrop"], "limits": {"maxLoudAccentsPerView": 1, "minOutlineWidthPx": 1.5}, "checker": {"ceilings": {"hardShadowPx": 8, "shadowBlurPx": 40, "cardRadiusPx": 8}, "fonts": ["Space Grotesk"]}},
+  "noir": {"allow": ["flat-fill", "hairline"], "limits": {"maxAccents": 1, "accentUse": "focus-ring", "shadows": false, "minBodyTextOnWhite": "#737373"}, "checker": {"ceilings": {"trackingEm": 0.16, "shadowBlurPx": 24, "cardRadiusPx": 6}, "fonts": ["Playfair Display", "Fraunces", "Instrument Serif", "Inter"], "extra": ["tracked-labels"]}},
+  "soft": {"allow": ["flat-fill", "hairline", "dual-shadow", "inner-shadow"], "limits": {"keepSurfaceBorder": true, "primaryButtonColoured": true, "insetShadowAsOnlyStateCue": false}, "checker": {"ceilings": {"shadowBlurPx": 60, "cardRadiusPx": 28}, "fonts": []}},
+  "terminal": {"allow": ["flat-fill", "hairline", "glow", "pattern-backdrop"], "limits": {"recommendedAccents": ["green", "amber"]}, "checker": {"ceilings": {"trackingEm": 0.1, "shadowBlurPx": 24, "cardRadiusPx": 0}, "fonts": [], "extra": ["tracked-labels"]}},
+  "aurora": {"allow": ["backdrop-blur", "gradient-surface", "gradient-border", "mesh-backdrop", "tinted-shadow", "drop-shadow"], "limits": {"needsBackdrop": true, "checkButtonContrastAtLightestStop": true}, "checker": {"ceilings": {"backdropBlurPx": 20, "shadowBlurPx": 48, "cardRadiusPx": 24}, "fonts": ["Inter"]}},
+  "skeuo": {"allow": ["gradient-surface", "hairline", "inner-highlight", "inner-shadow", "drop-shadow", "emboss"], "limits": {"subtleGradients": true}, "checker": {"ceilings": {"shadowBlurPx": 40, "cardRadiusPx": 12}, "fonts": ["Inter"]}}
+ }
+}

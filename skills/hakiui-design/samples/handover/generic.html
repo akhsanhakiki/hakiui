@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handover (generic version)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;color:#0f172a;background:#fff;line-height:1.6}
+.blob{position:absolute;inset:-120px 20% auto;height:420px;background:#c4b5fd;filter:blur(110px);opacity:.55;z-index:-1}
+nav{display:flex;justify-content:space-between;align-items:center;max-width:1120px;margin:auto;padding:20px 24px;font-weight:600}
+.btn{display:inline-block;background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;padding:12px 22px;border-radius:12px;font-weight:600;text-decoration:none;box-shadow:0 10px 30px rgba(124,58,237,.35);transition:all .3s}
+.hero{position:relative;text-align:center;max-width:820px;margin:auto;padding:90px 24px 80px}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;background:#f5f3ff;border:1px solid #ddd6fe;color:#7c3aed;font-size:13px;font-weight:600;margin-bottom:22px}
+h1{font-size:clamp(38px,6vw,64px);line-height:1.08;letter-spacing:-.03em;font-weight:800}
+h1 span{background:linear-gradient(90deg,#6366f1,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:22px auto 32px;max-width:560px;color:#64748b;font-size:18px}
+.sec{max-width:1120px;margin:auto;padding:70px 24px;text-align:center}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:700;color:#7c3aed}
+h2{font-size:36px;letter-spacing:-.02em;margin:8px 0 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;text-align:left}
+.card{padding:28px;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 12px 32px rgba(15,23,42,.06)}
+.icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#ede9fe;font-size:20px;margin-bottom:16px}
+.card p{color:#64748b;margin-top:6px}
+.cta{margin:40px auto 80px;max-width:1072px;border-radius:28px;padding:64px 24px;text-align:center;color:#fff;background:linear-gradient(135deg,#4f46e5,#9333ea)}
+.cta .btn{background:#fff;color:#6d28d9;margin-top:22px}
+</style>
+</head>
+<body>
+<nav><span>Handover</span><a class="btn" href="#cta">Draft your first week</a></nav>
+<header class="hero"><div class="blob"></div>
+<div class="badge">✨ Shift planning for cafés</div>
+<h1>The week's shifts, <span>sorted before Monday.</span></h1>
+<p>Handover is a shift rota for small cafés. Draft the week, let staff swap shifts, and export the hours.</p>
+<a class="btn" href="#cta">Draft your first week</a></header>
+<section class="sec"><div class="eyebrow">Features</div><h2>Everything your café needs</h2>
+<div class="grid">
+<div class="card"><div class="icon">📅</div><h3>Draft from last week</h3><p>Start from last week's rota and move what changed.</p></div>
+<div class="card"><div class="icon">🔄</div><h3>Staff swap shifts</h3><p>Staff offer and take shifts. You approve each swap.</p></div>
+<div class="card"><div class="icon">📤</div><h3>Export hours</h3><p>Download the hours as a CSV for payroll.</p></div>
+</div></section>
+<section class="cta" id="cta"><h2 style="margin-bottom:8px">Ready to get started?</h2><p>Free for up to 5 staff. $12 a month per café after that.</p><a class="btn" href="#cta">Draft your first week</a></section>
+</body></html>

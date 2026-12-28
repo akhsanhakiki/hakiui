@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>All loans, Holm Museum loans</title>
+<!-- slop-look: none -- the frame is a travelling crate painted in the museum's green; stencil letters are drawn, not a font -->
+<style>
+/* slop-look: none -- a neutral work app: one ink-navy, birch and brass only inside the drawing */
+:root{
+  color-scheme:light;
+  /* colour by job: neutrals share one cool hue, one brand colour, colour otherwise means state */
+  --canvas:#eef0f3; --sheet:#fafbfc; --panel:#fff; --hover:#f3f5f8; --sel:#eaeff6;
+  --line:#e4e7ec; --line-strong:#cdd2da; --ink:#171a21; --muted:#5f6673;
+  --brand:#1d3b63; --brand-hover:#284d7e; --on-brand:#fff; --focus:#2563c9;
+  --need:#b3261e; --need-bg:#fcefee; --done:#1a7444;
+  --birch:#e6d8bf; --birch-lit:#f2e9d8; --birch-dark:#cdb993; --birch-edge:#8f98a5; --birch-ink:#3b3424;
+  --foam:#e9ecf0; --cut:#d3d8df; --cut-line:#8b94a2; --crack:#c8372d;
+  /* space: 4 8 12 16 24, and what each is for */
+  --tight:4px; --near:8px; --cell:12px; --pad:16px; --page:24px;
+  /* one height for everything that is pressed, one for a panel head */
+  --control:36px; --bar:48px; --top:56px; --open:240px; --rail:64px;
+  --r-control:8px; --r-panel:12px; --r-sheet:16px;
+  --lift:0 1px 2px rgb(23 26 33/.05); --float:0 0 0 1px rgb(23 26 33/.07),0 8px 24px rgb(23 26 33/.14);
+  --out:cubic-bezier(.23,1,.32,1);
+  --font:Inter,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --canvas:#0f1115; --sheet:#15181d; --panel:#1b1f25; --hover:#22272e; --sel:#243044;
+  --line:#2a2f37; --line-strong:#3e4550; --ink:#e9ebef; --muted:#a0a7b3;
+  --brand:#a9c5ec; --brand-hover:#c0d5f3; --on-brand:#111a28; --focus:#8ab4f8;
+  --need:#ff9a90; --need-bg:#371d1b; --done:#7fcf9f;
+  --birch:#6d6049; --birch-lit:#7f7157; --birch-dark:#554a37; --birch-edge:#596270; --birch-ink:#f0e8d8;
+  --foam:#242932; --cut:#171b21; --cut-line:#7b8492; --crack:#ff8a7d;
+  --lift:0 0 0 0 transparent; --float:0 0 0 1px rgb(255 255 255/.09),0 8px 24px rgb(0 0 0/.5);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--canvas);color:var(--ink);font:14px/20px var(--font);font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;overflow:hidden}
+h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset{margin:0;padding:0;border:0}
+h1{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.01em}
+h2,h3,b,strong{font-size:14px;line-height:20px;font-weight:600}
+small,figcaption{font-size:12px;line-height:16px;color:var(--muted)}
+ul,ol{list-style:none}a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;user-select:none;-webkit-user-select:none}
+button,a{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;left:8px;top:-60px;z-index:9;background:var(--brand);color:var(--on-brand);padding:8px 16px;border-radius:var(--r-control)}.skip:focus{top:8px}
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mut{color:var(--muted)}.nb{white-space:nowrap}.late{color:var(--need)!important;font-weight:600}
+
+/* ---------- buttons: three kinds, one height */
+.btn,.tool{display:inline-flex;align-items:center;justify-content:center;gap:var(--near);height:var(--control);border:0;border-radius:var(--r-control);background:none;text-decoration:none;white-space:nowrap;transition:background-color .15s,transform .14s var(--out)}
+.btn{padding:0 var(--pad);font-weight:600;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.btn.main{background:var(--brand);color:var(--on-brand);box-shadow:none}
+.tool{padding:0 var(--cell)}.tool.only{width:var(--control);padding:0}
+.btn:active,.tool:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.btn:hover,.tool:hover{background:var(--hover)}.btn.main:hover{background:var(--brand-hover)}}
+.link{background:none;border:0;padding:0;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+/* actions: always the last row, right side, primary at the far right */
+.foot{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:var(--near);padding:var(--cell) var(--pad);border-top:1px solid var(--line)}
+.foot .mut{margin-right:auto}.foot .main{order:9}
+
+/* ---------- frame */
+#app{position:relative;display:grid;grid-template:var(--top) minmax(0,1fr)/var(--open) minmax(0,1fr);height:100dvh;overflow:hidden}
+#app.fold{grid-template-columns:var(--rail) minmax(0,1fr)}
+.brand{display:flex;align-items:center;width:var(--open);padding-left:20px;color:var(--ink);text-decoration:none}
+.brand svg{height:20px;display:block;clip-path:inset(0);transition:clip-path .22s var(--out)}
+#app.fold>.brand svg{clip-path:inset(0 76% 0 0)}
+.top{display:flex;align-items:center;gap:var(--tight);padding-right:var(--cell);min-width:0;background:var(--canvas);z-index:3}
+.top b{overflow:hidden;text-overflow:ellipsis}.top .tool>span:not(.sr){color:var(--muted)}.grow{flex:1}
+.menu-btn,.bottom{display:none}
+/* the sidebar is always laid out at full width; folding only clips it, so icons never move */
+.side{width:var(--open);padding:var(--near) var(--cell);display:flex;flex-direction:column;overflow:hidden auto;scrollbar-width:none}
+.nav{display:grid;gap:2px}
+.nav a{position:relative;display:flex;align-items:center;gap:var(--cell);height:var(--control);padding:0 var(--cell);border-radius:var(--r-control);text-decoration:none;color:var(--muted);clip-path:inset(0 0 0 0 round 8px);transition:clip-path .22s var(--out),background-color .15s}
+.nav a[aria-current=page]{background:var(--panel);color:var(--ink);font-weight:600}
+@media (hover:hover) and (pointer:fine){.nav a:not([aria-current]):hover{background:rgb(23 26 33/.05);color:var(--ink)}[data-theme=dark] .nav a:not([aria-current]):hover{background:rgb(255 255 255/.06)}}
+.nav .n{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--brand);color:var(--on-brand);font-size:12px;line-height:20px;font-weight:600;text-align:center}
+.nav .ok{margin-left:auto;color:var(--done);display:flex}
+.nav .t,.nav h2,.nav .sub,.nav .n,.nav .ok{transition:opacity .12s}
+.nav h2{padding:var(--pad) var(--cell) 0}.nav .sub{padding:0 var(--cell) var(--near);font-size:12px;line-height:16px;color:var(--muted)}
+.fold .side .nav a{clip-path:inset(0 176px 0 0 round 8px)}
+.fold .side .t,.fold .side h2,.fold .side .sub,.fold .side .n,.fold .side .ok{opacity:0}
+.nav .dot{position:absolute;left:28px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 2px var(--canvas);opacity:0;transition:opacity .12s}
+.fold .side .dot{opacity:1}
+/* the sheet's ground is its own layer: its left edge moves by clip, the page by transform, nothing is laid out twice */
+.ground{position:absolute;inset:var(--top) var(--cell) var(--cell) var(--rail);background:var(--sheet);clip-path:inset(0 0 0 176px round 16px);transition:clip-path .22s var(--out);z-index:1}
+.fold .ground{clip-path:inset(0 0 0 0 round 16px)}
+main{position:relative;z-index:2;margin:0 var(--cell) var(--cell) 0;border-radius:var(--r-sheet);overflow:auto;min-width:0;scrollbar-gutter:stable;overscroll-behavior:contain}
+.page{max-width:1400px;margin:0 auto;padding:20px var(--page) var(--page)}
+
+/* ---------- page parts: head, panel, table, state */
+.head{display:flex;gap:var(--page);justify-content:space-between;margin-bottom:var(--pad)}
+.head>div{min-width:0}.head .sub{color:var(--muted);min-height:20px}
+.head .flash{color:var(--ink);display:flex;gap:var(--near);align-items:center}.flash .ic{color:var(--done)}
+.when{text-align:right;white-space:nowrap}.when b{display:block;line-height:28px}.when span{color:var(--muted)}
+.panel{background:var(--panel);border-radius:var(--r-panel);box-shadow:var(--lift),0 0 0 1px var(--line);overflow:hidden;min-width:0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:var(--cell);min-height:var(--bar);padding:var(--near) var(--pad);border-bottom:1px solid var(--line)}
+.bar .mut{font-size:12px}
+.in{padding:var(--pad)}
+.grid{display:grid;gap:var(--pad);align-items:start}
+.stack{display:grid;gap:var(--pad);min-width:0}
+.gate{display:flex;gap:var(--near);padding:var(--cell) var(--pad);border-radius:var(--r-panel);margin-bottom:var(--pad);background:var(--need-bg)}
+.gate .ic{color:var(--need);margin-top:2px}
+.st{display:inline-flex;gap:var(--near);align-items:center;white-space:nowrap}
+.st.need{color:var(--need);font-weight:600}.st.wait,.st.off{color:var(--muted)}.st.done .ic{color:var(--done)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{padding:var(--cell) var(--pad);text-align:left;vertical-align:middle;border-bottom:1px solid var(--line)}
+.tbl thead th{font-size:12px;line-height:16px;font-weight:500;color:var(--muted);white-space:nowrap}
+.tbl tbody:last-of-type tr:last-child td{border-bottom:0}
+.tbl .num{text-align:right}
+.tbl .grp th{padding-block:var(--near);background:var(--sheet);font-size:12px;line-height:16px;font-weight:600}
+.tbl tfoot td{border-top:1px solid var(--line);border-bottom:0;font-weight:600}
+.tbl small{display:block}
+.tbl tr.go{cursor:pointer}.tbl tr.open td{background:var(--sel)}
+@media (hover:hover) and (pointer:fine){.tbl tr.go:not(.open):hover td{background:var(--hover)}.nm a:hover{text-decoration:underline;text-underline-offset:3px}}
+.nm{display:flex;align-items:center;gap:var(--cell)}.nm a{font-weight:600;text-decoration:none}
+.thumb{width:36px;height:36px;flex:none}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 var(--pad);padding:var(--cell) var(--pad);border-top:1px solid var(--line);align-items:center}
+.rows li:first-child{border-top:0}.rows p{color:var(--muted)}
+.rows .acts{grid-column:1/-1;display:flex;justify-content:flex-end;gap:var(--near);margin-top:var(--cell)}
+
+/* ---------- all loans */
+.loans .nm svg{width:112px;height:auto;border-radius:4px;flex:none}
+.loans .c{width:72px;padding-inline:0;text-align:center}
+.loans .act{width:216px}.loans .act .btn{width:100%}
+.loans .phone-stage{display:none}.loans .what b{display:block}
+.trk{position:relative;height:16px;display:block}
+.trk::before{content:"";position:absolute;top:7px;left:0;right:0;height:2px;background:var(--line-strong)}
+.c.first .trk::before{left:50%}.c.last .trk::before{right:50%}
+.trk.past::before{background:var(--brand)}
+.trk.here::before{background:linear-gradient(90deg,var(--brand) 50%,var(--line-strong) 50%)}
+.c.first .trk.here::before{background:var(--line-strong)}.c.last .trk.here::before{background:var(--brand)}
+.trk::after{content:"";position:absolute;left:50%;top:8px;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--panel);box-shadow:inset 0 0 0 2px var(--line-strong)}
+.trk.past::after{background:var(--brand);box-shadow:none}
+.trk.here::after{width:16px;height:16px;margin:-8px;box-shadow:inset 0 0 0 4px var(--brand)}
+
+/* ---------- one loan */
+.ov{grid-template-columns:minmax(0,1fr) 360px}
+.crate{display:block;width:100%;height:auto}
+.crate text{font-family:var(--font);font-size:13px;font-weight:600;fill:var(--ink)}
+.crate .t2{font-size:12px;font-weight:400;fill:var(--muted)}.crate .t2.need{fill:var(--need);font-weight:600}.crate .cut{transition:stroke .15s}
+.crate a{text-decoration:none}.crate a:focus-visible{outline:none}
+.crate a:focus-visible .cut{stroke:var(--focus)}
+@media (hover:hover) and (pointer:fine){.crate a:hover .cut{stroke:var(--line-strong)}}
+.next .who{font-size:12px;line-height:16px;color:var(--muted);margin-bottom:var(--tight)}.next .who.me{color:var(--need);font-weight:600}
+.next h2.job{font-size:16px;line-height:24px;margin-bottom:var(--tight)}
+.steps li{display:grid;grid-template-columns:16px 1fr auto;gap:0 var(--near);padding:var(--near) var(--pad);border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0}.steps .ic{margin-top:2px}
+.steps .p,.steps .is-done{color:var(--muted)}.steps .is-done .ic{color:var(--done)}.steps .is-later .ic{color:var(--line-strong)}
+.steps .is-now .ic{color:var(--need)}.steps .is-now>span:nth-child(2){font-weight:600}
+.steps .sub{grid-column:2/-1;font-weight:400;color:var(--muted)}
+.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--pad);padding:var(--pad)}
+.stages li{position:relative;padding-top:var(--cell);font-size:12px;line-height:16px;color:var(--muted);border-top:4px solid var(--line)}
+.stages b{display:flex;gap:var(--tight);align-items:center;color:var(--ink);margin-bottom:var(--tight)}
+.stages .past,.stages .here{border-color:var(--brand)}.stages .past .ic{color:var(--done)}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.split{grid-template-columns:minmax(0,1fr) 400px}
+.detail .back{display:none}
+.figure{background:var(--foam);display:grid;place-items:center;height:176px;border-bottom:1px solid var(--line)}
+.figure>svg{height:144px;width:auto;max-width:90%}
+.crack{display:grid;grid-template-columns:160px 1fr;gap:var(--pad);background:var(--foam);border-bottom:1px solid var(--line)}
+.crack svg{display:block;width:100%;height:100%;object-fit:cover}
+.crack .m{padding:var(--pad) var(--pad) var(--pad) 0}
+.crack .m p{font-size:12px;line-height:16px;color:var(--muted)}.crack .m b{display:block;font-size:20px;line-height:28px}
+.crack .now b{color:var(--need)}
+.rule{height:16px;margin:var(--tight) 0 var(--cell);position:relative;background:repeating-linear-gradient(90deg,var(--cut-line) 0 1px,transparent 1px calc(100%/14)) bottom/100% 6px no-repeat;border-right:1px solid var(--cut-line)}
+.rule i{position:absolute;left:0;top:0;height:8px;background:var(--cut-line)}.rule i+i{background:var(--crack)}
+.opt+.opt{margin-top:var(--cell)}.opt p{color:var(--muted)}
+.facts{display:grid;grid-template-columns:112px 1fr;gap:var(--tight) var(--pad);padding:var(--cell) var(--pad);border-top:1px solid var(--line)}.facts dt{color:var(--muted)}
+.check legend{font-weight:600;margin-bottom:var(--tight)}
+.check label.r{display:flex;gap:var(--near);align-items:center;min-height:var(--control)}
+input[type=radio]{width:16px;height:16px;accent-color:var(--brand);margin:0}
+.fld{display:grid;gap:var(--tight);margin-top:var(--cell)}.fld>span:not(.sr){font-weight:600}
+.fld input,.sel{width:100%;height:var(--control);border:0;border-radius:var(--r-control);background:var(--panel);box-shadow:inset 0 0 0 1px var(--line-strong);padding:0 var(--cell)}
+.sel{width:auto}
+.err{color:var(--need);font-weight:600;min-height:20px;margin-top:var(--tight)}
+.signed{border-bottom:1px solid var(--ink);height:64px;display:flex;align-items:flex-end;padding-bottom:var(--tight);font-size:20px;line-height:28px;margin:0 var(--pad)}
+.under{display:flex;justify-content:space-between;gap:var(--cell);padding:var(--near) var(--pad) var(--pad);font-size:12px;line-height:16px;color:var(--muted)}
+.checks .bad .ic{color:var(--need)}.checks .good .ic{color:var(--done)}
+.checks li{grid-template-columns:16px 1fr;gap:var(--near);align-items:start}.checks .ic{margin-top:2px}
+.filter{display:flex;align-items:center;gap:var(--near)}
+.empty{padding:40px var(--page);text-align:center}.empty p{color:var(--muted);margin:var(--tight) auto var(--pad);max-width:46ch}
+
+/* ---------- things that open: from the control that opened them, short, and they can turn round midway */
+[popover],dialog{border:0;background:var(--panel);color:var(--ink);box-shadow:var(--float);transition:opacity .18s var(--out),transform .18s var(--out),display .18s allow-discrete,overlay .18s allow-discrete;opacity:0;transform:scale(.97)}
+[popover]:popover-open,dialog[open]{opacity:1;transform:none}
+@starting-style{[popover]:popover-open,dialog[open]{opacity:0;transform:scale(.97)}}
+[popover]{position:fixed;inset:auto;margin:0;border-radius:var(--r-panel);padding:var(--near);width:304px;max-width:calc(100vw - 24px)}
+#pop-loans{top:52px;left:calc(var(--open) + 4px);transform-origin:0 0}.fold #pop-loans{left:calc(var(--rail) + 4px)}#pop-day,#pop-me{top:52px;right:12px;transform-origin:100% 0}
+.pop a,.pop button.it{display:block;width:100%;text-align:left;border:0;background:none;padding:var(--near);border-radius:var(--r-control);text-decoration:none}
+.pop small{display:block}.pop p{padding:var(--near);font-size:12px;line-height:16px;color:var(--muted)}
+.pop button.it[aria-pressed=true]{background:var(--sel)}.pop hr{border:0;border-top:1px solid var(--line);margin:var(--near) 0}.pop .fld{margin:0 0 var(--near)}
+@media (hover:hover) and (pointer:fine){.pop a:hover,.pop button.it:not([aria-pressed=true]):hover{background:var(--hover)}}
+dialog{border-radius:var(--r-sheet);padding:0;width:440px;max-width:calc(100vw - 32px)}
+dialog::backdrop{background:rgb(15 17 21/.45)}
+dialog form>*{margin-inline:var(--pad)}dialog h2{font-size:16px;line-height:24px;margin-top:var(--pad)}dialog .row{display:flex;justify-content:flex-end;gap:var(--near);margin:var(--pad) 0 0;padding:var(--cell) var(--pad);border-top:1px solid var(--line)}dialog .row .main{order:9}
+
+/* ---------- 760 to 1199: rail by default, side column narrower, then one column */
+@media (max-width:1199px){.ov,.split,.two.wide{grid-template-columns:minmax(0,1fr) 336px}.loans .c{width:56px}.loans .act{width:192px}.crack{grid-template-columns:120px 1fr}}
+@media (max-width:1023px){
+  .ov,.split,.two,.two.wide{grid-template-columns:minmax(0,1fr)}
+  .ov .next,.split .detail,.two .signbox{order:-1}
+  .top .dest,.me-role,.day-btn span{display:none}
+  .loans .c{display:none}.loans .phone-stage{display:block}
+}
+/* ---------- phone: drawer and bottom bar, 44px targets, rows of two lines */
+@media (max-width:759px){
+  :root{--control:44px;--page:16px}
+  html,body{height:auto;overflow:visible}
+  #app,#app.fold{display:block;height:auto;overflow:visible}
+  .side,#app>.brand,.fold-btn,.day-btn,.top .grow,.ground{display:none!important}
+  .top{position:sticky;top:0;padding:0 4px;height:var(--top)}
+  .menu-btn{display:inline-flex}.loan-btn{min-width:0}.me-btn{margin-left:auto}
+  main{margin:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;overflow:visible;background:var(--sheet);min-height:calc(100dvh - var(--top))}
+  .page{padding:16px 16px calc(88px + env(safe-area-inset-bottom))}
+  .head{display:block}.when{text-align:left;margin-top:var(--tight)}.when b,.when span{display:inline;line-height:20px}
+  .fld input,.sel{font-size:16px}
+  dialog .row{flex-direction:column}dialog .row .main{order:-1}
+  .foot{flex-direction:column;align-items:stretch}.foot .main{order:-1}.foot .mut{margin:0}.rows .acts .btn{flex:1}
+  .bottom{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;inset:auto 0 0;z-index:4;background:var(--panel);box-shadow:0 -1px 0 var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  .bottom a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--tight);height:52px;font-size:12px;line-height:16px;text-decoration:none;color:var(--muted);border-radius:var(--r-control)}
+  .bottom a[aria-current=page]{color:var(--brand);font-weight:600}.bottom a:active{background:var(--hover)}
+  .bottom .n{position:absolute;top:4px;left:calc(50% + 8px);min-width:16px;padding:0 4px;height:16px;border-radius:8px;font-size:12px;line-height:16px;text-align:center;background:var(--brand);color:var(--on-brand);font-weight:600}
+  #pop-nav{inset:0 auto 0 0;height:100dvh;width:288px;border-radius:0 var(--r-sheet) var(--r-sheet) 0;padding:var(--cell);background:var(--canvas);overflow:auto;opacity:1;transform:translateX(-100%);transition-duration:.26s;transition-timing-function:cubic-bezier(.32,.72,0,1)}
+  #pop-nav:popover-open{transform:none}#pop-nav::backdrop{background:rgb(15 17 21/.45)}
+  @starting-style{#pop-nav:popover-open{opacity:1;transform:translateX(-100%)}}
+  #pop-nav .brand{height:var(--control);width:auto;padding-left:var(--cell)}#pop-nav .dot{display:none}#pop-nav .pop{margin-top:var(--pad)}
+  #pop-loans,.fold #pop-loans{left:12px;right:12px;width:auto}
+  .tbl.m,.tbl.m tbody,.tbl.m tr,.tbl.m td,.tbl.m tfoot{display:block}.tbl.m thead{display:none}
+  .tbl.m .grp th{display:block}.tbl.m td{border:0!important;padding:0}
+  .tbl.m tbody tr:not(.grp){padding:var(--cell) var(--pad);border-bottom:1px solid var(--line)}.tbl.m tbody:last-of-type tr:last-child{border-bottom:0}
+  .objs tr.go{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:0 var(--cell);align-items:center}.objs tr.go.open td{background:none}
+  .objs td.num{order:3;grid-column:1/-1;text-align:left;padding-left:48px!important;font-size:12px;line-height:16px;color:var(--muted)}.objs td.num::before{content:"Insured value "}
+  .objs small{display:none}
+  .tbl.objs tfoot tr{display:flex;justify-content:space-between;padding:var(--cell) var(--pad)}.tbl.objs tfoot td.num{padding:0!important;color:var(--ink);font-size:14px}.objs tfoot td.num::before{content:none}.objs tfoot td:last-child{display:none}
+  .tbl.loans .c{display:none}.loans .what,.loans .act{margin-top:var(--cell)}.loans .act{width:auto}.loans .act.quiet{display:none}.loans .nm svg{width:88px}
+  .tbl.acts tbody tr:not(.grp){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 var(--cell)}.acts td:last-child{order:-1;grid-row:1/4}.acts td{font-size:12px;line-height:16px;color:var(--muted);text-align:right}.acts td:last-child{font-size:14px;line-height:20px;color:var(--ink);text-align:left}
+  .split.item .list,.split:not(.item) .detail{display:none}
+  .detail .back{display:inline-flex;align-items:center;gap:var(--near);height:var(--control);font-weight:600;text-decoration:none}
+  .item-open .head .sub:not(.flash),.item-open .when{display:none}.item-open .head{margin-bottom:0}
+  .crate text{display:none}
+  .stages{grid-template-columns:1fr;gap:0;padding:0}.stages li{border-top:1px solid var(--line);padding:var(--cell) var(--pad);display:grid;grid-template-columns:104px 1fr}.stages li:first-child{border-top:0}.stages b{margin:0}.stages .here{box-shadow:inset 4px 0 0 var(--brand)}
+}
+@media (prefers-reduced-motion:no-preference){.fresh{animation:drop .3s var(--out)}@keyframes drop{from{opacity:0;transform:translateY(-12px)}}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01s!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-act="skip">Skip to the page</a>
+<div id="app"></div>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
+<script>
+"use strict";
+/* ------------------------------------------------ 1. data */
+const PEOPLE = {
+  ines:{name:"Ines Varga",short:"Ines",role:"Registrar",can:"Prepares everything"},
+  tom:{name:"Tom Osei",short:"Tom",role:"Conservator",can:"Passes condition checks"},
+  marta:{name:"Dr Marta Lind",short:"Marta",role:"Head of collections",can:"Signs loans out"},
+};
+const STAGES = ["Request","Condition","Insurance","Transport","Return"];
+const unnamed = (n, from, extra) => Array.from({length:n}, (_, i) => ({id:"object-"+(i+from), name:"Object "+(i+from), detail:"Name not in the sample data", value:null, kind:"parcel", check:"unchecked", ...extra}));
+const seed = () => ({
+  v:3, day:"2026-03-09", me:"ines", fold:false, theme:"light",
+  loans:[
+    {id:"salt-and-sail", name:"Salt and Sail", to:"Port Gallery", place:"Aldmere", the:"the Port Gallery", accepted:true,
+     truck:"2026-03-12T09:00", show:["2026-03-20","2026-06-28"],
+     docs:{agreement:{state:"in",date:"2026-02-24"}, insurance:{state:"asked",date:"2026-03-02"}, transport:{state:"in"}},
+     objects:[
+      {id:"figurehead",name:"Ship’s figurehead",short:"figurehead",detail:"Oak, about 1790",value:48000,kind:"figurehead",check:"problem",note:"Crack at the left shoulder",crack:{now:14,was:9,wasDate:"May 2023"}},
+      {id:"log-book",name:"Whaling log book",short:"log book",detail:"1841",value:12000,kind:"book",check:"unchecked"},
+      {id:"sextant",name:"Brass sextant",short:"sextant",detail:"1822",value:9500,kind:"sextant",check:"passed",date:"2026-03-06"},
+      {id:"bell",name:"Harbour master’s bell",short:"bell",detail:"1808",value:7400,kind:"bell",check:"passed",date:"2026-03-06"},
+      {id:"locker-door",name:"Painted sail locker door",short:"locker door",detail:"Year not recorded",value:6200,kind:"door",check:"passed",date:"2026-03-06"},
+      {id:"collar",name:"Embroidered sailor’s collar",short:"collar",detail:"1880s",value:2100,kind:"collar",check:"limited",limit:"Light no more than 50 lux"},
+     ]},
+    {id:"first-radios", name:"First Radios", to:"Technical Museum", place:"Orrby", the:"the Technical Museum", accepted:true, due:"2026-03-06", collected:"unknown", signed:{by:"marta"},
+     docs:{agreement:{state:"unknown"},insurance:{state:"unknown"},transport:{state:"unknown"}},
+     objects:[{id:"crystal-receiver",name:"Crystal receiver",short:"crystal receiver",detail:"Year not in the sample data",value:null,kind:"radio",check:"passed",where:"out"}, ...unnamed(3,2,{check:"passed",where:"back"})]},
+    {id:"paper-gardens", name:"Paper Gardens", to:"Ebba Library", the:"Ebba Library", accepted:false, asked:"2026-02-27", answerBy:"2026-03-13",
+     docs:{agreement:{state:"none"},insurance:{state:"none"},transport:{state:"none"}}, objects:unnamed(11,1)},
+    {id:"glass-from-the-north", name:"Glass from the North", to:"Tarn House", the:"Tarn House", accepted:true, truck:"2026-03-10T14:00", signed:{by:"marta",date:"2026-03-05"},
+     docs:{agreement:{state:"in"},insurance:{state:"in"},transport:{state:"in"}}, objects:unnamed(3,1,{check:"passed"})},
+  ],
+  log:[
+    {d:"2026-03-06",who:"tom",l:"salt-and-sail",item:"Brass sextant",from:"Not checked",to:"Passed"},
+    {d:"2026-03-06",who:"tom",l:"salt-and-sail",item:"Harbour master’s bell",from:"Not checked",to:"Passed"},
+    {d:"2026-03-06",who:"tom",l:"salt-and-sail",item:"Painted sail locker door",from:"Not checked",to:"Passed"},
+    {d:"2026-03-05",who:"marta",l:"glass-from-the-north",item:"Sign-off",from:"Not signed",to:"Signed out"},
+    {d:"2026-03-02",who:"ines",l:"salt-and-sail",item:"Insurance certificate",from:"Not asked for",to:"Asked for"},
+    {d:"2026-02-27",who:"Ebba Library",l:"paper-gardens",item:"Loan request",from:"",to:"Received, 11 objects"},
+    {d:"2026-02-24",who:"",l:"salt-and-sail",item:"Loan agreement",from:"Not signed",to:"Signed"},
+  ]});
+const KEY = "holm-loans-2";
+let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch {}
+if (!S || S.v !== seed().v) S = seed();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+let flash = null, fresh = null;
+
+/* ------------------------------------------------ 2. formats */
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const D = (iso) => new Date(iso.slice(0,10) + "T12:00");
+const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const add = (iso, n) => { const d = D(iso); d.setDate(d.getDate() + n); return isoOf(d); };
+const diff = (a, b = S.day) => Math.round((D(a) - D(b)) / 864e5);
+const WD = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], MO = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const date = (iso) => `${D(iso).getDate()} ${MO[D(iso).getMonth()]}`;
+const long = (iso) => `${WD[D(iso).getDay()]} ${date(iso)}`;
+const short = (iso) => `${WD[D(iso).getDay()].slice(0,3)} ${date(iso)}`;
+const at = (iso) => `${short(iso)}, ${iso.slice(11,16)}`;
+const rel = (iso) => { const n = diff(iso); return n === 0 ? "today" : n === 1 ? "tomorrow" : n === -1 ? "yesterday" : n > 0 ? `in ${n} days` : `${-n} days ago`; };
+const lateBy = (iso) => { const n = -diff(iso); return `${n} ${n === 1 ? "day" : "days"} late`; };
+const num = (n) => n == null ? "Not recorded" : n.toLocaleString("en-GB");
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const shortName = (o) => o.short || o.name;
+const the = (o) => o.short ? "the " + o.short : o.name;
+const P = (id) => PEOPLE[id]?.name ?? id;
+
+/* ------------------------------------------------ 3. what is true about a loan; every count comes from here */
+const STATUS = { // one word, tone and mark per state
+  problem:["Needs a decision","need"], asked:["Repair asked for","need"], repair:["In repair","wait"], ready:["Check again","need"],
+  unchecked:["Not checked","need"], passed:["Passed","done"], limited:["Passed with a limit","done"], withdrawn:["Withdrawn","off"],
+  out:["Away","wait"], late:["Late","need"], back:["Back","done"],
+};
+const going = (l) => l.objects.filter((o) => o.check !== "withdrawn");
+const isSettled = (o) => ["passed","limited","withdrawn"].includes(o.check);
+const unsettled = (l) => l.objects.filter((o) => !isSettled(o));
+const isBack = (o) => o.where === "back";
+const isOver = (l) => l.declined || (l.collected && going(l).every(isBack));
+const overdue = (l) => !!l.due && diff(l.due) < 0;
+const status = (l, o) => o.check === "withdrawn" ? "withdrawn" : l.collected ? (isBack(o) ? "back" : overdue(l) ? "late" : "out")
+  : o.check === "repair" && diff(o.ready) <= 0 ? "ready" : o.check;
+const stage = (l) => !l.accepted ? 0 : l.collected ? 4 : l.signed ? 3 : unsettled(l).length ? 1 : 2;
+const total = (l) => { const g = going(l); return g.some((o) => o.value == null) ? null : g.reduce((n, o) => n + o.value, 0); };
+const limits = (l) => going(l).filter((o) => o.check === "limited");
+const blockers = (l) => [
+  ...(unsettled(l).length ? [{t:`${plural(unsettled(l).length,"object")} ${unsettled(l).length === 1 ? "has" : "have"} not passed or been withdrawn.`, a:unsettled(l).length > 2 ? "Open the objects" : unsettled(l).map(shortName).join(" and "), h:url(l,"objects/"+unsettled(l)[0].id)}] : []),
+  ...(!going(l).length ? [{t:"Every object is withdrawn, so nothing is left to lend.", a:"Open the objects", h:url(l,"objects")}] : []),
+  ...(l.docs.insurance.state !== "in" ? [{t:"The insurance certificate is not in.", a:"Open the documents", h:url(l,"documents")}] : []),
+];
+const url = (l, p = "overview") => `#/${l.id}/${p}`;
+
+/** Everything that still has to happen now, with who can do it. who:[] means we wait for something outside. */
+function tasks(l) {
+  const s = stage(l), T = [];
+  if (isOver(l)) return T;
+  if (s === 0) return [{who:["ines"],screen:"overview",t:`Answer ${l.to}`,b:`They asked for ${l.objects.length} objects on ${date(l.asked)} and want an answer by ${long(l.answerBy)}.`,cta:["Answer the request",url(l)]}];
+  if (s <= 2) {
+    const many = unsettled(l).filter((o) => o.check === "unchecked");
+    for (const o of unsettled(l)) {
+      const st = status(l,o), h = url(l,"objects/"+o.id), n = the(o);
+      if (st === "problem") T.push({who:["ines","tom"],screen:"objects",o,t:`Decide on ${n}`,b:o.crack ? `The crack at the left shoulder is ${o.crack.now} cm. In ${o.crack.wasDate} it was ${o.crack.was} cm. Repair it or withdraw it.` : `${o.note}. Repair it or withdraw it.`,cta:[`Open ${n}`,h]});
+      if (st === "asked") T.push({who:["tom"],screen:"objects",o,t:`Repair ${n}`,b:`Ines asked for the repair. It takes one day.`,cta:[`Open ${n}`,h]});
+      if (st === "repair") T.push({who:[],on:"Tom Osei",screen:"objects",o,t:`${cap(shortName(o))} in repair`,b:`Tom can check it again ${long(o.ready)}.`,cta:[`Open ${n}`,h]});
+      if (st === "ready") T.push({who:["tom"],screen:"objects",o,t:`Check ${n} again`,b:"The repair is done. It counts once it has passed.",cta:[`Open ${n}`,h]});
+      if (st === "unchecked" && (many.length < 3 || o === many[0])) T.push({who:["tom"],screen:"objects",o,n:many.length < 3 ? 1 : many.length,t:many.length < 3 ? `Check ${n}` : `Check ${many.length} objects`,b:many.length < 3 ? "It has no condition check yet." : "None of them has a condition check yet.",cta:[many.length < 3 ? `Open ${n}` : "Open the objects",h]});
+    }
+    if (l.docs.agreement.state === "none") T.push({who:["ines"],screen:"documents",t:"Get the loan agreement signed",b:`${cap(l.the)} has to sign it.`,cta:["Open the documents",url(l,"documents")]});
+    if (l.docs.transport.state === "none") T.push({who:["ines"],screen:"documents",t:"Book the transport",b:"No collection day is recorded yet.",cta:["Open the documents",url(l,"documents")]});
+    if (!unsettled(l).length && going(l).length) {
+      const i = l.docs.insurance.state;
+      if (i === "asked" || i === "none") T.unshift({who:["ines"],screen:"documents",t:"Send the final object list",b:`All ${going(l).length} objects are settled. The insurer needs this list before it sends the certificate.`,cta:["Open the documents",url(l,"documents")]});
+      if (i === "sent") T.push({who:[],on:"the insurer",screen:"documents",t:"Waiting for the certificate",b:`The insurer got the final list on ${date(l.docs.insurance.sent)}. Record the certificate when it comes.`,cta:["Open the documents",url(l,"documents")]});
+      if (i === "in") T.unshift({who:["marta"],screen:"signoff",t:"Sign the loan out",b:`${going(l).length} objects are settled and the insurance certificate is in.`,cta:["Open sign-off",url(l,"signoff")]});
+    }
+  }
+  if (s === 3) {
+    const due = !l.truck || diff(l.truck) <= 0;
+    const signed = l.signed.date ? `Dr Marta Lind signed it out on ${date(l.signed.date)}.` : "It is signed out.";
+    T.push(due ? {who:["ines"],screen:"overview",t:"Record the collection",b:`${signed} The truck ${l.truck ? "is booked for " + at(l.truck) : "has no recorded day"}.`,cta:["Open the loan",url(l)]}
+      : {who:[],on:"the truck",screen:"overview",t:`Collected ${rel(l.truck)}, ${l.truck.slice(11,16)}`,b:`Nothing is missing. ${signed}`,cta:["Open the loan",url(l)]});
+  }
+  if (s === 4) {
+    const away = going(l).filter((o) => !isBack(o));
+    if (overdue(l)) for (const o of away) T.push(o.chased ? {who:[],on:l.the,screen:"objects",o,t:`${cap(shortName(o))} is still away`,b:`You asked for it on ${date(o.chased)}. It was due back ${long(l.due)}.`,cta:[`Open ${the(o)}`,url(l,"objects/"+o.id)]}
+      : {who:["ines"],screen:"objects",o,t:`Ask for ${the(o)}`,b:`${going(l).length - away.length} of ${going(l).length} objects are back. This one was due ${long(l.due)}.`,cta:[`Open ${the(o)}`,url(l,"objects/"+o.id)]});
+    else T.push({who:[],on:l.the,screen:"objects",t:"Out on loan",b:`${plural(away.length,"object")} at ${l.the}. ${l.show ? "The exhibition closes on " + date(l.show[1]) + "." : ""}`,cta:["Open the objects",url(l,"objects")]});
+  }
+  return T;
+}
+const mine = (l, screen) => tasks(l).filter((t) => t.who.includes(S.me) && (!screen || t.screen === screen));
+const count = (list) => list.reduce((n, t) => n + (t.n || 1), 0);
+const lead = (l) => mine(l)[0] || tasks(l).find((t) => t.who.length) || tasks(l)[0];
+function deadline(l) {
+  const s = stage(l);
+  if (l.declined) return {a:"Declined",b:date(l.declined)};
+  if (isOver(l)) return {a:"Everything is back",b:""};
+  if (s === 0) return {a:`Answer by ${short(l.answerBy)}`, b:diff(l.answerBy) < 0 ? lateBy(l.answerBy) : rel(l.answerBy), late:diff(l.answerBy) < 0};
+  if (s < 4) return l.truck ? {a:`Truck ${at(l.truck)}`, b:rel(l.truck), late:diff(l.truck) < 0} : {a:"No truck booked", b:"Collection day not recorded"};
+  return l.due ? {a:`Due back ${short(l.due)}`, b:overdue(l) ? lateBy(l.due) : rel(l.due), late:overdue(l)} : {a:"No return date recorded", b:l.show ? `Exhibition closes ${date(l.show[1])}` : ""};
+}
+const urgency = (l) => stage(l) > 0 && stage(l) < 3 && l.truck ? -100 + diff(l.truck) : stage(l) === 4 ? (l.due ? diff(l.due) : 90) : stage(l) === 0 ? diff(l.answerBy) : l.truck ? diff(l.truck) : 50;
+
+/* ------------------------------------------------ 4. changes; each is logged and can be undone */
+function change(l, item, from, to, say, fn, o) {
+  const before = JSON.stringify(S);
+  fn();
+  S.log.unshift({d:S.day, who:S.me, l:l.id, item, from, to});
+  flash = {say, before}; fresh = o?.id ?? null;
+  save(); render(true);
+}
+/** The list the insurer and Marta relied on is no longer the list. */
+function listChanged(l) {
+  const i = l.docs.insurance, lost = [];
+  if (i.state === "in" || i.state === "sent") { S.log.unshift({d:S.day,who:S.me,l:l.id,item:"Insurance certificate",from:i.state === "in" ? "In" : "List sent",to:"Needed again, the object list changed"}); l.docs.insurance = {state:"asked",date:S.day,stale:true}; lost.push("The insurer needs the new list."); }
+  if (l.signed) { S.log.unshift({d:S.day,who:S.me,l:l.id,item:"Sign-off",from:"Signed out",to:"Fell away, the object list changed"}); l.signed = null; l.fell = S.day; lost.push("Marta’s signature fell away."); }
+  return lost.length ? " " + lost.join(" ") : "";
+}
+const setCheck = (l, o, next, say) => { let extra = ""; change(l, o.name, STATUS[status(l,o)][0], STATUS[next.check][0] + (next.limit ? ": " + next.limit : next.note && next.check === "problem" ? ": " + next.note : ""), say, () => { const was = isSettled(o); Object.assign(o, next); if (was) extra = listChanged(l); }, o); if (extra) { flash.say += extra; render(true); } };
+const ACT = {
+  "ask-repair":(l,o) => setCheck(l,o,{check:"asked"},`Tom has been asked to repair ${the(o)}.`),
+  "start-repair":(l,o) => setCheck(l,o,{check:"repair",ready:add(S.day,1)},`Repair of ${the(o)} started. It can be checked again ${long(add(S.day,1))}.`),
+  "withdraw":(l,o) => setCheck(l,o,{check:"withdrawn",was:o.check,limit:o.limit},`${cap(shortName(o))} withdrawn. ${plural(going(l).length - 1,"object")} will travel.`),
+  "restore":(l,o) => setCheck(l,o,{check:["passed","limited"].includes(o.was) ? o.was : o.was === "unchecked" ? "unchecked" : "problem"},`${cap(shortName(o))} is on the loan again.`),
+  "reopen":(l,o) => setCheck(l,o,{check:"unchecked",limit:"",date:null},`${cap(shortName(o))} needs a new check.`),
+  "back":(l,o) => change(l,o.name,"Away","Back",`${cap(shortName(o))} is back.`,() => { o.where = "back"; o.backOn = S.day; },o),
+  "chase":(l,o) => change(l,o.name,"Late","Asked for its return",`Recorded that you asked ${l.the} for ${the(o)}.`,() => { o.chased = S.day; }),
+  "send-list":(l) => change(l,"Final object list","Not sent",`Sent to the insurer, ${going(l).length} objects`,"Final object list sent to the insurer.",() => { l.docs.insurance = {...l.docs.insurance,state:"sent",sent:S.day,stale:false}; }),
+  "cert-in":(l) => change(l,"Insurance certificate","Asked for","In","Insurance certificate is in. Marta can sign.",() => { l.docs.insurance = {...l.docs.insurance,state:"in",date:S.day}; }),
+  "agreement-in":(l) => change(l,"Loan agreement","Not signed","Signed","Loan agreement recorded as signed.",() => { l.docs.agreement = {state:"in",date:S.day}; }),
+  "accept":(l) => change(l,"Loan request","Received","Accepted",`${l.name} accepted. Tom can start the condition checks.`,() => { l.accepted = S.day; }),
+  "decline":(l) => change(l,"Loan request","Received","Declined",`${l.name} declined. It is under Closed loans.`,() => { l.declined = S.day; }),
+  "collect":(l) => change(l,"Collection","Signed out","Collected",`${l.name} has left the museum.`,() => { l.collected = S.day; for (const o of going(l)) o.where = "out"; }),
+  "unsign":(l) => change(l,"Sign-off","Signed out","Signature withdrawn","Signature withdrawn. The loan can’t leave.",() => { l.signed = null; }),
+  "sign":(l) => signDialog(l), "book":(l) => bookDialog(l),
+};
+const dlg = document.getElementById("dlg");
+function openDialog(html, submit) { dlg.innerHTML = `<form method="dialog" novalidate>${html}</form>`; dlg.querySelector("form").onsubmit = (e) => { e.preventDefault(); if (e.submitter?.value === "no") return dlg.close(); const err = submit(new FormData(e.target)); if (err) { dlg.querySelector(".err").textContent = err; dlg.querySelector("input").focus(); } else dlg.close(); }; dlg.showModal(); }
+function signDialog(l) {
+  if (S.me !== "marta" || blockers(l).length) return;
+  openDialog(`<h2 id="dlg-t">Sign out ${esc(l.name)}?</h2><p>${plural(going(l).length,"object")}${total(l) == null ? "" : ", insured for " + num(total(l))}, may leave for ${esc(l.the)}. If the object list changes after this, your signature falls away.</p>
+  <label class="fld"><span>Type your full name to sign</span><input name="n" autocomplete="off" aria-describedby="e1"><small>Marta Lind</small></label><p class="err" id="e1" role="alert"></p>
+  <div class="row"><button class="btn" value="no">Not yet</button><button class="btn main" value="yes">Sign the loan out</button></div>`,
+  (f) => { if (f.get("n").trim().toLowerCase().replace(/^dr\.?\s+/,"").replace(/\s+/g," ") !== "marta lind") return "That is not the right name. Type Marta Lind."; change(l,"Sign-off","Not signed","Signed out",`${l.name} is signed out.`,() => { l.signed = {by:"marta",date:S.day}; l.fell = null; }); });
+}
+function bookDialog(l) {
+  openDialog(`<h2 id="dlg-t">Record the transport booking</h2><p>The day and time the truck comes to Holm Museum.</p>
+  <label class="fld"><span>Day</span><input type="date" name="d" min="${S.day}"></label><label class="fld"><span>Time</span><input type="time" name="t" value="09:00"></label><p class="err" role="alert"></p>
+  <div class="row"><button class="btn" value="no">Cancel</button><button class="btn main" value="yes">Record the booking</button></div>`,
+  (f) => { const d = f.get("d"), t = f.get("t"); if (!d || !t) return "Enter a day and a time."; if (d < S.day) return "That day has passed."; change(l,"Transport booking","Not booked",`Truck ${at(d+"T"+t)}`,"Transport booking recorded.",() => { l.truck = d+"T"+t; l.docs.transport = {state:"in",date:S.day}; }); });
+}
+
+/* ------------------------------------------------ 5. drawings */
+const IC = {check:"M3 8.5l3.2 3.2L13 4.8",clock:"M8 4.6V8l2.2 1.6M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2z",alert:"M8 5v3.6M8 11v.1M8 1.8L14.4 13.4H1.6z",dash:"M4 8h8",ring:"M8 3.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z",
+  menu:"M2.5 4.5h11M2.5 8h11M2.5 11.5h11",left:"M9.5 3.5L5 8l4.5 4.5",down:"M4.5 6.5L8 10l3.5-3.5",crate:"M2 4h12v9H2zM2 7h12M5 4v9M11 4v9",list:"M5.5 4H14M5.5 8H14M5.5 12H14M2.3 4h.1M2.3 8h.1M2.3 12h.1",
+  doc:"M4 2h5l3 3v9H4zM6.2 8h3.6M6.2 10.8h3.6",pen:"M2.5 13.5l.8-3L10.6 3.2l2.2 2.2-7.3 7.3zM8 13.8h5.5",hist:"M8 5v3l2 1.4M2.6 8A5.4 5.4 0 1 0 4.4 4M2.6 2.6V5h2.5",home:"M2.5 7.5L8 3l5.5 4.5M4 6.5V13h8V6.5",box:"M2.5 3h11v3h-11zM3.5 6v7h9V6M6.5 8.7h3",fold:"M2.5 3h11v10h-11zM6 3v10",person:"M8 8a2.6 2.6 0 1 0 0-5.2A2.6 2.6 0 0 0 8 8zM3 13.5c.6-2.4 2.6-3.6 5-3.6s4.400 1.200 5 3.600"};
+const ic = (n) => `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+const TONE = {need:"alert",wait:"clock",done:"check",off:"dash"};
+const st = (k, mineToo = true) => { const tone = STATUS[k][1] === "need" && !mineToo ? "wait" : STATUS[k][1]; return `<span class="st ${tone}">${ic(TONE[tone])}${STATUS[k][0]}</span>`; };
+const forMe = (l, o) => mine(l,"objects").some((t) => t.o ? t.o.id === o.id : o.check === "unchecked");
+
+/* Stencil letters: 6 by 10, stroke 2, with the bridges a cut stencil needs. */
+const GL = {A:"M1 10V2.4L2.4 1H3.6L5 2.4V10M2.6 6.400H4",B:"M1 0V10M2.6 1H4L5 2V4L4 5H2.6M4 5L5 6V8L4 9H2.6",C:"M5 3.200V2.4L3.6 1H3.300M2.500 1H2.4L1 2.4V7.6L2.4 9H2.500M3.300 9H3.6L5 7.6V6.800",D:"M1 0V10M2.6 1H3.6L5 2.4V7.6L3.6 9H2.6",E:"M1 0V10M2.6 1H5.600M2.6 5H4.800M2.6 9H5.600",F:"M1 0V10M2.6 1H5.600M2.6 5H4.800",G:"M5 3V2.4L3.6 1H3.300M2.500 1H2.4L1 2.4V7.6L2.4 9H2.500M3.300 9H5V5.500H3.600",H:"M1 0V10M5 0V10M2.6 5H4",I:"M1 0V10",J:"M5 0V7.600L3.600 9H3.200M2.400 9L1 7.600V6.500",K:"M1 0V10M5.300 0L2.900 4.700L5.400 10",L:"M1 0V10M2.6 9H5.800",M:"M1 0V10M7 0V10M2.500 0.800L4 5.500L5.500 0.800",N:"M1 0V10M5 0V10M2.500 1.500L3.500 8.500",O:"M2.600 1H2.4L1 2.4V7.6L2.4 9H2.600M3.400 1H3.6L5 2.4V7.6L3.6 9H3.400",P:"M1 0V10M2.6 1H3.800L5 2.200V4.600L3.800 5.800H2.6",Q:"M2.600 1H2.4L1 2.4V7.6L2.4 9H2.600M3.400 1H3.6L5 2.4V10",R:"M1 0V10M2.6 1H3.800L5 2.200V4.200L3.800 5.400H2.6M5 6.400V10",S:"M5 2.800L3.800 1H2.400L1 2.400V3.600L2.300 4.800M3.700 5.200L5 6.400V7.600L3.600 9H2.200L1 7.300",T:"M3 2.600V10M0 1H6",U:"M1 0V7.6L2.4 9H2.600M5 0V7.6L3.6 9H3.400",V:"M0.900 0L2.500 9.500M5.300 0L3.700 9.500",W:"M1 0L2.200 9.500M7 0L5.800 9.500M4 2V8.500",X:"M1 0L2.700 4.300M5 0L1 10M3.500 5.900L5 10",Y:"M0.900 0L2.700 5M5.100 0L3.300 5M3 6V10",Z:"M0.400 1H5L1.200 7.600M0.600 9H5.600",
+  0:"M2.600 1H2.4L1 2.4V7.6L2.4 9H2.600M3.400 1H3.6L5 2.4V7.6L3.6 9H3.400",1:"M3 0V10M1 2.300L2 1.400",2:"M1 2.800L2.200 1H3.800L5 2.400V3.800L1.400 7.800M0.800 9H5.400",3:"M1 1H4L5 2V4L4 5H2.400M4 5L5 6V8L4 9H1",4:"M4.500 0V10M3 1L1 6.500H3M5.900 6.500H6",5:"M5 1H1V4.200M1 5H3.800L5 6.200V7.800L3.800 9H1",6:"M4.800 1H2.400L1 2.400V7.600L2.400 9H3.800L5 7.800V6L3.800 5H2.700",7:"M0.600 1H5L2.600 10",8:"M2.600 1L1.200 2V3.900L2.600 5L1 6V8L2.600 9M3.400 1L4.800 2V3.900L3.400 5L5 6V8L3.400 9",9:"M1.200 9H3.600L5 7.600V2.400L3.600 1H2.200L1 2.200V4L2.200 5H3.300"};
+function stencil(text, h, maxW = 1e9) {
+  let x = 0, p = "";
+  for (const c of text.toUpperCase()) { if (!GL[c]) { x += 4; continue; } p += `<path transform="translate(${x} 0)" d="${GL[c]}"/>`; x += (c === "M" || c === "W" ? 8 : c === "I" ? 2 : 6) + 1.5; }
+  const w = x - 1.5, k = Math.min(h / 10, maxW / w);
+  return {w:w*k, h:10*k, at:(X,Y) => `<g transform="translate(${X} ${Y}) scale(${k})" fill="none" stroke="currentColor" stroke-width="2">${p}</g>`, raw:p, units:w};
+}
+const mark = (() => { const s = stencil("Holm", 10); return `<svg viewBox="0 0 ${s.units} 10" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${s.raw}</svg>`; })();
+
+const CRACK = "M101 66L104 73L101.500 80L106 88L103 96L107 104L103.500 112L105 119";
+/* Each object once: size, outline for its place in the foam, and the object itself. */
+const OBJ = {
+  figurehead:{w:140,h:256,cut:"M70 6C88 6 96 19 94 36C94 48 96 55 101 62C115 66 123 79 122 95C121 112 112 126 102 137C105 156 109 176 102 198C97 216 90 224 90 236C90 249 77 254 66 249C54 245 53 231 50 220C44 206 35 184 35 166C35 154 38 147 39 137C28 126 19 112 18 95C17 79 26 66 40 62C44 55 46 48 46 36C44 19 53 6 70 6Z",
+    art:`<path fill="#7d4f28" d="M70 6C88 6 96 19 94 36C94 48 97 56 102 66L88 74H52L38 66C43 56 46 48 46 36C44 19 53 6 70 6Z"/>
+    <path fill="#b27c45" d="M40 62C50 70 58 69 62 62H78C82 69 90 70 101 62C115 66 123 79 122 95C121 112 112 126 102 137C105 156 109 176 102 198C97 216 90 224 90 236C90 249 77 254 66 249C54 245 53 231 50 220C44 206 35 184 35 166C35 154 38 147 39 137C28 126 19 112 18 95C17 79 26 66 40 62Z"/>
+    <path fill="#cf9b62" d="M57 30C57 18 83 18 83 30C84 43 79 53 70 54C61 53 56 43 57 30ZM63 52H77L79 66Q70 76 61 66Z"/>
+    <path fill="#8d5a2e" d="M54 32C55 15 85 15 86 32C80 25 76 22 70 21C64 22 60 25 54 32Z"/>
+    <path fill="#94602f" d="M48 84C56 92 84 92 92 84L95 126Q70 138 45 126Z"/>
+    <path fill="#c18c52" d="M23 100C27 116 40 128 58 126L86 114L82 104L58 112C46 112 40 104 38 92ZM117 100C113 116 104 126 92 130L80 128L84 118C94 116 100 108 102 94Z"/>
+    <g fill="none" stroke="#6b421e" stroke-width="2" stroke-linecap="round"><path d="M63 34h3M74 34h3M67 46Q70 48 73 46M70 36V41"/><path d="M50 142C48 166 54 196 62 226M62 142C60 170 64 200 70 232M77 142C80 168 80 200 78 230M91 142C96 166 92 190 86 216"/><path d="M42 136Q70 148 99 136" stroke-width="4"/><path d="M80 238a7 7 0 1 0-8 5a11 11 0 0 1-9-10"/><path d="M50 22C44 36 50 48 44 60M90 22C96 36 90 48 97 60" stroke="#5a3617"/></g>`},
+  door:{w:112,h:256,cut:"M4 4H108V252H4Z",
+    art:`<path fill="#27405f" d="M4 4H108V252H4Z"/><path fill="#4a6a93" d="M10 10H102V246H10Z"/><path stroke="#33507a" stroke-width="2" d="M33 10V246M56 10V246M79 10V246"/>
+    <path fill="#e9dcc0" d="M20 46H92V166H20Z"/><path fill="#7fa3ac" d="M24 50H88V162H24Z"/><path fill="#3f6975" d="M24 138Q34 132 44 138T64 138T88 138V162H24Z"/><path fill="#5d3a26" d="M34 128H80L72 141H42Z"/><path fill="#f5ecd8" d="M54 58V124H34Q46 96 54 58ZM59 66Q78 96 80 122H59Z"/><path stroke="#5d3a26" stroke-width="2.500" d="M56.500 54V130"/>
+    <path fill="#33302c" d="M4 22H46V30H4ZM4 218H46V226H4Z"/><circle cx="90" cy="192" r="8" fill="none" stroke="#33302c" stroke-width="4"/><path fill="#33302c" d="M85 180H95V186H85Z"/>`},
+  sextant:{w:140,h:112,cut:"M62 4H80L126 84Q71 124 14 84ZM28 40H60V58H28Z",
+    art:`<path fill="none" stroke="#cf9d3d" stroke-width="10" d="M20 84Q70 114 120 84"/><path fill="none" stroke="#7d5a17" stroke-width="2" stroke-dasharray="1.500 4" d="M21 88Q70 117 119 88"/><g fill="none" stroke="#c08f34" stroke-width="6" stroke-linejoin="round"><path d="M70 10L20 84M70 10L120 84M44 50H97M57 32H84"/></g><path stroke="#edc97a" stroke-width="7" d="M70 12L82 100"/><circle cx="70" cy="13" r="9" fill="#edc97a"/><circle cx="70" cy="13" r="3" fill="#6b4c12"/><path fill="#8f691f" d="M28 42H58V55H28Z"/><path fill="#e5bb63" d="M26 40H33V57H26Z"/><path fill="#6b4c12" d="M74 88H92V106H76Z"/><path fill="#a9c2c4" stroke="#6b4c12" stroke-width="2" d="M92 34H106V48H92Z"/>`},
+  book:{w:130,h:102,cut:"M6 10Q6 4 12 4H124V98H12Q6 98 6 92Z",
+    art:`<path fill="#e8ddc3" d="M12 14H122V95H12Z"/><path stroke="#b9ab8b" d="M14 91.500H122M14 94H122"/><path fill="#6b3f26" d="M6 10Q6 4 12 4H124V88H12Q6 88 6 94Z"/><path fill="#4d2b18" d="M6 10Q6 4 12 4H24V88H12Q6 88 6 94Z"/><path stroke="#b88a4c" stroke-width="2" d="M7 20H24M7 38H24M7 56H24M7 74H24"/><path fill="#c39a5c" d="M124 4V20L108 4ZM124 88V72L108 88Z"/><path fill="#ecdfc0" d="M46 26H102V56H46Z"/><path fill="none" stroke="#6b3f26" stroke-width="1.500" d="M50 30H98V52H50Z"/><path fill="none" stroke="#2f2117" stroke-width="2.500" d="M58 36V47M64 36h7v11h-7zM64 41.500h7M77 36V43H84M82.500 36V47M90 36V47"/>`},
+  bell:{w:104,h:108,cut:"M42 14C42 1 62 1 62 14C74 18 78 28 79 44C80 66 84 78 98 88V98H64Q52 108 40 98H6V88C20 78 24 66 25 44C26 28 30 18 42 14Z",
+    art:`<path fill="none" stroke="#8c5f2c" stroke-width="6" d="M45 17C42 4 62 4 59 17"/><circle cx="52" cy="98" r="8" fill="#5d3d1a"/><path fill="#b67f3e" d="M52 14C72 14 78 26 79 44C80 66 84 78 98 88V97H6V88C20 78 24 66 25 44C26 26 32 14 52 14Z"/><path fill="#d6a25c" d="M38 20C31 26 31 38 31 50C30 68 26 79 16 88H30C38 76 40 60 40 44C40 32 42 24 46 17Z"/><path stroke="#7a4f20" stroke-width="2.500" d="M27 40H77M26 47H78M10 89H94"/><path fill="none" stroke="#6b4218" stroke-width="2.500" d="M37 57V68M42 57h6v11h-6zM42 62.500h6M53 57h6v11h-6zM64 57h6v11h-6zM64 62.500h6"/>`},
+  collar:{w:140,h:104,cut:"M8 22Q24 6 48 5Q70 42 92 5Q116 6 132 22V99H8Z",
+    art:`<path fill="#2b4568" d="M8 22Q24 6 48 5Q70 42 92 5Q116 6 132 22V99H8Z"/><path fill="none" stroke="#eef1ee" stroke-width="2.500" d="M15 26V92H125V26M21 28V86H119V28"/><path fill="none" stroke="#eef1ee" stroke-width="2.500" d="M44 12Q70 52 96 12"/><g fill="none" stroke="#e0b65a" stroke-width="2.800" stroke-linecap="round"><circle cx="70" cy="50" r="3.500"/><path d="M70 54V78M62 59H78M57 68Q59 78 70 79Q81 78 83 68"/><path d="M30 78q5-8 10 0M100 78q5-8 10 0"/></g>`},
+  radio:{w:180,h:130,cut:"M6 76H24V28Q24 20 32 20H100Q108 20 108 28V76H120V40H164V76H174V122H6Z",
+    art:`<path fill="#6f4526" d="M6 76H174V122H6Z"/><path fill="#8d5a33" d="M6 76H174V84H6Z"/><path fill="#d6b489" d="M24 28H108V72H24Z"/><path stroke="#a65a2a" stroke-width="3" d="M34 24V76M41 24V76M48 24V76M55 24V76M62 24V76M69 24V76M76 24V76M83 24V76M90 24V76M97 24V76"/><path fill="none" stroke="#cf9d3d" stroke-width="4" d="M126 76V50H142M158 76V56"/><path fill="#aeb8b8" d="M142 44L154 42L156 54L144 56Z"/><circle cx="40" cy="104" r="8" fill="#cf9d3d"/><circle cx="140" cy="104" r="8" fill="#cf9d3d"/>`},
+  parcel:{w:100,h:100,cut:"M4 8H96V92H4Z",art:`<path fill="#e6e8e1" d="M4 8H96V92H4Z"/><path fill="#d3d7cd" d="M4 8L30 30V70L4 92ZM96 8L70 30V70L96 92Z"/><path stroke="#a27b49" stroke-width="3" d="M50 8V92M4 50H96"/><path fill="none" stroke="#a27b49" stroke-width="3" d="M50 50C38 34 30 44 50 50C70 44 62 34 50 50"/>`},
+};
+const crackArt = (o, w = 3) => o.crack ? `<path d="${CRACK}" fill="none" stroke="#2a1406" stroke-width="${w}"/>` : "";
+const thumb = (o) => { const k = OBJ[o.kind]; return `<svg class="thumb" viewBox="0 0 ${k.w} ${k.h}" aria-hidden="true">${k.art}${crackArt(o,4)}</svg>`; };
+
+/* The crate from above. A filled place has passed; an empty one is still in the way. */
+const SPOT = {figurehead:[26,20,1],door:[196,20,1],sextant:[366,14,1],book:[552,18,1],bell:[388,170,1],collar:[548,172,1]};
+const LABEL = {figurehead:[96,297],door:[252,297],sextant:[436,140],book:[617,140],bell:[440,297],collar:[618,297]};
+function crate(l, big) {
+  const W = 764, H = 366, s = stage(l), id = l.id;
+  const corner = (x,y,a) => `<g transform="translate(${x} ${y}) rotate(${a})"><path fill="var(--birch-edge)" d="M0 0H44V8H8V44H0Z"/><circle cx="34" cy="4" r="1.800" fill="var(--birch-lit)"/><circle cx="4" cy="34" r="1.800" fill="var(--birch-lit)"/></g>`;
+  const corners = corner(0,0,0)+corner(W,0,90)+corner(W,H,180)+corner(0,H,270);
+  const n = going(l).length;
+  if (s === 3) {
+    const a = stencil(l.to, 66, 600), b = stencil(l.place || "", 34), c = stencil(`${n} object${n === 1 ? "" : "s"}`, 30), y0 = l.place ? 96 : 112;
+    return `<svg class="crate" viewBox="0 0 ${W} ${H}" role="img" aria-label="Closed crate for ${esc(l.to)}, ${n} objects"><g${fresh ? ' class="fresh"' : ""}><path fill="var(--birch)" d="M0 0H${W}V${H}H0Z"/><path stroke="var(--birch-dark)" stroke-width="2" d="M0 73H${W}M0 146H${W}M0 220H${W}M0 293H${W}"/><path fill="var(--birch-lit)" stroke="var(--birch-dark)" d="M44 0H84V${H}H44ZM${W-84} 0H${W-44}V${H}H${W-84}Z"/>${[36,110,183,256,330].map((y) => `<circle cx="64" cy="${y}" r="4" fill="var(--birch-edge)"/><circle cx="${W-64}" cy="${y}" r="4" fill="var(--birch-edge)"/>`).join("")}<g color="var(--birch-ink)">${a.at((W-a.w)/2,y0)}${l.place ? b.at((W-b.w)/2,y0+a.h+18) : ""}${c.at((W-c.w)/2,l.place ? 262 : 226)}</g>${corners}</g></svg>`;
+  }
+  const back = s === 4;
+  const inPlace = (o) => o.check === "withdrawn" ? false : back ? isBack(o) : o.check === "passed" || o.check === "limited";
+  const named = l.objects.every((o) => SPOT[o.kind]);
+  const cols = l.objects.length > 5 ? Math.ceil(l.objects.length/2) : l.objects.length, rows = l.objects.length > 5 ? 2 : 1, cw = 708/cols, ch = 310/rows;
+  const body = l.objects.map((o, i) => {
+    const k = OBJ[o.kind]; let x, y, z, lx, ly;
+    if (named) { [x,y,z] = SPOT[o.kind]; [lx,ly] = LABEL[o.kind]; }
+    else { z = Math.min((cw-26)/k.w, (ch-(rows > 1 ? 44 : 100))/k.h); lx = 6+cw*(i%cols)+cw/2; const cy = ch*Math.floor(i/cols); x = lx-k.w*z/2; y = cy+(ch-34-k.h*z)/2; ly = cy+ch-(rows > 1 ? 14 : 46); }
+    const key = status(l,o), full = inPlace(o), off = key === "withdrawn", need = !full && STATUS[key][1] === "need" && s > 0 && forMe(l,o);
+    const line = full || off ? "none" : need ? "var(--crack)" : "var(--cut-line)";
+    const shape = `<g transform="translate(${x} ${y}) scale(${z})">${off ? `<path class="cut" d="${k.cut}" fill="var(--foam)" stroke="var(--cut-line)" stroke-width="2"/><path d="M${k.w/2-12} ${k.h/2-12}l24 24m0-24l-24 24" stroke="var(--cut-line)" stroke-width="3"/>`
+      : `<path class="cut" d="${k.cut}" fill="${s === 0 ? "none" : "var(--cut)"}" stroke="${s === 0 ? "none" : "var(--cut)"}" stroke-width="9" stroke-linejoin="round"/>${full ? `<g${fresh === o.id ? ' class="fresh"' : ""}>${k.art}${crackArt(o)}</g>` : `${s > 0 ? `<g opacity=".2">${k.art}</g>${o.crack && need ? `<path d="${CRACK}" fill="none" stroke="var(--crack)" stroke-width="4"/>` : ""}` : ""}<path d="${k.cut}" fill="none" stroke="${line}" stroke-width="${2.5/z}" stroke-dasharray="${8/z} ${6/z}"/>`}`}</g>`;
+    const word = o.crack && key === "problem" ? `Crack ${o.crack.now} cm, was ${o.crack.was}` : o.check === "limited" && !back ? "Passed, 50 lux at most" : STATUS[key][0];
+    const label = !big ? "" : rows > 1 && !named ? `<text x="${lx}" y="${ly}" text-anchor="middle">${i+1}</text>`
+      : `<text x="${lx}" y="${ly}" text-anchor="middle">${esc(cap(shortName(o)))}</text><text class="t2${need ? " need" : ""}" x="${lx}" y="${ly+16}" text-anchor="middle">${esc(o.kind === "collar" && o.check === "limited" && !back ? limitShort(o) : word)}</text>`;
+    return big && s > 0 ? `<a href="${url(l,"objects/"+o.id)}" aria-label="${esc(o.name)}: ${esc(word)}">${shape}${label}</a>` : shape + label;
+  }).join("");
+  const full = l.objects.filter(inPlace).length;
+  return `<svg class="crate" viewBox="0 0 ${W} ${H}" ${big ? 'role="group"' : 'role="img"'} aria-label="${s === 0 ? `Foam not cut yet, ${l.objects.length} objects asked for` : `Open crate, ${full} of ${n} places filled`}"><path fill="var(--birch)" d="M0 0H${W}V${H}H0Z"/><path fill="none" stroke="var(--birch-lit)" stroke-width="4" d="M10 10H${W-10}V${H-10}H10Z"/><path fill="var(--birch-dark)" d="M19 19H${W-19}V${H-19}H19Z"/><path fill="var(--foam)" d="M22 24H${W-22}V${H-22}H22Z"/>${corners}<g transform="translate(22 22)">${body}</g></svg>`;
+}
+const limitShort = (o) => { const m = /(\d+) lux/.exec(o.limit || ""); return m ? `Passed, ${m[1]} lux at most` : "Passed with a limit"; };
+
+/* ------------------------------------------------ 6. shared parts */
+const iconBad = () => ic("alert"), actBtn = (a, l, o, text, main) => `<button class="btn${main ? " main" : ""}" data-act="${a}" data-l="${l.id}"${o ? ` data-o="${o.id}"` : ""}>${text}</button>`;
+const asBtn = (id) => `<button class="btn" data-act="as" data-p="${id}">Continue as ${PEOPLE[id].short}</button>`;
+const head = (t, sub, l) => { const d = l && deadline(l); return `<div class="head"><div><h1 tabindex="-1">${esc(t)}</h1>${flash ? flashBar() : `<p class="sub">${sub}</p>`}</div>${d ? `<p class="when"><b>${d.a}</b> <span class="${d.late ? "late" : ""}">${d.b ? cap(d.b) : ""}</span></p>` : ""}</div>`; };
+const flashBar = () => flash ? `<p class="sub flash" role="status" tabindex="-1">${ic("check")}<span>${esc(flash.say)}</span>${flash.before ? '<button class="link" data-act="undo">Undo</button>' : ""}</p>` : "";
+const gateBar = (list) => list.length ? `<div class="gate">${iconBad()}<ul>${list.map((b) => `<li>${b.t} <a class="link" href="${b.h}">${esc(cap(b.a))}</a></li>`).join("")}</ul></div>` : "";
+const logRows = (rows, withLoan) => rows.map((r) => { const l = loanOf(r.l); return `<tr><td>${short(r.d)}</td><td>${r.who ? esc(P(r.who)) : '<span class="mut">Person not recorded</span>'}</td>${withLoan ? `<td><a href="${url(l)}">${esc(l.name)}</a></td>` : ""}<td><b style="font-weight:600">${esc(r.item)}</b><small>${r.from ? esc(r.from) + " → " : ""}${esc(r.to)}</small></td></tr>`; }).join("");
+const panel = (title, meta, body, foot, cls) => `<section class="panel${cls ? " " + cls : ""}">${title ? `<div class="bar"><h2>${title}</h2>${meta ? `<span class="mut">${meta}</span>` : ""}</div>` : ""}${body}${foot ? `<div class="foot">${foot}</div>` : ""}</section>`;
+const loanOf = (id) => S.loans.find((l) => l.id === id);
+
+/* ------------------------------------------------ 7. screens */
+function vLoans() {
+  const open = S.loans.filter((l) => !isOver(l)).sort((a, b) => urgency(a) - urgency(b)), my = open.filter((l) => mine(l).length), rest = open.filter((l) => !mine(l).length);
+  let first = true;
+  const row = (l) => {
+    const t = lead(l), d = deadline(l), s = stage(l), m = mine(l).length, main = m && first; if (m) first = false;
+    return `<tr class="go" data-go="${t.cta[1]}"><td><div class="nm">${crate(l)}<div><a href="${url(l)}">${esc(l.name)}</a><small>${esc(l.to)}${l.place ? ", " + l.place : ""}<br>${plural(l.objects.length,"object")}</small></div></div></td>
+    ${STAGES.map((n, i) => `<td class="c${i === 0 ? " first" : i === 4 ? " last" : ""}"><span class="trk ${i < s ? "past" : i === s ? "here" : ""}"><span class="sr">${n}: ${i < s ? "done" : i === s ? "now" : "later"}</span></span></td>`).join("")}
+    <td class="what"><b>${esc(t.t)}</b><small class="phone-stage">${STAGES[s]}, stage ${s+1} of 5</small><small>${!m && t.who.length ? `Waiting for ${PEOPLE[t.who[0]].short}. ` : ""}${d.a}${d.b ? `, <span class="nb ${d.late ? "late" : ""}">${d.b}</span>` : ""}</small></td>
+    <td class="act${main ? "" : " quiet"}"><a class="btn${main ? " main" : ""}" href="${t.cta[1]}">${esc(m ? t.cta[0] : "Open the loan")}</a></td></tr>`; };
+  const grp = (t, list) => list.length ? `<tbody><tr class="grp"><th colspan="8" scope="rowgroup">${t}</th></tr>${list.map(row).join("")}</tbody>` : "";
+  const sub = my.length ? `${my.length} of ${open.length} open loans need you. A blocked truck comes first, then what is late.` : `None of the ${open.length} open loans needs you today.`;
+  return head("All loans", sub) + (open.length ? `<div class="panel"><table class="tbl loans m"><thead><tr><th scope="col">Loan</th>${STAGES.map((n) => `<th class="c" scope="col">${n}</th>`).join("")}<th scope="col">What happens next</th><th><span class="sr">Open</span></th></tr></thead>${grp(`Needs you: ${my.length}`, my)}${grp(`${my.length ? "Nothing for you now" : "Waiting for others"}: ${rest.length}`, rest)}</table></div>` : `<div class="panel empty"><h2>No loan is open</h2><p>Every object is home. Past loans are under Closed loans.</p><a class="btn" href="#/closed">Closed loans</a></div>`);
+}
+function vClosed() {
+  const c = S.loans.filter(isOver);
+  return head("Closed loans", "Loans that were declined, or whose objects are all back.") + (c.length ? `<div class="panel"><table class="tbl m"><thead><tr><th>Loan</th><th>Borrower</th><th>How it ended</th></tr></thead><tbody>${c.map((l) => `<tr><td class="nm"><a href="${url(l)}">${esc(l.name)}</a></td><td>${esc(l.to)}</td><td>${l.declined ? "Declined on " + date(l.declined) : `All ${going(l).length} objects back`}</td></tr>`).join("")}</tbody></table></div>`
+    : `<div class="panel empty"><h2>No closed loans yet</h2><p>A loan moves here when its last object is recorded as back, or when you decline a request.</p><a class="btn" href="#/loans">Back to all loans</a></div>`);
+}
+let logWho = "";
+function vActivity(l) {
+  const base = S.log.filter((r) => !l || r.l === l.id), rows = base.filter((r) => !logWho || r.who === logWho);
+  return head("Activity", l ? "Who changed what on this loan, newest first." : "Who changed what on every loan, newest first.", l) +
+  `<div class="panel">${base.length ? `<div class="bar"><h2>${rows.length === 1 ? "1 change" : rows.length + " changes"}</h2><div class="filter"><label for="w" class="mut">Person</label><select id="w" class="sel" data-log><option value="">Everyone</option>${Object.entries(PEOPLE).map(([k,p]) => `<option value="${k}"${logWho === k ? " selected" : ""}>${p.name}</option>`).join("")}</select></div></div>` : ""}` +
+  (rows.length ? `<table class="tbl acts m"><thead><tr><th>Day</th><th>Person</th>${l ? "" : "<th>Loan</th>"}<th>What changed</th></tr></thead><tbody>${logRows(rows, !l)}</tbody></table></div>`
+   : `<div class="empty"><h2>${base.length ? `Nothing by ${esc(P(logWho))} here` : "No changes recorded"}</h2><p>${base.length ? "Other people have changes on this list." : "The sample data has no history for this loan. Whatever you change now appears here."}</p>${base.length ? '<button class="btn" data-act="log-clear">Show everyone</button>' : ""}</div></div>`);
+}
+
+const what = (l) => `${l.accepted ? `${plural(going(l).length,"object")} to ${l.the}` : `${l.objects.length} objects asked for by ${l.the}`}${l.place ? ", " + l.place : ""}.${l.show ? ` Exhibition ${date(l.show[0])} to ${date(l.show[1])} 2026.` : ""}`;
+function steps(l) {
+  const s = stage(l), u = unsettled(l), i = l.docs.insurance.state, L = [];
+  if (s === 0) return [["later","Check the objects","tom"],["later","Get the insurance certificate","ines"],["later","Sign the loan out","marta"],["later","Collection and return","ines"]];
+  if (s === 4) return going(l).length > 5 ? [[isOver(l) ? "done" : "wait",`${going(l).filter(isBack).length} of ${going(l).length} objects back`,""]] : going(l).map((o) => [isBack(o) ? "done" : overdue(l) && !o.chased ? "now" : "wait",`${o.name} ${isBack(o) ? "back" : "still away"}`,"",isBack(o) ? "" : `<a href="${url(l,"objects/"+o.id)}">Open it</a>`]);
+  L.push([u.length ? "now" : "done",`Settle every object: ${l.objects.length-u.length} of ${l.objects.length}`,"",u.length > 3 ? `<a href="${url(l,"objects")}">${u.length} not settled</a>` : u.map((o) => `<a href="${url(l,"objects/"+o.id)}">${esc(cap(shortName(o)))}</a>, ${STATUS[status(l,o)][0].toLowerCase()}`).join("<br>")]);
+  if (l.docs.agreement.state === "none") L.push(["now","Get the loan agreement signed","ines"]);
+  if (l.docs.transport.state === "none") L.push(["now","Book the transport","ines"]);
+  const sent = i === "sent" || i === "in";
+  L.push([sent ? "done" : u.length ? "later" : "now","Send the final object list","ines"]);
+  L.push([i === "in" ? "done" : i === "sent" ? "wait" : "later","Insurance certificate comes in","Insurer"]);
+  L.push([l.signed ? "done" : blockers(l).length ? "later" : "now","Sign the loan out","marta"]);
+  L.push([l.signed && (!l.truck || diff(l.truck) <= 0) ? "now" : l.signed ? "wait" : "later",l.truck ? `Truck collects, ${at(l.truck)}` : "Truck collects","ines"]);
+  return L;
+}
+function stageNotes(l) {
+  const s = stage(l), i = l.docs.insurance, set = l.objects.length - unsettled(l).length;
+  return [
+    s === 0 ? `Since ${date(l.asked)}. Ines Varga answers.` : typeof l.accepted === "string" ? `Accepted on ${date(l.accepted)}` : l.docs.agreement.date ? `Agreement signed ${date(l.docs.agreement.date)}` : "Accepted, day not recorded",
+    s === 0 ? "Not started" : `${set} of ${l.objects.length} objects settled. ${s > 1 ? "Checked by Tom Osei" : "Tom Osei checks"}`,
+    i.state === "in" ? `Certificate in${i.date ? ", " + date(i.date) : ""}` : i.state === "sent" ? `Final list sent ${date(i.sent)}` : i.state === "asked" ? `${i.stale ? "Needed again since" : "Asked for on"} ${date(i.date)}, not in` : i.state === "unknown" ? "Done, day not recorded" : "Not asked for",
+    s === 4 ? (l.collected === "unknown" ? "Done, day not recorded" : `Collected on ${date(l.collected)}`) : l.truck ? `Truck ${at(l.truck)}` : "Not booked",
+    l.due ? `Due ${date(l.due)}. ${going(l).filter(isBack).length} of ${going(l).length} back` : s === 4 ? `${going(l).filter(isBack).length} of ${going(l).length} back` : l.show ? `After the exhibition closes ${date(l.show[1])}` : "No date recorded",
+  ];
+}
+function vOverview(l) {
+  const t = lead(l), s = stage(l), over = isOver(l), my = t?.who.includes(S.me);
+  let acts = "";
+  if (t) {
+    if (s === 0 && my) acts = actBtn("accept",l,null,"Accept the request",true) + actBtn("decline",l,null,"Decline");
+    else if (s === 3 && my) acts = actBtn("collect",l,null,"Record the collection",true);
+    else if (s === 3 && !t.who.length) acts = `<a class="btn" href="${url(l,"signoff")}">See the signature</a>`;
+    else acts = `<a class="btn${my ? " main" : ""}" href="${t.cta[1]}">${esc(t.cta[0])}</a>` + (!my && t.who.length ? asBtn(t.who[0]) : "");
+    if (s === 0 && !my) acts = asBtn("ines");
+  }
+  const who = !t ? "" : my ? "Next, for you" : t.who.length ? `Next, for ${t.who.map(P).join(" or ")}` : `Waiting for ${t.on}`;
+  const full = s === 4 ? going(l).filter(isBack).length : going(l).filter(isSettled).length, n = going(l).length;
+  const capn = s === 0 ? "Nothing is packed yet. The foam is cut once the request is accepted." : s === 3 ? "Signed out, so the lid is on. Drawing, not to scale." : s === 4 ? `${full} of ${n} objects are back in their place. Drawing, not to scale.` : `${full} of ${n} objects are in their place. A place fills when Tom passes the object. Drawing, not to scale.`;
+  const icn = {done:"check",now:"alert",wait:"clock",later:"ring"}, notes = stageNotes(l), logs = S.log.filter((r) => r.l === l.id).slice(0,4);
+  const plain = (rows) => `<ul class="rows">${rows.join("")}</ul>`, none = (t) => `<p class="in mut">${t}</p>`;
+  const job = t ? `<div class="in next"><p class="who${my ? " me" : ""}">${who}</p><h2 class="job">${esc(t.t)}</h2><p>${esc(t.b)}</p></div>` : `<div class="in next"><h2 class="job">${l.declined ? "This request was declined" : "Everything is back"}</h2><p>${l.declined ? `${esc(l.to)} asked for ${l.objects.length} objects. The answer was no.` : `All ${n} objects are home and the loan is closed.`}</p></div>`;
+  const todo = `<ol class="steps">${steps(l).map(([k,x,p,sub]) => `<li class="is-${k}">${ic(icn[k])}<span>${esc(x)}<span class="sr"> (${{done:"done",now:"to do now",wait:"waiting",later:"later"}[k]})</span></span><span class="p">${PEOPLE[p]?.short ?? p}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</li>`).join("")}</ol>`;
+  const line = `<ol class="stages">${STAGES.map((x,i) => `<li class="${over || i < s ? "past" : i === s ? "here" : ""}"><b>${x}${over || i < s ? ic("check") : ""}</b><span>${i === s && !over ? '<span class="sr">Now. </span>' : ""}${notes[i]}</span></li>`).join("")}</ol>`;
+  return head(l.name, what(l), l) + `<div class="stack"><div class="grid ov"><div class="stack">${panel("Crate", s === 0 || s === 3 ? "" : `${full} of ${n} in place`, `<figure>${crate(l,true)}<figcaption class="in">${capn}</figcaption></figure>`)}${l.declined ? "" : panel("Stages", over ? "Closed" : `${s+1} of 5`, line)}${panel("Latest changes", logs.length ? `<a class="link" href="${url(l,"activity")}">All activity</a>` : "", logs.length ? plain(logs.map((r) => `<li><div><b>${esc(r.item)}</b><p>${esc(r.to)}</p></div><small>${short(r.d)}${r.who ? ", " + esc(PEOPLE[r.who]?.short ?? P(r.who)) : ""}</small></li>`)) : none("The sample data has no history for this loan."))}</div>
+  <div class="stack next">${panel("", "", job, acts)}${l.declined ? "" : panel(over ? "Objects" : s === 4 ? "Back so far" : s === 0 ? "If you accept" : "Before it can leave", "", todo)}${panel("Limits the borrower must keep", "", limits(l).length ? plain(limits(l).map((o) => `<li><div><b>${esc(o.name)}</b><p>${esc(o.limit)}</p></div></li>`)) : none("No limits are recorded for this loan."))}</div></div></div>`;
+}
+
+function vObjects(l, oid) {
+  const s = stage(l), rank = (o) => ({problem:0,ready:0,late:0,asked:1,unchecked:1,repair:2,out:2}[status(l,o)] ?? 5);
+  const list = [...l.objects].sort((a,b) => rank(a)-rank(b)), sel = l.objects.find((o) => o.id === oid) || list[0];
+  if (oid && !l.objects.some((o) => o.id === oid)) return vMissing("That object is not on this loan", url(l,"objects"), "See its objects");
+  const my = new Set(mine(l,"objects").flatMap((t) => t.n > 1 ? l.objects.filter((o) => o.check === "unchecked").map((o) => o.id) : [t.o?.id]));
+  const open = (o) => l.collected ? !isBack(o) && o.check !== "withdrawn" : s > 0 && !isSettled(o);
+  const G = s === 0 ? [["Asked for",list]] : [["Needs you",list.filter((o) => my.has(o.id))],[l.collected ? "Away" : "Waiting for others",list.filter((o) => open(o) && !my.has(o.id))],[l.collected ? "Back" : "Settled",list.filter((o) => !open(o) && !my.has(o.id))]];
+  const row = (o) => { const k = status(l,o); return `<tr class="go${o === sel ? " open" : ""}" data-go="${url(l,"objects/"+o.id)}"><td><div class="nm">${thumb(o)}<div><a href="${url(l,"objects/"+o.id)}"${o === sel ? ' aria-current="true"' : ""}>${esc(o.name)}</a><small>${esc(o.detail)}</small></div></div></td><td class="num">${num(o.value)}</td><td>${s === 0 ? '<span class="mut">Asked for</span>' : st(k,my.has(o.id))}${["passed","limited"].includes(k) ? `<small>${o.limit ? esc(o.limit) : o.date ? date(o.date) : "Day not recorded"}</small>` : ""}</td></tr>`; };
+  const sub = s === 0 ? "What the borrower asked for. Checks start once the request is accepted." : l.collected ? "Which objects are back, and which are still away." : "Only Tom can pass a check. An object travels when it has passed, or stays home when withdrawn.";
+  return head("Objects", sub, l) + `<div class="grid split${oid ? " item" : ""}"><div class="list panel"><table class="tbl objs m"><thead><tr><th>Object</th><th class="num">Insured value</th><th>${l.collected ? "Where it is" : "Condition check"}</th></tr></thead>
+  ${G.filter((g) => g[1].length).map(([t,r]) => `<tbody><tr class="grp"><th colspan="3" scope="rowgroup">${t}: ${r.length}</th></tr>${r.map(row).join("")}</tbody>`).join("")}<tfoot><tr><td>${plural(going(l).length,"object")}${going(l).length < l.objects.length ? `, ${l.objects.length-going(l).length} withdrawn` : ""}</td><td class="num">${num(total(l))}</td><td></td></tr></tfoot></table></div>${detail(l,sel)}</div>`;
+}
+function crackFig(o) {
+  const c = o.crack;
+  return `<figure><div class="crack"><svg viewBox="50 14 82 112" role="img" aria-label="Upper half of the figurehead, crack at the left shoulder">${OBJ.figurehead.art}<path d="${CRACK}" pathLength="${c.now}" fill="none" stroke="#241103" stroke-width="3.600"/><path d="${CRACK}" pathLength="${c.now}" fill="none" stroke="var(--crack)" stroke-width="2.400" stroke-dasharray="0 ${c.was} ${c.now-c.was} 99"/><path d="${CRACK}" pathLength="${c.now}" fill="none" stroke="#ffe3b8" stroke-width="1.200" stroke-dasharray="${c.was} 99"/></svg>
+  <div class="m"><p>${c.wasDate}</p><b>${c.was} cm</b><div class="rule"><i style="width:${c.was/c.now*100}%"></i></div><div class="now"><p>Now, left shoulder</p><b>${c.now} cm</b></div><div class="rule"><i style="width:${c.was/c.now*100}%"></i><i style="left:${c.was/c.now*100}%;width:${(c.now-c.was)/c.now*100}%"></i></div><p>${c.now-c.was} cm longer since the last check</p></div></div><figcaption class="sr">One tick is 1 cm. The figure is a drawing, not a photograph.</figcaption></figure>`;
+}
+function repairFit(l) {
+  const ready = add(S.day,1);
+  if (!l.truck) return "";
+  const n = diff(l.truck, ready);
+  return ` If it starts today, Tom can check it again on ${long(ready)}. ` + (n === 2 ? `That leaves ${WD[D(add(ready,1)).getDay()]} for the insurer and Marta before the truck.` : n > 2 ? `That leaves ${n-1} full days for the insurer and Marta before the truck.` : n >= 0 ? "That leaves no full day for the insurer and Marta before the truck." : "The truck comes before that.");
+}
+function detail(l, o) {
+  const k = status(l,o), me = S.me, s = stage(l), left = going(l).length - 1, rest = total(l) == null ? null : total(l) - o.value;
+  let body = "";
+  const pic = o.crack && !["passed","limited"].includes(o.check) ? crackFig(o) : `<div class="figure"><svg viewBox="0 0 ${OBJ[o.kind].w} ${OBJ[o.kind].h}" aria-hidden="true">${OBJ[o.kind].art}</svg></div>`;
+  let foot = "";
+  const gone = `<div class="opt"><h3>Withdraw it</h3><p>${left === 1 ? "One object travels" : `${left} objects travel`}${rest == null ? "" : ` and the insured value falls from ${num(total(l))} to ${num(rest)}`}. ${unsettled(l).length === 1 ? "The object list is then final." : `${plural(unsettled(l).length-1,"other object")} would still need settling.`}</p></div>`;
+  const wd = me === "ines" ? actBtn("withdraw",l,o,"Withdraw it") : "", opt = (h, t) => `<div class="opt"><h3>${h}</h3><p>${t}</p></div>`, says = (t) => `<div class="in">${t}</div>`;
+  if (s === 0) body = says(`<p class="mut">No check yet. ${esc(cap(l.the))} asked for this object; the request has no answer.</p>`);
+  else if (l.collected && k !== "withdrawn") {
+    body = says(k === "back" ? `<p>Back at Holm Museum${o.backOn ? " since " + long(o.backOn) : ". The day is not recorded"}.</p>` : `<p>${k === "late" ? `It was due back ${long(l.due)}, so it is <span class="late">${lateBy(l.due)}</span>.` : `At ${l.the}.${l.show ? ` The exhibition closes on ${date(l.show[1])}.` : ""}`}${o.chased ? ` You asked ${l.the} for it on ${date(o.chased)}.` : ""}</p>`);
+    if (k !== "back") foot = me === "ines" ? (k === "late" && !o.chased ? actBtn("back",l,o,"Record it as back") + actBtn("chase",l,o,"I asked for it",true) : actBtn("back",l,o,"Record it as back",true)) : `<span class="mut">Ines Varga records returns.</span>${asBtn("ines")}`;
+  }
+  else if (k === "problem") {
+    body = says((o.crack ? "" : opt("What Tom found", esc(o.note))) + opt("Repair it", (o.crack ? "Tom can fill and support the crack in one day." : "Tom repairs it, then checks it again. Count on one day.") + repairFit(l)) + gone);
+    foot = wd + (me === "ines" ? actBtn("ask-repair",l,o,"Ask Tom to repair it",true) : me === "tom" ? actBtn("start-repair",l,o,"Start the repair",true) : `<span class="mut">Ines Varga or Tom Osei decides this.</span>`);
+  }
+  else if (k === "asked") { body = says(opt("Repair asked for", `It takes Tom one day.${repairFit(l)}`) + gone); foot = wd + (me === "tom" ? actBtn("start-repair",l,o,"Start the repair",true) : asBtn("tom")); }
+  else if (k === "repair") { body = says(opt(`In repair until ${long(o.ready)}`, "Tom checks it again when the repair is done. Only then can it pass.") + gone); foot = wd + `<button class="btn" data-act="day">Go to ${short(add(S.day,1))}</button>`; }
+  else if (k === "unchecked" || k === "ready") {
+    if (me === "tom") body = `<form class="check" data-check data-l="${l.id}" data-o="${o.id}" novalidate><div class="in"><fieldset><legend>${k === "ready" ? "How is it after the repair?" : "What did you find?"}</legend>
+    <label class="r"><input type="radio" name="r" value="passed">Passed, no limits</label><label class="r"><input type="radio" name="r" value="limited">Passed with a limit</label><label class="r"><input type="radio" name="r" value="problem">Found a problem</label></fieldset>
+    <label class="fld"><span>The limit or the problem</span><input name="note" autocomplete="off"><small>For example “light no more than 50 lux”. Leave it empty when there are no limits.</small></label><p class="err" role="alert"></p></div><div class="foot"><button class="btn main">Save the check</button></div></form>`;
+    else { body = says(`<p>${k === "ready" ? "The repair is done." : "Not checked yet."} Only Tom Osei can pass it.</p>`); foot = wd + asBtn("tom"); }
+  }
+  else if (k === "withdrawn") { body = says("<p>Withdrawn. It stays at Holm Museum.</p>"); foot = me === "ines" && !l.collected ? actBtn("restore",l,o,"Put it back on the loan") : ""; }
+  else { body = says(o.limit ? opt(esc(o.limit), "The borrower must keep this limit. It is part of what Marta signs.") : "<p>Ready to travel, no limits.</p>"); foot = me === "tom" ? actBtn("reopen",l,o,"Check it again") : wd; }
+  const checked = ["passed","limited"].includes(o.check) ? `Tom Osei${o.date ? ", " + long(o.date) : ", day not recorded"}` : null;
+  return `<div class="detail"><a class="back" href="${url(l,"objects")}">${ic("left")}All ${l.objects.length} objects</a><section class="panel" aria-label="${esc(o.name)}"><div class="bar"><div><h2>${esc(o.name)}</h2><small>${esc(o.detail)}</small></div>${s === 0 ? "" : st(k,forMe(l,o))}</div>${pic}${body}
+  <dl class="facts"><dt>Insured value</dt><dd>${num(o.value)}</dd>${checked ? `<dt>Passed by</dt><dd>${checked}</dd>` : ""}${o.crack ? `<dt>Last check</dt><dd>${o.crack.wasDate}</dd>` : ""}</dl>${foot ? `<div class="foot">${foot}</div>` : ""}</section></div>`;
+}
+
+function vDocuments(l) {
+  const s = stage(l), d = l.docs, me = S.me, i = d.insurance.state, u = unsettled(l).length, final = !u && going(l).length > 0 && s > 0, can = me === "ines";
+  const word = (cls, t) => `<span class="st ${cls}">${ic(TONE[cls])}${t}</span>`, un = "Not in the sample data";
+  const ins = {n:"Insurance certificate", open:i !== "in" && i !== "unknown",
+    s: i === "in" ? word("done","In") : i === "sent" ? word("wait","With the insurer") : i === "unknown" ? word("off","Not recorded") : word(final && can ? "need" : "wait","Missing"),
+    p: i === "in" ? (d.insurance.date ? `Received ${long(d.insurance.date)}.` : `In. The day is ${un.toLowerCase()}.`) : i === "sent" ? `Final object list sent ${long(d.insurance.sent)}. No date from the insurer yet.` : i === "unknown" ? un + "." : `${d.insurance.stale ? "The object list changed, so the insurer needs the new one." : d.insurance.date ? `Asked for on ${date(d.insurance.date)}. The insurer needs the final object list first.` : "Not asked for. The insurer needs the final object list first."}`,
+    a: s === 0 || s > 3 ? "" : i === "sent" ? (can ? actBtn("cert-in",l,null,"Record the certificate",true) : asBtn("ines")) : i === "in" || i === "unknown" ? "" : final ? (can ? actBtn("send-list",l,null,"Send the final object list",true) : `<span class="mut">Ines Varga sends the list.</span>${asBtn("ines")}`) : ""};
+  const agr = {n:"Loan agreement", open:d.agreement.state === "none", s:d.agreement.state === "in" ? word("done","Signed") : d.agreement.state === "none" ? word("need","Missing") : word("off","Not recorded"), p:d.agreement.state === "in" ? (d.agreement.date ? `Signed ${long(d.agreement.date)}.` : `In. The day is ${un.toLowerCase()}.`) : d.agreement.state === "none" ? `${cap(l.the)} has not signed.` : un + ".", a:s > 0 && d.agreement.state === "none" && can ? actBtn("agreement-in",l,null,"Record it as signed") : ""};
+  const tra = {n:"Transport booking", open:d.transport.state === "none", s:d.transport.state === "in" ? word("done","Confirmed") : d.transport.state === "none" ? word("need","Missing") : word("off","Not recorded"), p:d.transport.state === "in" ? `Truck ${long(l.truck)}, ${l.truck.slice(11,16)}, ${rel(l.truck)}.` : d.transport.state === "none" ? "No collection day yet." : un + ".", a:s > 0 && d.transport.state === "none" && can ? actBtn("book",l,null,"Record the booking") : ""};
+  const list = [ins,agr,tra], miss = list.filter((x) => x.open), have = list.filter((x) => !x.open);
+  const li = (x) => `<li><div><b>${x.n}</b><p>${x.p}</p></div>${x.s}${x.a ? `<div class="acts">${x.a}</div>` : ""}</li>`;
+  const sub = s === 0 ? "Papers are prepared once the request is accepted." : miss.length ? `${miss.length} of 3 documents ${miss.length === 1 ? "is" : "are"} missing.` : i === "unknown" ? "The sample data says nothing about this loan’s papers." : "Nothing is missing.";
+  return head("Documents", sub, l) + (s > 0 && s < 3 && u && i !== "in" ? gateBar([{t:`The final object list can’t go to the insurer: ${plural(u,"object")} not settled.`,a:u > 2 ? "Open the objects" : unsettled(l).map(shortName).join(" and "),h:url(l,"objects/"+unsettled(l)[0].id)}]) : "") +
+  `<div class="grid two"><div class="stack">${s && miss.length ? panel("Missing", miss.length, `<ul class="rows">${miss.map(li).join("")}</ul>`) : ""}${have.length ? panel(i === "unknown" ? "Papers" : "In", have.length, `<ul class="rows">${have.map(li).join("")}</ul>`) : ""}${!s ? '<div class="panel empty"><h2>No documents yet</h2><p>The request has no answer. Agreement, insurance and transport follow when it is accepted.</p>' + `<a class="btn" href="${url(l)}">Answer the request</a></div>` : ""}</div>
+  ${panel("Object list for the insurer", s === 0 ? "Request" : i === "sent" ? `Sent ${date(d.insurance.sent)}` : final ? "Final" : `Draft, ${u} not settled`, goingTable(l))}</div>`;
+}
+const goingTable = (l) => `<table class="tbl"><thead><tr><th>Object</th><th class="num">Insured value</th></tr></thead><tbody>${going(l).map((o) => `<tr><td>${esc(o.name)}${stage(l) > 0 && !isSettled(o) ? `<small${forMe(l,o) ? ' class="late"' : ""}>${STATUS[status(l,o)][0]}</small>` : o.check === "limited" ? `<small>${esc(o.limit)}</small>` : ""}</td><td class="num">${num(o.value)}</td></tr>`).join("") || '<tr><td colspan="2" class="mut">Every object is withdrawn.</td></tr>'}</tbody>${going(l).length ? `<tfoot><tr><td>${plural(going(l).length,"object")}</td><td class="num">${num(total(l))}</td></tr></tfoot>` : ""}</table>`;
+
+function vSignoff(l) {
+  const s = stage(l), b = blockers(l), me = S.me, u = unsettled(l).length, inn = l.docs.insurance.state === "in" || l.collected;
+  const li = (ok, t, a) => `<li class="${ok ? "good" : "bad"}">${ic(ok ? "check" : "alert")}<span>${t}${a ? ` <a class="link" href="${a[1]}">${esc(a[0])}</a>` : ""}</span></li>`;
+  const sub = l.signed ? "Signed out by Dr Marta Lind." : s === 0 ? "Nothing to sign until the request is accepted." : b.length ? "Dr Marta Lind can’t sign yet." : "Ready for Dr Marta Lind to sign.";
+  const act = l.signed ? (l.collected ? "" : me === "ines" ? (!l.truck || diff(l.truck) <= 0 ? actBtn("collect",l,null,"Record the collection",true) : `<span class="mut">The truck comes ${rel(l.truck)}. You record the collection then.</span>`) : me === "marta" ? actBtn("unsign",l,null,"Withdraw the signature") : "")
+    : b.length || !s ? "" : me === "marta" ? actBtn("sign",l,null,"Sign the loan out",true) : `<span class="mut">Only Dr Marta Lind can sign.</span>${asBtn("marta")}`;
+  return head("Sign-off", sub, l) + (l.fell && !l.signed ? `<div class="gate">${iconBad()}<p>The signature fell away on ${date(l.fell)} because the object list changed.</p></div>` : "") + `<div class="grid two wide">${panel(`What ${l.signed ? "was signed" : "Marta signs"}`, l.signed ? "" : u || !s ? "Not final" : "Final list", goingTable(l))}
+  ${panel(l.signed ? `${esc(l.name)} ${l.collected ? "was cleared to leave" : "may leave"}` : b.length || !s ? "Before Marta can sign" : "Nothing is missing", "", `<ul class="rows checks">${s === 0 ? li(false,"The request has no answer.",["Open the request",url(l)]) : ""}${s > 0 ? li(!u,u ? `${l.objects.length-u} of ${l.objects.length} objects have passed or been withdrawn.` : "Every object has passed or been withdrawn.",u ? [u > 2 ? "Open the objects" : cap(unsettled(l).map(shortName).join(" and ")),url(l,"objects/"+unsettled(l)[0].id)] : null) : ""}${s > 0 ? li(inn,l.collected && l.docs.insurance.state !== "in" ? "The loan left with its papers. They are not in the sample data." : inn ? "The insurance certificate is in." : "The insurance certificate is not in.",inn ? null : ["Open the documents",url(l,"documents")]) : ""}</ul>
+  <div class="signed">${l.signed ? "Dr Marta Lind" : "&nbsp;"}</div><div class="under"><span>Head of collections</span><span>${l.signed ? (l.signed.date ? long(l.signed.date) : "Day not recorded") + `, ${plural(going(l).length,"object")}` : "Not signed"}</span></div>`, act, "signbox")}</div>`;
+}
+const vMissing = (t, h, a) => head("Nothing here", "This link does not lead to a page.") + `<div class="panel empty"><h2>${t}</h2><p>The link may be old, or the name mistyped.</p><a class="btn" href="${h}">${a}</a></div>`;
+
+/* ------------------------------------------------ 8. frame and routing */
+const NAV = [["overview","Overview","crate"],["objects","Objects","list"],["documents","Documents","doc"],["signoff","Sign-off","pen"]];
+const doneScreen = (l, k) => k === "objects" ? stage(l) > 0 && (l.collected ? going(l).every(isBack) : !unsettled(l).length) : k === "documents" ? Object.values(l.docs).every((d) => d.state === "in") : k === "signoff" ? !!l.signed : false;
+function nav(l, page) {
+  const a = (h, t, i, on, n, ok) => `<a href="${h}" title="${t}"${on ? ' aria-current="page"' : ""}>${ic(i)}<span class="t">${t}</span>${n ? `<span class="n">${n}<span class="sr"> need you</span></span><span class="dot"></span>` : ok ? `<span class="ok">${ic("check")}<span class="sr">done</span></span>` : ""}</a>`;
+  const need = S.loans.filter((x) => mine(x).length).length;
+  return l ? `<nav class="nav" aria-label="${esc(l.name)}">${a("#/loans","All loans","left",false)}<h2>${esc(l.name)}</h2><p class="sub">${esc(l.to)}${l.place ? ", " + l.place : ""}</p>${NAV.map(([k,t,i]) => a(url(l,k),t,i,page === k,count(mine(l,k)),doneScreen(l,k))).join("")}${a(url(l,"activity"),"Activity","hist",page === "activity")}</nav>`
+    : `<nav class="nav" aria-label="Museum">${a("#/loans","All loans","home",page === "loans",need)}${a("#/closed","Closed loans","box",page === "closed")}${a("#/activity","Activity","hist",page === "activity")}</nav>`;
+}
+const dayMenu = () => `<p>Sample data, kept in this browser. Nothing is sent to anyone. The day only moves when you move it.</p><button class="it" data-act="day"><b>Go to ${long(add(S.day,1))}</b></button><button class="it" data-act="reset"><b>Start over</b><small>Back to Monday 9 March, all changes gone</small></button>`;
+let lastHash = null;
+// The sidebar: open on wide screens, a rail between 760 and 1199, a drawer on phones. Each width remembers its own choice.
+const wide = matchMedia("(min-width:1200px)"), calm = matchMedia("(prefers-reduced-motion:reduce)");
+const folded = () => (S.side ??= {})[wide.matches ? "wide" : "mid"] ?? !wide.matches;
+function fold(moving) {
+  const app = document.getElementById("app"), on = folded(), was = app.classList.contains("fold");
+  app.classList.toggle("fold", on); app.querySelector(".fold-btn")?.setAttribute("aria-expanded", String(!on));
+  // The page is laid out once in its new width, then only slides: transform and clip-path, no width animation.
+  if (moving && was !== on && !calm.matches && innerWidth >= 760) for (const e of app.querySelectorAll("main,.loan-btn,.fold-btn")) e.animate([{transform:`translateX(${on ? 176 : -176}px)`},{transform:"none"}],{duration:220,easing:"cubic-bezier(.23,1,.32,1)"});
+}
+const toggleSide = () => { S.side = {...S.side,[wide.matches ? "wide" : "mid"]:!folded()}; save(); fold(true); };
+wide.addEventListener("change", () => fold());
+addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b" && innerWidth >= 760) { e.preventDefault(); toggleSide(); } });
+function render(acted) {
+  const [a, b, c] = location.hash.replace(/^#\/?/,"").split("/").map(decodeURIComponent);
+  const l = loanOf(a), page = l ? b || "overview" : a || "loans", me = PEOPLE[S.me];
+  const same = lastHash === location.hash; if (!same) { if (lastHash !== null && !acted) flash = null; logWho = ""; }
+  const main = document.querySelector("main"), scroll = main && same ? [main.scrollTop, scrollY] : null;
+  const V = l ? {overview:() => vOverview(l),objects:() => vObjects(l,c),documents:() => vDocuments(l),signoff:() => vSignoff(l),activity:() => vActivity(l)}[page] : {loans:vLoans,closed:vClosed,activity:() => vActivity()}[page];
+  const html = V ? V() : vMissing("There is no such page or loan","#/loans","See all loans");
+  document.documentElement.dataset.theme = S.theme;
+  const app = document.getElementById("app");
+  if (!app.firstChild) app.innerHTML = `<a class="brand" href="#/loans" aria-label="Holm Museum, all loans">${mark}</a><header class="top"></header><div class="ground"></div><aside class="side" id="side"></aside><main id="main"></main><div id="phone-nav"></div><div id="menus"></div>`;
+  const put = (sel, html) => { const e = app.querySelector(sel); if (e.was !== html) e.innerHTML = e.was = html; };
+  put(".top", `<button class="tool only menu-btn" popovertarget="pop-nav" aria-label="Menu">${ic("menu")}</button>
+  <button class="tool only fold-btn" data-act="fold" aria-controls="side" title="Show or hide the sidebar (Ctrl or ⌘ B)">${ic("fold")}<span class="sr">Sidebar</span></button>
+  <button class="tool loan-btn" popovertarget="pop-loans"><b>${l ? esc(l.name) : "Holm Museum loans"}</b>${l ? `<span class="dest">to ${esc(l.the)}</span>` : ""}${ic("down")}</button><span class="grow"></span>
+  <button class="tool day-btn" popovertarget="pop-day"><span>Sample data</span><b>${long(S.day)}</b>${ic("down")}</button>
+  <button class="tool me-btn" popovertarget="pop-me">${ic("person")}<b>${me.name}</b><span class="me-role">${me.role}</span></button>`);
+  put(".side", nav(l,page));
+  put("#main", `<div class="page${l && page === "objects" && c ? " item-open" : ""}">${html}</div>`);
+  put("#phone-nav", l ? `<nav class="bottom" aria-label="Loan pages">${NAV.map(([k,t,i]) => { const n = count(mine(l,k)); return `<a href="${url(l,k)}"${page === k ? ' aria-current="page"' : ""}>${ic(i)}${t}${n ? `<span class="n">${n}<span class="sr"> need you</span></span>` : ""}</a>`; }).join("")}</nav>` : "");
+  put("#menus", `<div popover id="pop-nav"><span class="brand">${mark}</span>${nav(l,page)}<div class="pop panel" style="padding:var(--near)"><p><b>${long(S.day)}</b></p>${dayMenu()}</div></div>
+  <div popover id="pop-loans" class="pop"><label class="fld"><span class="sr">Find a loan</span><input id="find" placeholder="Loan or borrower" autocomplete="off"></label><div id="found">${S.loans.map((x) => `<a href="${url(x)}" data-find="${esc((x.name+" "+x.to+" "+(x.place||"")).toLowerCase())}"><b>${esc(x.name)}</b><small>${esc(x.to)}${x.place ? ", " + x.place : ""}. ${isOver(x) ? "Closed" : STAGES[stage(x)]}</small></a>`).join("")}</div><p id="none" hidden>No loan has that name or borrower.</p></div>
+  <div popover id="pop-day" class="pop">${dayMenu()}</div>
+  <div popover id="pop-me" class="pop"><p>In this prototype you can work as each of them.</p>${Object.entries(PEOPLE).map(([k,p]) => `<button class="it" data-act="as" data-p="${k}" aria-pressed="${k === S.me}"><b>${p.name}</b><small>${p.role}. ${p.can}.</small></button>`).join("")}<hr><button class="it" data-act="theme">${S.theme === "dark" ? "Light" : "Dark"} screen</button></div>`);
+  fold();
+  document.title = `${document.querySelector("h1").textContent}${l && page !== "overview" ? ", " + l.name : ""}, Holm Museum loans`;
+  const m = document.querySelector("main");
+  if (acted && flash) { if (scroll) { const f = document.querySelector(".flash"); f.focus({preventScroll:true}); const r = f.getBoundingClientRect(); m.scrollTop = scroll[0]; scrollTo(0,scroll[1]); if (f.getBoundingClientRect().top < 52) f.scrollIntoView({block:"center"}); } }
+  else if (scroll) { m.scrollTop = scroll[0]; scrollTo(0,scroll[1]); }
+  else { m.scrollTop = 0; scrollTo(0,0); if (lastHash !== null) document.querySelector("h1").focus({preventScroll:true}); }
+  lastHash = location.hash; fresh = null;
+}
+addEventListener("hashchange", () => render());
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]");
+  if (b) {
+    const a = b.dataset.act, l = loanOf(b.dataset.l), o = l?.objects.find((x) => x.id === b.dataset.o);
+    if (a === "skip") { e.preventDefault(); document.querySelector("h1").focus(); return; }
+    if (ACT[a]) return ACT[a](l, o);
+    if (a === "undo") { const me = S.me; S = JSON.parse(flash.before); S.me = me; flash = {say:"Undone. Everything is as it was before."}; save(); return render(true); }
+    if (a === "as") { S.me = b.dataset.p; flash = {say:`You are working as ${P(S.me)}, ${PEOPLE[S.me].role.toLowerCase()}.`}; save(); return render(true); }
+    if (a === "day") { S.day = add(S.day,1); flash = {say:`The sample day is now ${long(S.day)}.`}; save(); return render(true); }
+    if (a === "reset") { const t = S.theme; S = seed(); S.theme = t; flash = {say:"Started over with the sample data."}; save(); location.hash = "#/loans"; return render(true); }
+    if (a === "fold") return toggleSide();
+    if (a === "theme") { S.theme = S.theme === "dark" ? "light" : "dark"; save(); render(); return document.querySelector(".me-btn").focus(); }
+    if (a === "log-clear") { logWho = ""; return render(); }
+  }
+  const r = e.target.closest("[data-go]"); if (r && !e.target.closest("a")) location.hash = r.dataset.go;
+  if (e.target.closest("[popover] a")) e.target.closest("[popover]").hidePopover?.();
+});
+document.addEventListener("change", (e) => { if (e.target.matches("[data-log]")) { logWho = e.target.value; render(); document.getElementById("w")?.focus(); } });
+document.addEventListener("input", (e) => { if (e.target.id !== "find") return; const q = e.target.value.trim().toLowerCase(); let n = 0; document.querySelectorAll("#found a").forEach((a) => { a.hidden = !a.dataset.find.includes(q); a.style.display = a.hidden ? "none" : ""; n += !a.hidden; }); document.getElementById("none").hidden = n > 0; });
+document.addEventListener("submit", (e) => {
+  if (!e.target.matches("[data-check]")) return; e.preventDefault();
+  const f = new FormData(e.target), r = f.get("r"), note = (f.get("note") || "").trim(), l = loanOf(e.target.dataset.l), o = l.objects.find((x) => x.id === e.target.dataset.o), err = e.target.querySelector(".err");
+  if (!r) { err.textContent = "Choose what you found."; return e.target.querySelector("input").focus(); }
+  if (r !== "passed" && !note) { err.textContent = r === "limited" ? "Write the limit the borrower must keep." : "Write what you found."; return e.target.elements.note.focus(); }
+  const n = cap(shortName(o));
+  setCheck(l,o,r === "passed" ? {check:"passed",date:S.day,limit:""} : r === "limited" ? {check:"limited",date:S.day,limit:cap(note)} : {check:"problem",note:cap(note),crack:null},r === "passed" ? `${n} passed.` : r === "limited" ? `${n} passed with a limit.` : `Problem recorded on ${the(o)}. It needs a decision.`);
+});
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Model sheet</title>
+<!--
+  Photographs a 3D scene from eight sides, to judge the object before any page is built.
+  Put this file and three-stage.js next to scene.js, serve the folder and open
+  model-sheet.html?scene=./scene.js            options: &ground=e9e7e2  &size=640  &close=2.4 (height to look at up close)
+  The scene's default export takes a container and returns { setPose, getPose, settle, snapshot } (async is fine).
+  Without a bundler, three comes from the import map below. With Vite, delete the import map.
+-->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+<style>
+  body { margin: 0; padding: 24px; font: 14px/1.4 system-ui, sans-serif; color: #222; background: var(--ground); }
+  #sheet { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px 16px; }
+  figure { margin: 0; }
+  img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
+  figcaption { padding-top: 4px; }
+  #live { position: absolute; left: -2000px; width: 640px; height: 640px; }
+  @media (max-width: 800px) { #sheet { grid-template-columns: repeat(2, 1fr); } }
+</style>
+<div id="live"></div>
+<main id="sheet"></main>
+<p id="note" role="status">Rendering…</p>
+<script type="module">
+  const query = new URLSearchParams(location.search);
+  document.body.style.setProperty("--ground", `#${query.get("ground") ?? "e9e7e2"}`);
+  const size = Number(query.get("size") ?? 640);
+  const note = document.getElementById("note");
+  try {
+    const module = await import(new URL(query.get("scene") ?? "./scene.js", location.href));
+    const make = module.default ?? Object.values(module).find((value) => typeof value === "function");
+    const scene = await make(document.getElementById("live"), { reducedMotion: true });
+    if (!scene) throw new Error("The scene returned nothing: this browser has no WebGL 2");
+    const start = { ...scene.getPose() };
+    const front = { ...start, x: 0.5, y: 0.5, yaw: 0, pitch: 0.06, roll: 0, open: 0 };
+    const views = {
+      "Opening pose": start,
+      Front: front,
+      "Three quarters": { ...front, yaw: 0.7, pitch: 0.22 },
+      Side: { ...front, yaw: Math.PI / 2 },
+      Back: { ...front, yaw: Math.PI },
+      "From above": { ...front, yaw: 0.4, pitch: 0.95 },
+      Close: { ...front, yaw: 0.45, pitch: 0.18, view: start.view * 0.38, ...(query.has("close") ? { at: Number(query.get("close")) } : {}) },
+      Apart: { ...front, yaw: 0.5, pitch: 0.18, open: 1, view: start.view * 1.5 },
+    };
+    for (const [name, pose] of Object.entries(views)) {
+      scene.setPose(pose);
+      scene.settle?.();
+      const picture = new Image();
+      picture.alt = name;
+      picture.src = URL.createObjectURL(await scene.snapshot({ width: size, height: size }));
+      const figure = document.createElement("figure");
+      const caption = document.createElement("figcaption");
+      caption.textContent = name;
+      figure.append(picture, caption);
+      document.getElementById("sheet").append(figure);
+    }
+    const info = scene.stats?.();
+    note.textContent = info ? `Ready. ${JSON.stringify(info)}` : "Ready.";
+    scene.dispose?.();
+  } catch (error) {
+    note.textContent = `The model could not be shown: ${error.message}`;
+    console.error(error);
+  }
+  document.documentElement.dataset.ready = "true";
+</script>
+</html>

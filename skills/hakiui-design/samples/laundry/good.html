@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidewell dock board</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@hakistudio/hakiui@2.11.2/dist/hakiui.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Big+Shoulders+Display:wght@700;800;900&display=swap">
+<style>
+/* slop-look: none -- the loading dock: painted steel trucks, folded linen, washer portholes, flat fills */
+/* Field: dock indigo. Linen white with its blue stripe. Aqua = washing. Vermilion = short, act now.
+   Structure: the next action, then four trucks in leaving order, then the four washers.
+   Signature: the open back of each truck; a missing bundle is a hole. Motion: a drum turns only while it washes. */
+:root{--floor:#dfe6e9;--dock:#17306b;--hold:#0b1b45;--linen:#fff;--stripe:#5d86d8;--suds:#3cc8da;--flag:#ff5b23;--ink:#0d1731;--quiet:#3f4c6b;
+  --ui-primary:var(--flag);--ui-on-primary:var(--ink);--ui-font:"Atkinson Hyperlegible",system-ui,sans-serif;--haki-radius-control:6px;
+  --sign:"Big Shoulders Display","Arial Narrow",sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:var(--floor);color:var(--ink);font:400 16px/1.4 var(--ui-font);font-variant-numeric:tabular-nums}
+h1,h2,h3,.sign{font-family:var(--sign);font-weight:800;line-height:1}
+.wall{background:var(--dock);color:#fff;padding:14px clamp(16px,2.8vw,40px) 26px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;color:#c3d0f5;font-size:15px}
+header b{font:800 24px var(--sign);color:#fff}
+header .clock{font:900 24px var(--sign);color:var(--ink);background:#fff;border-radius:4px;padding:2px 10px;margin-left:auto}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px 40px;align-items:center;margin-top:12px}
+h1{font-size:clamp(38px,4.6vw,66px);text-wrap:balance}
+.lead p{color:#d4ddfa;font-size:18px;margin-top:10px}
+.count{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 18px;align-items:center}
+.count strong{font:900 120px/.82 var(--sign);color:var(--flag)}
+.count span{font:700 24px/1.05 var(--sign);max-width:6ch}
+.haki-btn.go{grid-column:1/-1;min-height:56px;padding:0 28px;font:800 26px var(--sign);border:0;margin-top:8px}
+.haki-btn.alt{grid-column:1/-1;min-height:48px;background:#fff;color:var(--ink);font-weight:700}
+button:focus-visible,a:focus-visible{outline:4px solid var(--suds);outline-offset:3px}
+main{padding:20px clamp(16px,2.8vw,40px) 24px;max-width:1440px;margin:auto}
+h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ol,ul{list-style:none;padding:0}
+.yard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2.2vw,32px);border-bottom:8px solid #98a6b4;padding-bottom:0}
+.truck{--body:var(--dock);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:70px auto;gap:8px}
+.truck.short{--body:var(--flag)}
+.sig{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-content:end}
+.sig time{font:900 56px/.9 var(--sign);grid-row:span 2}
+.sig h3{font-size:26px;overflow-wrap:anywhere}
+.sig>*{min-width:0}
+.sig p{font-size:15px;color:var(--quiet);font-weight:700}
+.short .sig p{color:#a52f05}
+.rig{position:relative;padding-bottom:28px}
+.box{border:12px solid var(--body);border-top-width:12px;border-radius:14px 14px 4px 4px;background:repeating-linear-gradient(90deg,#ffffff0a 0 2px,transparent 2px 44px),linear-gradient(#08132f,var(--hold) 80%,#1b2d60);height:276px;display:flex;flex-direction:column;justify-content:flex-end;padding:8px 8px 0;position:relative;border-bottom-width:0}
+.box::before{content:"";position:absolute;left:-4px;right:-4px;top:-6px;height:26px;border-radius:13px;background:repeating-linear-gradient(#aab6c6 0 3px,#dbe3ec 3px 6px);box-shadow:0 8px 14px #0006}
+.box::after{content:"";position:absolute;left:50%;top:20px;width:34px;height:8px;margin-left:-17px;border-radius:0 0 6px 6px;background:#dbe3ec}
+.hold{display:flex;flex-wrap:wrap-reverse;align-content:flex-start;gap:4px;height:100%;padding-bottom:6px}
+.hold i{width:calc((100% - 24px)/7);height:22px;border-radius:5px 5px 3px 3px}
+.packed{background:linear-gradient(var(--linen) 0 24%,#cfd8e6 24% 30%,var(--linen) 30% 56%,var(--stripe) 56% 72%,var(--linen) 72% 86%,#c3cddd 86%)}
+.wash{background:radial-gradient(circle at 50% 0,var(--hold) 5px,transparent 6px) 0 0/14px 100%,var(--suds)}
+.soiled{border:2px solid #6f86c4}
+.lack{border:3px dashed var(--flag);background:#ff5b2338}
+.bumper{position:absolute;left:0;right:0;bottom:14px;height:18px;background:var(--body);border-radius:0 0 6px 6px}
+.bumper::before,.bumper::after{content:"";position:absolute;top:4px;width:26px;height:10px;background:#e0341f;border:2px solid #fff9;border-radius:3px}
+.bumper::before{left:10px}.bumper::after{right:10px}
+.rig::before,.rig::after{content:"";position:absolute;bottom:0;width:36px;height:30px;background:#111827;border-radius:5px 5px 10px 10px}
+.rig::before{left:52px}.rig::after{right:52px}
+.cab{display:none}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;padding:12px 0 18px;font-size:14px;color:var(--quiet)}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key i{width:30px;height:18px;border-radius:4px;display:inline-block}
+.key .swatch{background-color:var(--hold);padding:2px;width:34px;height:22px}.key .swatch i{width:100%;height:100%;display:block}
+.washers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2.2vw,32px)}
+.washers li{display:flex;gap:14px;align-items:center}
+.cabinet{--done:0;flex:none;width:136px;border:0;border-radius:10px;padding:6px 8px 10px;background:linear-gradient(#f7f9fb,#c6d0db);display:grid;gap:6px;justify-items:center;border-bottom:6px solid #98a6b4;color:var(--ink)}
+.read{width:100%;display:flex;justify-content:space-between;align-items:center;font:900 18px var(--sign);padding:0 2px}
+.read em{font-style:normal;background:var(--ink);color:var(--suds);border-radius:3px;padding:1px 7px;min-width:62px;text-align:center}
+.glass{display:block;width:108px;height:108px;border-radius:50%;border:9px solid #7e8da1;outline:3px solid #eef2f6;outline-offset:-12px;background:#33435c;overflow:hidden;position:relative}
+.running .glass{background:linear-gradient(#22375f 0 52%,#1c93aa 52%)}
+.hinge{position:relative;display:block}
+.hinge::after{content:"";position:absolute;right:-7px;top:36px;width:12px;height:34px;border-radius:6px;background:var(--ink)}
+.spin{position:absolute;inset:6px;border-radius:50%;display:block}
+.spin i{position:absolute;width:42px;height:26px;border-radius:4px 14px 5px 12px;background:linear-gradient(90deg,#fff 0 62%,var(--stripe) 62% 74%,#fff 74%)}
+.spin i:nth-child(1){left:8px;bottom:8px;transform:rotate(24deg)}
+.spin i:nth-child(2){right:4px;bottom:20px;transform:rotate(-58deg)}
+.spin i:nth-child(3){left:14px;top:14px;transform:rotate(-18deg)}
+.running .spin{animation:turn 7s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.running .spin{animation:none}}
+.free .cabinet{background:var(--flag);border-bottom-color:#b23a10;cursor:pointer}
+.free .glass{background:#0b1b45;display:grid;place-items:center;font:900 30px var(--sign);color:#fff}
+.free .read em{color:#fff}
+.down .cabinet{background:#aab5c2}
+.down .glass{background:repeating-linear-gradient(45deg,#56697d 0 8px,#3c4b5c 8px 16px)}
+.down .read em{color:var(--flag)}
+.washers b{display:block;font:800 22px/1.1 var(--sign)}
+.washers span.d{display:block;font-size:14px;color:var(--quiet)}
+.note{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;background:#fff;color:var(--ink);border-left:0;border-radius:6px;padding:10px 14px;margin-top:12px}
+.shut .hold{background:repeating-linear-gradient(#7d8ba0 0 14px,#5f6d84 14px 17px);border-radius:3px}
+.note a{display:inline-block;padding:11px 4px;font-weight:700}
+.msg{font-size:18px;padding:20px 0;max-width:60ch}
+@media(min-width:861px) and (max-width:1180px){
+  .yard,.washers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .yard{row-gap:24px}
+}
+
+@media(max-width:860px){
+  .lead{grid-template-columns:minmax(0,1fr)}
+  .count strong{font-size:80px}
+  .count{grid-template-columns:auto 1fr}
+  .yard{grid-template-columns:minmax(0,1fr);border:0;gap:18px}
+  .short{order:-1}.done{order:1}
+  .truck{gap:6px}
+  .sig time{font-size:44px}
+  .truck{grid-template-rows:auto auto}
+  .rig{display:flex;align-items:flex-end;padding-bottom:12px}
+  .box{flex:1;height:auto;border-width:8px;border-radius:8px 3px 3px 8px;padding:6px}
+  .box::after{display:none}
+  .hold{padding:0}
+  .box::before{display:none}
+  .hold{display:grid;grid-auto-flow:column;grid-template-rows:repeat(5,13px);grid-auto-columns:17px;gap:3px;height:auto;align-content:end}
+  .hold i{width:auto;height:auto;border-radius:3px}
+  .lack{border-width:2px}
+  .cab{display:block;flex:none;width:40px;height:56px;background:var(--body);border-radius:3px 20px 4px 3px;margin-left:3px;position:relative}
+  .cab::after{content:"";position:absolute;top:8px;left:8px;right:8px;height:18px;background:#cfe6f5;border-radius:2px 10px 2px 2px}
+  .bumper{display:none}
+  .rig::before,.rig::after{width:24px;height:24px;border-radius:50%;bottom:0;border:5px solid #111827;background:#8a98aa;z-index:1}
+  .rig::before{left:18px}.rig::after{left:auto;right:8px}
+  .washers{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}
+  .washers li{flex-direction:column;text-align:center;gap:12px}
+}
+@media(max-width:380px){.sig time{font-size:34px}.sig h3{font-size:22px}.cabinet{width:126px}.hold{grid-auto-columns:14px}}
+</style>
+</head>
+<body>
+<div class="wall">
+  <header><span><b>Tidewell Linen Works</b> &nbsp;Dock board, sample data</span><span class="clock"><span class="sr-only">Now </span>06:05</span></header>
+  <div id="notes"></div>
+  <section class="lead" id="lead" aria-live="polite">
+    <div><h1>Load washer 3 with Quayside’s 60 king sheets</h1>
+    <p>Washing and pressing takes 73 minutes. Start by 06:27 and the 07:40 truck leaves full.</p></div>
+    <div class="count"><strong>22</strong><span>minutes to start</span><button class="haki-btn go" id="go" type="button">Start washer 3</button></div>
+  </section>
+</div>
+<main id="board">
+  <section aria-labelledby="t">
+    <h2 id="t">Trucks, in leaving order</h2>
+    <ol class="yard" id="yard">
+      <li class="truck done">
+        <div class="sig"><time>07:15</time><h3>Marlow Grand</h3><p>Full. Ready to leave</p></div>
+        <div class="rig"><div class="box"><div class="hold" data-b="packed:48" role="img" aria-label="48 of 48 bundles loaded"></div></div><div class="cab"></div><div class="bumper"></div></div></li>
+      <li class="truck short" id="quay">
+        <div class="sig"><time>07:40</time><h3>Quayside Inn</h3><p>60 short of 260</p></div>
+        <div class="rig"><div class="box"><div class="hold" data-b="packed:20,lack:6" role="img" aria-label="20 of 26 bundles loaded, 6 missing"></div></div><div class="cab"></div><div class="bumper"></div></div></li>
+      <li class="truck">
+        <div class="sig"><time>08:30</time><h3>Northgate Suites</h3><p>120 to wash by 07:12</p></div>
+        <div class="rig"><div class="box"><div class="hold" data-b="packed:31,wash:18,soiled:12" role="img" aria-label="31 bundles loaded, 18 washing, 12 soiled"></div></div><div class="cab"></div><div class="bumper"></div></div></li>
+      <li class="truck">
+        <div class="sig"><time>09:15</time><h3>Elm Court</h3><p>190 to wash by 07:50</p></div>
+        <div class="rig"><div class="box"><div class="hold" data-b="soiled:19" role="img" aria-label="19 bundles soiled"></div></div><div class="cab"></div><div class="bumper"></div></div></li>
+    </ol>
+    <p class="key"><span>One bundle is 10 pieces</span><span><span class="swatch"><i class="packed"></i></span>loaded</span><span><span class="swatch"><i class="wash"></i></span>washing</span><span><span class="swatch"><i class="soiled"></i></span>soiled, in time</span><span><span class="swatch"><i class="lack"></i></span>short unless started</span></p>
+  </section>
+  <section aria-labelledby="w">
+    <h2 id="w">Washers</h2>
+    <ul class="washers">
+      <li class="running"><span class="cabinet" aria-hidden="true"><span class="read">1<em>12 min</em></span><span class="hinge"><span class="glass"><span class="spin"><i></i><i></i><i></i></span></span></span></span><p><b>Northgate towels</b><span class="d">180 pieces, done 06:17</span></p></li>
+      <li class="down"><span class="cabinet" aria-hidden="true"><span class="read">2<em>fault</em></span><span class="hinge"><span class="glass"></span></span></span><p><b>Out of service</b><span class="d">Drain fault since 05:40</span></p></li>
+      <li class="free" id="w3"><button class="cabinet" id="load" type="button" aria-label="Start washer 3 with Quayside’s 60 king sheets"><span class="read">3<em>free</em></span><span class="hinge"><span class="glass">LOAD</span></span></button><p><b>Free</b><span class="d">Quayside sheets go here</span></p></li>
+      <li class="running"><span class="cabinet" aria-hidden="true"><span class="read">4<em>26 min</em></span><span class="hinge"><span class="glass"><span class="spin"><i></i><i></i><i></i></span></span></span></span><p><b>Own stock</b><span class="d">Done 06:31</span></p></li>
+    </ul>
+  </section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const draw=()=>document.querySelectorAll('[data-b]').forEach(el=>{el.innerHTML=el.dataset.b.split(',').map(p=>{const[k,n]=p.split(':');return `<i class="${k}"></i>`.repeat(+n)}).join('')});
+draw();
+const parts=['#lead','#quay','#w3'].map(s=>$(s));
+const before=parts.map(el=>[el,el.innerHTML,el.className]);
+document.addEventListener('click',e=>{
+  if(e.target.closest('#go,#load')){
+    const[lead,quay,w3]=parts;
+    lead.innerHTML='<div><h1>Next: Northgate’s 120 towels into washer 1</h1><p>Quayside’s sheets are washing. Ready 07:18, 22 minutes before their truck.</p></div><div class="count"><strong style="color:var(--suds)">12</strong><span>minutes until free</span><button class="haki-btn alt" id="undo" type="button">Undo washer 3</button></div>';
+    quay.classList.remove('short');
+    const hold=quay.querySelector('[data-b]');hold.dataset.b='packed:20,wash:6';hold.setAttribute('aria-label','20 bundles loaded, 6 washing');
+    quay.querySelector('.sig p').textContent='Washing, ready 07:18';
+    w3.className='running';
+    w3.innerHTML='<span class="cabinet" aria-hidden="true"><span class="read">3<em>38 min</em></span><span class="hinge"><span class="glass"><span class="spin"><i></i><i></i><i></i></span></span></span></span><p><b>Quayside sheets</b><span class="d">60 pieces, done 06:43</span></p>';
+    draw();$('#undo').focus();
+  }
+  if(e.target.closest('#undo')){before.forEach(([el,h,c])=>{el.innerHTML=h;el.className=c});draw();$('#go').focus()}
+});
+const state=new URLSearchParams(location.search).get('state');
+const say=(h,p,extra='')=>{$('#lead').innerHTML=`<div><h1>${h}</h1><p>${p}</p></div>${extra}`};
+if(state==='loading'){say('Loading this morning’s orders','Truck doors open when the counts arrive.');$('#board').innerHTML=`<ol class="yard shut" aria-hidden="true">${'<li class="truck"><div class="sig"></div><div class="rig"><div class="box"><div class="hold"></div></div><div class="cab"></div><div class="bumper"></div></div></li>'.repeat(4)}</ol>`;}
+if(state==='empty'){say('All four trucks have left, full','Tomorrow’s orders arrive at 14:00. Soiled linen collected today will be listed here.');$('#board').innerHTML='<p class="msg">The dock is clear.</p>';}
+if(state==='error'){say('This morning’s orders did not load','Do not assume the trucks are covered. Check the printed run sheet by the dock door, then try again.','<div class="count"><a class="haki-btn alt" href="good.html">Try again</a></div>');$('#board').innerHTML=`<ol class="yard shut" aria-label="Truck contents unknown">${'<li class="truck"><div class="sig"></div><div class="rig"><div class="box"><div class="hold"></div></div><div class="cab"></div><div class="bumper"></div></div></li>'.repeat(4)}</ol>`;}
+if(state==='stale')$('#notes').innerHTML='<p class="note" role="status"><span><b>Dock scanner last reported 05:48.</b> Loaded counts may be 17 minutes old. Count Quayside’s cage before relying on this.</span><a href="good.html">Refresh</a></p>';
+</script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Overview, Your product</title>
+<!-- A working frame for an app: measures, buttons, panel, table, status, sidebar that folds, drawer and bottom bar.
+     Copy it, then replace the hue, brand, font, words, icons and data. Keep the measures. Rules: references/app.md -->
+<style>
+/* slop-look: none -- a neutral work app; state and one brand colour are the only colour */
+:root{
+  color-scheme:light;
+  --hue:250;                                  /* one hue tints every neutral. Choose it for the subject */
+  --brand:oklch(37% .08 var(--hue)); --brand-hover:oklch(43% .08 var(--hue)); --on-brand:#fff;
+  --canvas:oklch(95.4% .004 var(--hue)); --sheet:oklch(98.6% .002 var(--hue)); --panel:#fff;
+  --hover:oklch(96.8% .005 var(--hue)); --sel:oklch(94.6% .015 var(--hue));
+  --line:oklch(92.4% .006 var(--hue)); --line-strong:oklch(86% .01 var(--hue));
+  --ink:oklch(21% .012 var(--hue)); --muted:oklch(50% .018 var(--hue)); --focus:oklch(55% .17 255);
+  --need:#b3261e; --need-bg:#fcefee; --done:#1a7444;
+  --tight:4px; --near:8px; --cell:12px; --pad:16px; --page:24px;
+  --control:36px; --bar:48px; --top:56px; --open:240px; --rail:64px; --slide:176px;   /* slide = open - rail */
+  --r-control:8px; --r-panel:12px; --r-sheet:16px; --out:cubic-bezier(.23,1,.32,1);
+  --font:Inter,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --brand:oklch(81% .07 var(--hue)); --brand-hover:oklch(86% .06 var(--hue)); --on-brand:oklch(21% .03 var(--hue));
+  --canvas:oklch(17.5% .008 var(--hue)); --sheet:oklch(20.8% .01 var(--hue)); --panel:oklch(24% .011 var(--hue));
+  --hover:oklch(27.5% .012 var(--hue)); --sel:oklch(32% .03 var(--hue)); --line:oklch(30% .012 var(--hue)); --line-strong:oklch(39% .015 var(--hue));
+  --ink:oklch(94% .005 var(--hue)); --muted:oklch(73% .015 var(--hue)); --focus:oklch(76% .11 255);
+  --need:#ff9a90; --need-bg:#371d1b; --done:#7fcf9f;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}html{-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;background:var(--canvas);color:var(--ink);font:14px/20px var(--font);font-variant-numeric:tabular-nums}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}a{color:inherit}
+h1{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.01em}h2,b{font-size:14px;line-height:20px;font-weight:600}
+small{font-size:12px;line-height:16px;color:var(--muted)}button,input{font:inherit;color:inherit}button{cursor:pointer}
+button,a{touch-action:manipulation}:focus-visible{outline:2px solid var(--focus);outline-offset:2px}[tabindex="-1"]:focus{outline:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;left:8px;top:-60px;z-index:9;padding:8px 16px;border-radius:var(--r-control);background:var(--brand);color:var(--on-brand)}.skip:focus{top:8px}
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mut{color:var(--muted)}
+
+/* buttons: primary (.main), secondary (.btn), quiet (.tool). One height. */
+.btn,.tool{display:inline-flex;align-items:center;justify-content:center;gap:var(--near);height:var(--control);border:0;border-radius:var(--r-control);background:none;text-decoration:none;white-space:nowrap;transition:background-color .15s,transform .14s var(--out)}
+.btn{padding:0 var(--pad);font-weight:600;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.btn.main{background:var(--brand);color:var(--on-brand);box-shadow:none}
+.tool{padding:0 var(--cell)}.tool.only{width:var(--control);padding:0}
+.btn:active,.tool:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.btn:hover,.tool:hover{background:var(--hover)}.btn.main:hover{background:var(--brand-hover)}}
+
+/* frame. The sidebar is always laid out open; folding clips it, so icons never move. */
+#app{position:relative;display:grid;grid-template:var(--top) minmax(0,1fr)/var(--open) minmax(0,1fr);height:100dvh;overflow:hidden}
+#app.fold{grid-template-columns:var(--rail) minmax(0,1fr)}
+.brand{display:flex;align-items:center;gap:var(--near);width:var(--open);padding-left:24px;font-weight:600;text-decoration:none}
+.brand .t{transition:opacity .12s}
+.top{display:flex;align-items:center;gap:var(--tight);min-width:0;padding-right:var(--cell);background:var(--canvas);z-index:3}
+.top b{overflow:hidden;text-overflow:ellipsis}.grow{flex:1}.menu-btn,.bottom{display:none}
+.side{width:var(--open);padding:var(--near) var(--cell);overflow:hidden auto;scrollbar-width:none}
+.nav{display:grid;gap:var(--tight)}
+.nav a{position:relative;display:flex;align-items:center;gap:var(--cell);height:var(--control);padding:0 var(--cell);border-radius:var(--r-control);text-decoration:none;color:var(--muted);clip-path:inset(0 0 0 0 round 8px);transition:clip-path .22s var(--out),background-color .15s}
+.nav a[aria-current=page]{background:var(--panel);color:var(--ink);font-weight:600}
+@media (hover:hover) and (pointer:fine){.nav a:not([aria-current]):hover{background:var(--hover);color:var(--ink)}}
+.nav .n{margin-left:auto;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:var(--brand);color:var(--on-brand);font-size:12px;line-height:20px;font-weight:600;text-align:center}
+.nav .t,.nav .n{transition:opacity .12s}
+.nav .dot{position:absolute;left:28px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 2px var(--canvas);opacity:0;transition:opacity .12s}
+.fold .side .nav a{clip-path:inset(0 var(--slide) 0 0 round 8px)}.fold .side .t,.fold .side .n,.fold>.brand .t{opacity:0}.fold .side .dot{opacity:1}
+.ground{position:absolute;inset:var(--top) var(--cell) var(--cell) var(--rail);background:var(--sheet);clip-path:inset(0 0 0 var(--slide) round 16px);transition:clip-path .22s var(--out);z-index:1}
+.fold .ground{clip-path:inset(0 0 0 0 round 16px)}
+main{position:relative;z-index:2;min-width:0;margin:0 var(--cell) var(--cell) 0;border-radius:var(--r-sheet);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.page{max-width:1400px;margin:0 auto;padding:var(--page)}
+
+/* page parts */
+.head{margin-bottom:var(--pad)}.head p{min-height:20px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:var(--pad);align-items:start}
+.panel{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:var(--panel);border-radius:var(--r-panel);box-shadow:0 0 0 1px var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:var(--cell);min-height:var(--bar);padding:var(--near) var(--pad);border-bottom:1px solid var(--line)}
+.in{padding:var(--pad)}
+.foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--near);padding:var(--cell) var(--pad);border-top:1px solid var(--line)}.foot .main{order:9}
+.body{min-height:0}
+.tbl{width:100%;border-collapse:collapse}.tbl th,.tbl td{padding:var(--cell) var(--pad);text-align:left;border-bottom:1px solid var(--line)}
+.tbl thead th{font-size:12px;line-height:16px;font-weight:500;color:var(--muted)}.tbl tr:last-child td{border-bottom:0}.tbl .num{text-align:right}.tbl small{display:block}
+.st{display:inline-flex;gap:var(--near);align-items:center;white-space:nowrap}.st.need{color:var(--need);font-weight:600}.st.wait,.st.off{color:var(--muted)}.st.done .ic{color:var(--done)}
+
+/* a desk window is filled edge to edge: the page stands still and each panel scrolls inside itself, between its head and its foot.
+   Smaller or lower windows, zoom and print go back to one long page. */
+@media screen and (min-width:1024px) and (min-height:640px){
+  main{overflow:hidden}.page{display:flex;flex-direction:column;height:100%}.page>*{flex:none}
+  .page>:last-child{flex:1;min-height:0}                                  /* the work takes what is left */
+  .grid{grid-template-rows:minmax(0,1fr);align-items:stretch}
+  .stack{display:flex;flex-direction:column;gap:var(--pad);min-height:0}   /* panels under each other */
+  .stack>*{flex:none}.stack>.fill{flex:1;min-height:160px}                /* one of them takes the rest */
+  .panel>.bar,.panel>.foot{flex:none}
+  .body{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+  .body[data-down]{-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),#0000);mask-image:linear-gradient(#000 calc(100% - 40px),#0000)}
+  .body:focus-visible{outline-offset:-2px}
+  .tbl thead th{position:sticky;top:0;z-index:1;background:var(--panel);border:0;box-shadow:inset 0 -1px var(--line)}
+}
+@media (max-width:1023px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:759px){
+  :root{--control:44px;--page:16px}html,body{height:auto;overflow:visible}
+  #app,#app.fold{display:block;height:auto;overflow:visible}.side,#app>.brand,.fold-btn,.ground{display:none}
+  .top{position:sticky;top:0;height:var(--top);padding:0 var(--tight)}.menu-btn{display:inline-flex}
+  main{margin:0;overflow:visible;border-radius:var(--r-sheet) var(--r-sheet) 0 0;background:var(--sheet);min-height:calc(100dvh - var(--top))}
+  .page{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  .foot{flex-direction:column}.foot .main{order:-1}
+  .tbl,.tbl tbody{display:block}.tbl thead{display:none}
+  .tbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--tight) var(--cell);padding:var(--cell) var(--pad);border-bottom:1px solid var(--line)}.tbl tr:last-child{border:0}
+  .tbl td{padding:0;border:0}.tbl .num{grid-column:1/-1;text-align:left;color:var(--muted);order:3}
+  .bottom{position:fixed;inset:auto 0 0;z-index:4;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--panel);box-shadow:0 -1px 0 var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  .bottom a{display:grid;justify-items:center;align-content:center;gap:var(--tight);height:52px;border-radius:var(--r-control);font-size:12px;line-height:16px;color:var(--muted);text-decoration:none}
+  .bottom a[aria-current=page]{color:var(--brand);font-weight:600}.bottom a:active{background:var(--hover)}
+}
+#drawer{inset:0 auto 0 0;width:288px;height:100dvh;max-height:none;margin:0;border:0;padding:var(--cell);background:var(--canvas);color:inherit;border-radius:0 var(--r-sheet) var(--r-sheet) 0;transform:translateX(-100%);transition:transform .26s cubic-bezier(.32,.72,0,1),display .26s allow-discrete,overlay .26s allow-discrete}
+#drawer:popover-open{transform:none}#drawer::backdrop{background:rgb(15 17 21/.45)}#drawer .dot{display:none}
+@starting-style{#drawer:popover-open{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<div id="app">
+  <a class="brand" href="#/overview"><svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg><span class="t">Your product</span></a>
+  <header class="top">
+    <button class="tool only menu-btn" popovertarget="drawer" aria-label="Menu"><svg class="ic" viewBox="0 0 16 16"><path d="M2 5h12M2 11h12"/></svg></button>
+    <button class="tool only fold-btn" aria-controls="side" aria-label="Sidebar" title="Show or hide the sidebar (Ctrl or ⌘ B)"><svg class="ic" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M6 3v10"/></svg></button>
+    <b>Record name</b><span class="grow"></span>
+    <button class="tool" data-theme-btn>Dark</button>
+  </header>
+  <div class="ground"></div>
+  <aside class="side" id="side"></aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<nav class="bottom" aria-label="Main pages"></nav>
+<div id="drawer" popover></div>
+<script>
+"use strict";
+const $ = (s, e = document) => e.querySelector(s);
+const ic = (d) => `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICON = { grid:"M2.5 2.5h4v4h-4zM9.5 2.5h4v4h-4zM2.5 9.5h4v4h-4zM9.5 9.5h4v4h-4z", list:"M2 4h12M2 8h12M2 12h12", clock:"M8 4.5V8l2.5 1.5M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2", check:"m3 8.5 3.2 3.2L13 5", alert:"M8 5v4M8 11.2v.1M8 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2" };
+
+/* one data object; every screen and every count is computed from it */
+const DATA = { items: [
+  { name:"First item", note:"Second quiet line", amount:1240, state:"need" },
+  { name:"Second item", note:"Second quiet line", amount:860, state:"wait" },
+  { name:"Third item", note:"Second quiet line", amount:95, state:"done" } ] };
+const money = (n) => "$" + n.toLocaleString("en-US");
+const STATE = { need:["alert","Needs you"], wait:["clock","Waiting for Lena"], done:["check","Done"], off:["list","Off"] };
+const status = (k) => `<span class="st ${k}">${ic(ICON[STATE[k][0]])}${STATE[k][1]}</span>`;
+const needs = () => DATA.items.filter((x) => x.state === "need").length;
+
+/* the parts every screen is made of */
+const head = (title, line) => `<div class="head"><h1 tabindex="-1">${title}</h1><p>${line}</p></div>`;
+const panel = (title, figure, body, actions = "") => `<section class="panel"><div class="bar"><h2>${title}</h2><small>${figure}</small></div><div class="body" aria-label="${title}">${body}</div>${actions && `<div class="foot">${actions}</div>`}</section>`;
+const table = (rows) => `<table class="tbl"><thead><tr><th>Name</th><th>Status</th><th class="num">Amount</th></tr></thead><tbody>${rows.map((r) => `<tr><td><b>${r.name}</b><small>${r.note}</small></td><td>${status(r.state)}</td><td class="num">${money(r.amount)}</td></tr>`).join("")}</tbody></table>`;
+
+/* a panel that holds more than it shows fades at the cut edge and can be scrolled with the keys */
+function edges() {
+  for (const b of document.querySelectorAll(".body")) {
+    const more = b.scrollHeight - b.clientHeight > 1 && getComputedStyle(b).overflowY === "auto";
+    b.toggleAttribute("data-down", more && b.scrollTop + b.clientHeight < b.scrollHeight - 1);
+    if (more) { b.tabIndex = 0; b.setAttribute("role", "region"); } else { b.removeAttribute("tabindex"); b.removeAttribute("role"); }
+  }
+}
+addEventListener("scroll", edges, { capture:true, passive:true });
+new ResizeObserver(edges).observe($("main")); document.fonts.ready.then(edges);
+
+const PAGES = {
+  overview: { label:"Overview", icon:"grid", view: () => head("Overview", "What this page is for, in one line.") + `<div class="grid">${panel("Items", `${DATA.items.length} items`, table(DATA.items))}${panel("Next", "", `<div class="in"><p>Say what happens when this is pressed.</p></div>`, `<button class="btn">Ask a question</button><button class="btn main">Settle first item</button>`)}</div>` },
+  items: { label:"Items", icon:"list", count: needs, view: () => head("Items", "The rows that need a decision come first.") + panel("Items", `${DATA.items.length} items`, table(DATA.items)) },
+  activity: { label:"Activity", icon:"clock", view: () => head("Activity", "Who changed what, and when.") + panel("Today", "", `<div class="in mut">Nothing has changed today.</div>`) },
+};
+
+const stored = (() => { try { return JSON.parse(localStorage.frame ?? "{}"); } catch { return {}; } })();
+const store = () => { try { localStorage.frame = JSON.stringify(stored); } catch {} };
+const wide = matchMedia("(min-width:1200px)"), phone = matchMedia("(max-width:759px)"), calm = matchMedia("(prefers-reduced-motion:reduce)");
+const size = () => (wide.matches ? "wide" : "mid"), folded = () => stored[size()] ?? !wide.matches;   // each width remembers its own choice
+
+/* laid out once in the new width, then only slides: no width animation */
+function fold(moving) {
+  const app = $("#app"), on = folded(), was = app.classList.contains("fold");
+  app.classList.toggle("fold", on);
+  $(".fold-btn").setAttribute("aria-expanded", String(!on));
+  if (moving && was !== on && !calm.matches) for (const e of [$("main"), $(".fold-btn"), $(".top b")])
+    e.animate([{ transform:`translateX(${on ? 176 : -176}px)` }, { transform:"none" }], { duration:220, easing:"cubic-bezier(.23,1,.32,1)" });
+}
+const toggle = () => { stored[size()] = !folded(); store(); fold(true); };
+$(".fold-btn").onclick = toggle;
+wide.addEventListener("change", () => fold());
+addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b" && !phone.matches) { e.preventDefault(); toggle(); } });
+
+/* draw only what changed, so hover, focus and motion survive */
+const put = (sel, html) => { const e = $(sel); if (e.was !== html) e.innerHTML = e.was = html; };
+function render(first, moved) {
+  const key = location.hash.slice(2) || "overview", page = PAGES[key];
+  const link = (short) => ([k, p]) => { const n = p.count?.(); return `<a href="#/${k}"${short ? "" : ` title="${p.label}"`}${k === key ? ' aria-current="page"' : ""}>${ic(ICON[p.icon])}<span class="t">${p.label}</span>${n && !short ? `<span class="n">${n}<span class="sr"> need you</span></span><span class="dot"></span>` : ""}</a>`; };
+  const nav = `<nav class="nav" aria-label="Pages">${Object.entries(PAGES).map(link()).join("")}</nav>`;
+  put("#side", nav); put("#drawer", nav); put(".bottom", Object.entries(PAGES).map(link(true)).join(""));
+  const at = first || moved ? [] : [...document.querySelectorAll(".body")].map((b) => b.scrollTop);   // a redraw keeps every panel where it was
+  put("#main", `<div class="page">${page ? page.view() : head("Nothing here", "This link does not lead to a page.")}</div>`);
+  document.querySelectorAll(".body").forEach((b, i) => { b.scrollTop = at[i] ?? 0; }); edges();
+  document.title = `${$("h1").textContent}, Your product`;
+  if (moved) { $("#drawer").hidePopover(); $("main").scrollTop = 0; scrollTo(0, 0); $("h1").focus({ preventScroll:true }); }
+}
+const theme = (t) => { document.documentElement.dataset.theme = t; $("[data-theme-btn]").textContent = t === "dark" ? "Light" : "Dark"; };
+$("[data-theme-btn]").onclick = () => { theme(stored.theme = stored.theme === "dark" ? "light" : "dark"); store(); };
+theme(stored.theme ?? "light"); render(true); fold(); addEventListener("hashchange", () => render(false, true));
+</script>
+</body>
+</html>

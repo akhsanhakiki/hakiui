@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handover: one working day</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@hakistudio/hakiui@2.11.2/dist/hakiui.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hepta+Slab:wght@200;400;600&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+/* World: the café's day seen through its front window. The page starts before
+   dawn and ends after closing. Colour is the light outside; the clock runs with the scroll. */
+:root{
+  --night:#0d2233; --dawn:#f2a07b; --noon:#cfe6ee; --late:#f3c063; --close:#17323f;
+  --pale:#f4efe6; --ink:#10222c;
+  --ui-primary:#f6d264; --ui-on-primary:#10222c; --ui-font:"Hanken Grotesk",sans-serif;
+  --haki-radius-control:999px; --pad:clamp(20px,6vw,96px);
+}
+body{background:var(--night);color:var(--pale);font:400 19px/1.55 "Hanken Grotesk",sans-serif}
+.slab{font-family:"Hepta Slab",serif}
+.clock b span{display:block}
+.brand{position:absolute;top:26px;left:var(--pad);font-size:21px;font-weight:600;z-index:4}
+.clock{position:sticky;top:0;height:0;z-index:2;pointer-events:none}
+.clock b{position:absolute;right:var(--pad);top:50vh;translate:0 -50%;width:1.3em;text-align:right;font-weight:200;font-size:21vw;line-height:.98;font-variant-numeric:tabular-nums;letter-spacing:-.06em;color:var(--now,var(--pale))}
+section{min-height:92vh;padding:clamp(150px,22vh,240px) var(--pad) 70px;display:grid;align-content:center;color:var(--fg);background:var(--bg)}
+.to{height:46vh;background:linear-gradient(var(--a),var(--b))}
+h1{font-size:clamp(2.5rem,6vw,5.8rem);font-weight:400;line-height:1.04;letter-spacing:-.045em;max-width:13ch}
+h2{font-size:clamp(2rem,4.4vw,4rem);font-weight:400;line-height:1.1;letter-spacing:-.035em;max-width:17ch;text-wrap:balance}
+section p{max-width:40ch;margin-top:22px;text-wrap:pretty}
+.haki-btn.cta{height:54px;padding:0 28px;font-size:18px;font-weight:600;margin-top:34px;justify-self:start}
+.haki-btn.cta:focus-visible{outline-color:currentColor}
+time{font-weight:600}
+.thread{list-style:none;margin-top:36px;max-width:560px;border-top:1px solid currentColor}
+.thread li{display:grid;grid-template-columns:5.2ch 1fr;gap:20px;padding:15px 0;border-bottom:1px solid currentColor}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:40px;max-width:min(100%,56vw)}
+.week i{font-style:normal;height:clamp(70px,10vw,140px);background:#10222c14;padding:9px;font-size:16px}
+.week i.on{background:var(--ink);color:var(--late)}
+@media(max-width:820px){.clock b{top:20px;translate:none;width:auto;font-size:3.2rem;line-height:1}.clock b span{display:inline}.clock b span+span::before{content:":"}body{font-size:18px}.week{max-width:none}.week i{padding:6px 5px;font-size:14px}section{min-height:84vh}.brand{top:24px}}
+</style>
+</head>
+<body>
+<div class="brand slab">Handover</div>
+<div class="clock" aria-hidden="true"><b class="slab" id="clock"><span>05</span><span>40</span></b></div>
+<main>
+<section data-t="340" data-c="#f4efe6" style="--bg:var(--night);--fg:var(--pale)">
+  <h1 class="slab">The week’s shifts, sorted before Monday.</h1>
+  <p>Handover is a shift rota for small cafés. Here is what it does on a day that starts badly.</p>
+  <a class="haki-btn cta" href="#price">Draft your first week</a>
+</section>
+<section data-t="345" data-c="#f4efe6" style="--bg:var(--night);--fg:var(--pale)">
+  <h2 class="slab">Priya’s train is cancelled. She opens at six.</h2>
+  <ol class="thread">
+    <li><time>05:45</time><span>Priya offers her shift.</span></li>
+    <li><time>05:49</time><span>Marek takes it.</span></li>
+    <li><time>05:51</time><span>You approve, still in bed. The rota is right for everyone.</span></li>
+  </ol>
+</section>
+<div class="to" style="--a:var(--night);--b:var(--dawn)"></div>
+<section data-t="420" data-c="#10222c" style="--bg:var(--dawn);--fg:var(--ink)">
+  <div><h2 class="slab">The door opens on time.</h2><p>Staff offer and take shifts themselves. Nothing changes until you approve it.</p></div>
+</section>
+<div class="to" style="--a:var(--dawn);--b:var(--noon)"></div>
+<section data-t="910" data-c="#10222c" style="--bg:var(--noon);--fg:var(--ink)">
+  <h2 class="slab">Quiet hour. Next week is half done.</h2>
+  <p>Last week’s rota is already in place. Move what changed.</p>
+  <div class="week" role="img" aria-label="Next week, with Monday to Thursday carried over from last week and Friday to Sunday still open"><i class="on">Mon</i><i class="on">Tue</i><i class="on">Wed</i><i class="on">Thu</i><i>Fri</i><i>Sat</i><i>Sun</i></div>
+</section>
+<div class="to" style="--a:var(--noon);--b:var(--late)"></div>
+<section data-t="1090" data-c="#10222c" style="--bg:var(--late);--fg:var(--ink)">
+  <div><h2 class="slab">Chairs up, hours out.</h2><p>Export everyone’s hours as a CSV and send it to payroll.</p></div>
+</section>
+<div class="to" style="--a:var(--late);--b:var(--close)"></div>
+<section id="price" data-t="1260" data-c="#f4efe6" style="--bg:var(--close);--fg:var(--pale)">
+  <h2 class="slab">Free for up to 5 staff. $12 a month per café after that.</h2>
+  <a class="haki-btn cta" href="#price">Draft your first week</a>
+</section>
+</main>
+<script>
+// The clock reads the scroll position between the times set on each section.
+const clock=document.getElementById('clock'),secs=[...document.querySelectorAll('section')],still=matchMedia('(prefers-reduced-motion: reduce)');let q=0;
+function tick(){q=0;const y=scrollY+80;let i=0;while(i<secs.length-1&&secs[i+1].offsetTop<=y)i++;
+  const a=secs[i],b=secs[i+1],end=a.offsetTop+a.offsetHeight*.55,f=b&&!still.matches?Math.min(1,Math.max(0,(y-end)/(b.offsetTop-end))):0;
+  const m=Math.round(+a.dataset.t+(b?(b.dataset.t-a.dataset.t)*f:0));
+  [m/60|0,m%60].forEach((v,i)=>{clock.children[i].textContent=String(v).padStart(2,'0')});
+  clock.style.setProperty('--now',(b&&y>a.offsetTop+a.offsetHeight+innerHeight*.2?b:a).dataset.c)}
+addEventListener('scroll',()=>{q||=requestAnimationFrame(tick)},{passive:true});addEventListener('resize',tick);tick();
+</script>
+</body></html>

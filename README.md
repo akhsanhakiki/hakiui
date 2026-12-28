@@ -31,6 +31,16 @@ Both are free to use in your own work and for clients. Please don't resell them 
 
 If HakiUI helps you, a star helps other people find it.
 
+## Design skill
+
+For Claude Code, Codex and Cursor. It helps your agent design landing pages, product pages, dashboards and apps, then look at the result in a browser and fix it.
+
+```bash
+npx skills add akhsanhakiki/hakiui --skill hakiui-design
+```
+
+Then ask as usual: "Make a landing page for our kitchen timer." It works with HakiUI, shadcn or plain CSS. [See what it made](https://hakiui.akhsanhakiki.com/skill) or [read the skill](skills/hakiui-design/SKILL.md).
+
 ## Install
 
 Run this inside a React, Next.js, Svelte or SvelteKit app:
