@@ -41,7 +41,7 @@ export const Badge = ({
 
   const variantStyle: React.CSSProperties =
     variant === "solid"
-      ? { backgroundColor: base, color: color === "primary" ? "var(--ui-on-primary)" : `var(--haki-on-${color}, #ffffff)` }
+      ? { backgroundColor: color === "primary" ? base : `oklch(from ${base} min(l, var(--haki-solid-l, .55)) c h)`, color: color === "primary" ? "var(--ui-on-primary)" : `var(--haki-on-${color}, #ffffff)` }
       : variant === "outline"
         ? {
             backgroundColor: "transparent",

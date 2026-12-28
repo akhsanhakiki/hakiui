@@ -3,7 +3,7 @@
   "title": "DonutChart",
   "description": "A ring chart with a center total and a legend showing values and percentages.",
   "package": "@hakistudio/hakiui",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "internalDeps": [],
   "npmDeps": [],
   "tokens": [

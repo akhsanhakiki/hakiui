@@ -6,9 +6,13 @@ export interface SidebarProps {
   children: ReactNode;
   /** Brand / new-chat area at the top. */
   header?: ReactNode;
+  /** Symbol that stays when the sidebar folds. The fold button then sits at the foot. */
+  logo?: ReactNode;
+  /** `plain` has no frame, corners, shadow or fill, for a menu that shares the page's ground. */
+  variant?: "panel" | "plain";
   /** Account / settings area pinned to the bottom. */
   footer?: ReactNode;
-  /** Rail mode: 56px wide, items show icons only. */
+  /** Rail mode: 60px wide, items show icons only. */
   collapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
   width?: number;
@@ -29,50 +33,58 @@ const SidebarContext = React.createContext<SidebarContextValue>({ collapsed: fal
 export const Sidebar = ({
   children,
   header,
+  logo,
+  variant = "panel",
   footer,
   collapsed = false,
   onCollapsedChange,
   width = 260,
   className = "",
   "aria-label": ariaLabel = "Sidebar",
-}: SidebarProps) => (
+}: SidebarProps) => {
+  const toggle = onCollapsedChange && (
+    <button
+      type="button"
+      onClick={() => onCollapsedChange(!collapsed)}
+      aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+      aria-expanded={!collapsed}
+      className={`haki-focus haki-press grid h-8 shrink-0 place-items-center rounded-md text-(--text-muted) transition-[background-color,color,transform] duration-(--haki-duration-fast) hover:bg-(--hover) hover:text-(--text) ${logo ? "w-[42px]" : "w-8"}`}
+    >
+      <span className="haki-swap">
+        <PanelLeftOpen size={16} data-active={collapsed} />
+        <PanelLeftClose size={16} data-active={!collapsed} />
+      </span>
+    </button>
+  );
+  return (
   <SidebarContext.Provider value={{ collapsed }}>
     <aside
       aria-label={ariaLabel}
-      className={`haki-sidebar-surface flex h-full min-h-0 shrink-0 flex-col transition-[width] duration-(--haki-duration-base) ease-(--haki-ease-out) ${className}`}
+      className={`${variant === "plain" ? "overflow-hidden" : "haki-sidebar-surface"} flex h-full min-h-0 shrink-0 flex-col transition-[width] duration-(--haki-duration-base) ease-(--haki-ease-out) ${className}`}
       style={{
         width: collapsed ? 60 : width,
         fontFamily: "var(--ui-font)",
-        backgroundColor: "var(--bg-soft)",
+        backgroundColor: variant === "plain" ? "transparent" : "var(--bg-soft)",
         color: "var(--text)",
-        border: "1px solid var(--surface)",
+        border: `1px solid ${variant === "plain" ? "transparent" : "var(--surface)"}`,
       }}
     >
-      <div className={`flex h-14 shrink-0 items-center gap-1 ${collapsed ? "justify-center px-2" : "px-3"}`}>
+      <div className={`flex h-14 shrink-0 items-center gap-1 ${logo ? "px-2" : collapsed ? "justify-center px-2" : "px-3"}`}>
+        {logo && <span className="grid w-[42px] shrink-0 place-items-center">{logo}</span>}
         {!collapsed && <div className="haki-fade min-w-0 flex-1">{header}</div>}
-        {onCollapsedChange && (
-          <button
-            type="button"
-            onClick={() => onCollapsedChange(!collapsed)}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="haki-press shrink-0 rounded-md p-1.5 text-(--text-muted) transition-[background-color,color,transform] duration-(--haki-duration-fast) hover:bg-(--hover) hover:text-(--text) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-primary)/35"
-          >
-            <span className="haki-swap">
-              <PanelLeftOpen size={16} data-active={collapsed} />
-              <PanelLeftClose size={16} data-active={!collapsed} />
-            </span>
-          </button>
-        )}
+        {!logo && toggle}
       </div>
-      <div className={`min-h-0 flex-1 overflow-y-auto ${collapsed ? "px-2" : "px-2"}`}>{children}</div>
+      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2">{children}</div>
       {footer && (
-        <div className={`shrink-0 ${collapsed ? "p-2" : "p-3"}`} style={{ borderTop: "1px solid var(--border)" }}>
+        <div className="shrink-0 p-2" style={{ borderTop: "1px solid var(--border)" }}>
           {footer}
         </div>
       )}
+      {logo && toggle && <div className="shrink-0 p-2">{toggle}</div>}
     </aside>
   </SidebarContext.Provider>
-);
+  );
+};
 
 export interface SidebarSectionProps {
   /** Group title, e.g. "Pinned", "Today". Hidden in rail mode. */
@@ -85,8 +97,9 @@ export const SidebarSection = ({ title, action, children }: SidebarSectionProps)
   const { collapsed } = React.useContext(SidebarContext);
   return (
     <section className="py-2">
-      {title && !collapsed && (
-        <div className="flex items-center justify-between px-2 pb-1">
+      {title && (
+        // Folded, the title keeps its height so the icons below stay where they are.
+        <div className={`flex items-center justify-between overflow-hidden whitespace-nowrap px-[11px] pb-1 transition-opacity duration-(--haki-duration-fast) ${collapsed ? "invisible opacity-0" : ""}`}>
           <span className="text-[10px] font-semibold uppercase tracking-wider text-(--text-muted)">{title}</span>
           {action}
         </div>
@@ -125,11 +138,13 @@ export const SidebarItem = ({ children, icon, active = false, meta, actions, onC
         onClick={onClick}
         aria-current={active ? "page" : undefined}
         title={collapsed && typeof children === "string" ? children : undefined}
-        className={`flex min-w-0 flex-1 items-center gap-2.5 text-left text-sm transition-colors duration-(--haki-duration-fast) hover:bg-(--hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ui-primary)/35 ${collapsed ? "justify-center px-0 py-2" : "px-2 py-2"}`}
+        className={`flex min-w-0 flex-1 items-center gap-2 text-left text-sm transition-colors duration-(--haki-duration-fast) hover:bg-(--hover) haki-focus haki-focus--inset min-h-9 px-[11px] py-2`}
         style={{ ...radiusStyle, color: active ? "var(--ui-on-primary)" : "var(--text)" }}
       >
-        {icon && <span className={`shrink-0 ${active ? "text-(--ui-on-primary)" : "text-(--text-muted)"}`}>{icon}</span>}
-        {!collapsed && (
+        {icon && <span className={`flex w-5 shrink-0 justify-center ${active ? "text-(--ui-on-primary)" : "text-(--text-muted)"}`}>{icon}</span>}
+        {collapsed ? (
+          <span className="sr-only">{children}</span>
+        ) : (
           <span className="haki-fade min-w-0 flex-1">
             <span className={`block truncate leading-tight ${active ? "font-medium" : ""}`}>{children}</span>
             {meta && <span className={`mt-0.5 block truncate text-[10px] ${active ? "text-(--ui-on-primary)" : "text-(--text-muted)"}`}>{meta}</span>}

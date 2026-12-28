@@ -3,7 +3,7 @@
   "title": "Button",
   "description": "Primary interactive control with primary, gradient, secondary, outline, and ghost variants. Primary is the solid brand color; gradient blends brand colors with an adjustable start, end, and direction.",
   "package": "@hakistudio/hakiui",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "internalDeps": [],
   "npmDeps": [],
   "tokens": [

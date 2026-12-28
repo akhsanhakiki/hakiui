@@ -198,7 +198,7 @@ export const ToastProvider = ({
                   <button
                     type="button"
                     onClick={() => dismiss(t.id)}
-                    className="haki-focus haki-press shrink-0 rounded p-0.5 text-(--text-muted) transition-[color,transform] duration-(--haki-duration-fast) hover:text-(--text)"
+                    className="haki-focus haki-press haki-dismiss shrink-0 rounded text-(--text-muted) transition-[color,transform] duration-(--haki-duration-fast) hover:text-(--text)"
                     aria-label="Dismiss notification"
                   >
                     <X size={15} />

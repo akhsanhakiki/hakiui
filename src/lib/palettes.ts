@@ -394,7 +394,7 @@ export function paletteExtraVariables(palette: PaletteVariant): Record<string, s
     "--haki-placeholder": r.textMuted,
     "--haki-icon": r.textMuted,
     "--haki-border-hover": mixHex(r.border, r.text, 0.22),
-    "--haki-border-active": mixHex(r.border, r.text, 0.45),
+    "--haki-border-active": mixHex(r.border, r.text, 0.82),
     "--haki-disabled-text": mixHex(r.textMuted, r.bg, 0.35),
     "--haki-palette-bg-rgb": hexToRgb(n.bg),
   };

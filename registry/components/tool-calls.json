@@ -3,7 +3,7 @@
   "title": "ToolCalls",
   "description": "Badge row of tool invocations with live status.",
   "package": "@hakistudio/hakiui",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "internalDeps": [],
   "npmDeps": [
     "lucide-react"

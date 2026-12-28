@@ -97,7 +97,7 @@ test("with contrast off, every theme resolves as before the mode existed", () =>
   }
   assert.equal(
     createHash("sha256").update(JSON.stringify(out)).digest("hex"),
-    "4500b5790df59ec6405fed86db8ab6eecc80cced1658b3fd43d4342dda8fe202",
+    "67b10044ddab2300053c7addbf6025d1a240eb2a9e0d6686480662d17828a433",
   );
 });
 

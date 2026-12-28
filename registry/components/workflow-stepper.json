@@ -3,7 +3,7 @@
   "title": "WorkflowStepper",
   "description": "Progress through a multi-step workflow with numbered, dot, or segmented indicators.",
   "package": "@hakistudio/hakiui",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "internalDeps": [],
   "npmDeps": [],
   "tokens": [],

@@ -3,7 +3,7 @@
   "title": "Calendar",
   "description": "Month grid for viewing and picking a day.",
   "package": "@hakistudio/hakiui",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "internalDeps": [],
   "npmDeps": [
     "lucide-react"

@@ -3,7 +3,7 @@
   "title": "TagGroup",
   "description": "A row of selectable tags, single or multiple.",
   "package": "@hakistudio/hakiui",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "internalDeps": [
     "chip"
   ],

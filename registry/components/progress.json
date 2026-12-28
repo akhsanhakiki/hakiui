@@ -3,7 +3,7 @@
   "title": "Progress",
   "description": "Determinate or indeterminate progress bar.",
   "package": "@hakistudio/hakiui",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "internalDeps": [],
   "npmDeps": [],
   "tokens": [

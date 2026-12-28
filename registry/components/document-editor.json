@@ -3,7 +3,7 @@
   "title": "Document Editor",
   "description": "A lightweight rich-text and template document editor with a formatting toolbar, paper canvas, zoom, and live word count.",
   "package": "@hakistudio/hakiui",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "internalDeps": [],
   "npmDeps": [],
   "tokens": [

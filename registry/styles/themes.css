@@ -68,7 +68,7 @@
   --haki-placeholder: #656565;
   --haki-icon: #656565;
   --haki-border-hover: #bababa;
-  --haki-border-active: #868686;
+  --haki-border-active: #333333;
   --haki-disabled-text: #9b9b9b;
   --haki-track-lift: 0%;
   --haki-accent-soft-strength: 12%;
@@ -105,7 +105,7 @@
   --haki-placeholder: #5c5f77;
   --haki-icon: #5c5f77;
   --haki-border-hover: #b0b4c1;
-  --haki-border-active: #9296a7;
+  --haki-border-active: #63667d;
   --haki-disabled-text: #8f92a3;
   --haki-track-lift: 0%;
   --haki-accent-soft-strength: 12%;
@@ -142,7 +142,7 @@
   --haki-placeholder: #586e75;
   --haki-icon: #586e75;
   --haki-border-hover: #b3b8ab;
-  --haki-border-active: #81928c;
+  --haki-border-active: #2f545a;
   --haki-disabled-text: #929e9c;
   --haki-track-lift: 0%;
   --haki-accent-soft-strength: 12%;
@@ -179,7 +179,7 @@
   --haki-placeholder: #665c54;
   --haki-icon: #665c54;
   --haki-border-hover: #b3a589;
-  --haki-border-active: #908571;
+  --haki-border-active: #585149;
   --haki-disabled-text: #9a907c;
   --haki-track-lift: 0%;
   --haki-accent-soft-strength: 12%;
@@ -216,7 +216,7 @@
   --haki-placeholder: #4c566a;
   --haki-icon: #4c566a;
   --haki-border-hover: #b3b9c4;
-  --haki-border-active: #8c929d;
+  --haki-border-active: #4d535e;
   --haki-disabled-text: #848c9a;
   --haki-track-lift: 0%;
   --haki-accent-soft-strength: 12%;
@@ -253,7 +253,7 @@
   --haki-placeholder: #4c5a91;
   --haki-icon: #4c5a91;
   --haki-border-hover: #a5b1d4;
-  --haki-border-active: #8599ce;
+  --haki-border-active: #5073c4;
   --haki-disabled-text: #808aaf;
   --haki-track-lift: 0%;
   --haki-accent-soft-strength: 12%;
@@ -290,7 +290,7 @@
   --haki-placeholder: #6e6a86;
   --haki-icon: #6e6a86;
   --haki-border-hover: #bdb9bf;
-  --haki-border-active: #9a96a3;
+  --haki-border-active: #625d77;
   --haki-disabled-text: #9f9aaa;
   --haki-track-lift: 0%;
   --haki-accent-soft-strength: 12%;
@@ -327,7 +327,7 @@
   --haki-placeholder: #646f68;
   --haki-icon: #646f68;
   --haki-border-hover: #c8c8b8;
-  --haki-border-active: #a8aca4;
+  --haki-border-active: #758082;
   --haki-disabled-text: #9a9e93;
   --haki-track-lift: 0%;
   --haki-accent-soft-strength: 12%;
@@ -364,7 +364,7 @@
   --haki-placeholder: #6f6e69;
   --haki-icon: #6f6e69;
   --haki-border-hover: #aeaca4;
-  --haki-border-active: #7f7e78;
+  --haki-border-active: #343331;
   --haki-disabled-text: #a1a098;
   --haki-track-lift: 0%;
   --haki-accent-soft-strength: 12%;
@@ -401,7 +401,7 @@
   --haki-placeholder: #66707d;
   --haki-icon: #66707d;
   --haki-border-hover: #c8cccf;
-  --haki-border-active: #a8acb0;
+  --haki-border-active: #757a7e;
   --haki-disabled-text: #99a0a9;
   --haki-track-lift: 0%;
   --haki-accent-soft-strength: 12%;
@@ -438,7 +438,7 @@
   --haki-placeholder: #635d97;
   --haki-icon: #635d97;
   --haki-border-hover: #a8a8b4;
-  --haki-border-active: #808088;
+  --haki-border-active: #3f3f41;
   --haki-disabled-text: #9a94b4;
   --haki-track-lift: 0%;
   --haki-accent-soft-strength: 12%;
@@ -475,7 +475,7 @@
   --haki-placeholder: #696c77;
   --haki-icon: #696c77;
   --haki-border-hover: #bfbfc2;
-  --haki-border-active: #97989c;
+  --haki-border-active: #575960;
   --haki-disabled-text: #9c9ea5;
   --haki-track-lift: 0%;
   --haki-accent-soft-strength: 12%;
@@ -512,7 +512,7 @@
   --haki-placeholder: #A3A3A3;
   --haki-icon: #A3A3A3;
   --haki-border-hover: #696969;
-  --haki-border-active: #949494;
+  --haki-border-active: #d9d9d9;
   --haki-disabled-text: #707070;
   --haki-track-lift: 16%;
   --haki-accent-soft-strength: 22%;
@@ -549,7 +549,7 @@
   --haki-placeholder: #b5bfe2;
   --haki-icon: #b5bfe2;
   --haki-border-hover: #6b728b;
-  --haki-border-active: #868daa;
+  --haki-border-active: #b1badd;
   --haki-disabled-text: #868eab;
   --haki-track-lift: 16%;
   --haki-accent-soft-strength: 22%;
@@ -586,7 +586,7 @@
   --haki-placeholder: #b8c0e0;
   --haki-icon: #b8c0e0;
   --haki-border-hover: #656a84;
-  --haki-border-active: #8389a5;
+  --haki-border-active: #b3bbdb;
   --haki-disabled-text: #848aa6;
   --haki-track-lift: 16%;
   --haki-accent-soft-strength: 22%;
@@ -623,7 +623,7 @@
   --haki-placeholder: #bac2de;
   --haki-icon: #bac2de;
   --haki-border-hover: #63667c;
-  --haki-border-active: #82879f;
+  --haki-border-active: #b5bcd8;
   --haki-disabled-text: #8389a0;
   --haki-track-lift: 16%;
   --haki-accent-soft-strength: 22%;
@@ -660,7 +660,7 @@
   --haki-placeholder: #8f9fa1;
   --haki-icon: #8f9fa1;
   --haki-border-hover: #2a5d68;
-  --haki-border-active: #497179;
+  --haki-border-active: #7b9194;
   --haki-disabled-text: #5d767c;
   --haki-track-lift: 16%;
   --haki-accent-soft-strength: 22%;
@@ -697,7 +697,7 @@
   --haki-placeholder: #bdae93;
   --haki-icon: #bdae93;
   --haki-border-hover: #72695d;
-  --haki-border-active: #968b76;
+  --haki-border-active: #cfc19e;
   --haki-disabled-text: #897f6e;
   --haki-track-lift: 16%;
   --haki-accent-soft-strength: 22%;
@@ -734,7 +734,7 @@
   --haki-placeholder: #b4bccc;
   --haki-icon: #b4bccc;
   --haki-border-hover: #6f7888;
-  --haki-border-active: #949ba8;
+  --haki-border-active: #cfd3db;
   --haki-disabled-text: #858c9b;
   --haki-track-lift: 16%;
   --haki-accent-soft-strength: 22%;
@@ -771,7 +771,7 @@
   --haki-placeholder: #a9b1d6;
   --haki-icon: #a9b1d6;
   --haki-border-hover: #586082;
-  --haki-border-active: #777fa4;
+  --haki-border-active: #a8b2da;
   --haki-disabled-text: #777d98;
   --haki-track-lift: 16%;
   --haki-accent-soft-strength: 22%;
@@ -808,7 +808,7 @@
   --haki-placeholder: #a9b1d6;
   --haki-icon: #a9b1d6;
   --haki-border-hover: #586082;
-  --haki-border-active: #777fa4;
+  --haki-border-active: #a8b2da;
   --haki-disabled-text: #7a81a0;
   --haki-track-lift: 16%;
   --haki-accent-soft-strength: 22%;
@@ -845,7 +845,7 @@
   --haki-placeholder: #908caa;
   --haki-icon: #908caa;
   --haki-border-hover: #636076;
-  --haki-border-active: #88859b;
+  --haki-border-active: #c3c1d7;
   --haki-disabled-text: #66637b;
   --haki-track-lift: 16%;
   --haki-accent-soft-strength: 22%;
@@ -882,7 +882,7 @@
   --haki-placeholder: #a7a3c2;
   --haki-icon: #a7a3c2;
   --haki-border-hover: #66647c;
-  --haki-border-active: #8a889f;
+  --haki-border-active: #c4c2d8;
   --haki-disabled-text: #797691;
   --haki-track-lift: 16%;
   --haki-accent-soft-strength: 22%;
@@ -919,7 +919,7 @@
   --haki-placeholder: #a6b0a0;
   --haki-icon: #a6b0a0;
   --haki-border-hover: #666c6a;
-  --haki-border-active: #86867d;
+  --haki-border-active: #bab19b;
   --haki-disabled-text: #7c857d;
   --haki-track-lift: 16%;
   --haki-accent-soft-strength: 22%;
@@ -956,7 +956,7 @@
   --haki-placeholder: #9f9d96;
   --haki-icon: #9f9d96;
   --haki-border-hover: #565551;
-  --haki-border-active: #797873;
+  --haki-border-active: #b2b1a9;
   --haki-disabled-text: #6d6b67;
   --haki-track-lift: 16%;
   --haki-accent-soft-strength: 22%;
@@ -993,7 +993,7 @@
   --haki-placeholder: #8a9199;
   --haki-icon: #8a9199;
   --haki-border-hover: #454951;
-  --haki-border-active: #696b6f;
+  --haki-border-active: #a3a29f;
   --haki-disabled-text: #5e646c;
   --haki-track-lift: 16%;
   --haki-accent-soft-strength: 22%;
@@ -1030,7 +1030,7 @@
   --haki-placeholder: #a9b1d6;
   --haki-icon: #a9b1d6;
   --haki-border-hover: #6c6e7b;
-  --haki-border-active: #95979e;
+  --haki-border-active: #d8d8d7;
   --haki-disabled-text: #7c829e;
   --haki-track-lift: 16%;
   --haki-accent-soft-strength: 22%;
@@ -1067,7 +1067,7 @@
   --haki-placeholder: #9da5b4;
   --haki-icon: #9da5b4;
   --haki-border-hover: #565c69;
-  --haki-border-active: #6f7683;
+  --haki-border-active: #979eab;
   --haki-disabled-text: #747b87;
   --haki-track-lift: 16%;
   --haki-accent-soft-strength: 22%;

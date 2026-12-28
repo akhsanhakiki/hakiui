@@ -3,7 +3,7 @@
   "title": "AgentThinking",
   "description": "A compact agent status with four indicators, a shimmer label, and an optional elapsed timer.",
   "package": "@hakistudio/hakiui",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "internalDeps": [],
   "npmDeps": [],
   "tokens": [],

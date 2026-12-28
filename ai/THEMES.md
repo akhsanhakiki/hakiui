@@ -44,8 +44,8 @@ HTML (knobs are React/Svelte only; set the variables yourself in CSS):
 ```html
 <html class="dark" data-haki-style="glass" data-haki-palette="catppuccin-mocha">
   <head>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@hakistudio/hakiui@2.13.1/dist/hakiui.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@hakistudio/hakiui@2.13.1/dist/themes.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@hakistudio/hakiui@2.14.0/dist/hakiui.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@hakistudio/hakiui@2.14.0/dist/themes.css" />
   </head>
 ```
 
@@ -53,7 +53,7 @@ Persist the user's choice: `<HakiProvider persist>` saves palette, accent, style
 
 Pickers: `stableStyles`, `accents` and `paletteFamilies()` from `@hakistudio/hakiui/themes` hold the names, descriptions and swatch colours. Change the theme at runtime with `useTheme().setTheme(t => ({ ...t, style: "clay" }))`.
 
-CLI: `npx --yes --package=@hakistudio/hakiui@2.13.1 hakiui theme list`, `npx --yes --package=@hakistudio/hakiui@2.13.1 hakiui theme set --style glass --palette nord`, `npx --yes --package=@hakistudio/hakiui@2.13.1 hakiui init --style brutal --accent amber`. MCP: `get_theme({ style })`.
+CLI: `npx --yes --package=@hakistudio/hakiui@2.14.0 hakiui theme list`, `npx --yes --package=@hakistudio/hakiui@2.14.0 hakiui theme set --style glass --palette nord`, `npx --yes --package=@hakistudio/hakiui@2.14.0 hakiui init --style brutal --accent amber`. MCP: `get_theme({ style })`.
 
 ## UI styles
 | Style | Status | What it looks like | Skill |

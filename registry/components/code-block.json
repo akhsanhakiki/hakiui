@@ -3,7 +3,7 @@
   "title": "CodeBlock",
   "description": "A file pane with a name, optional diff counts, and numbered source lines.",
   "package": "@hakistudio/hakiui",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "internalDeps": [],
   "npmDeps": [],
   "tokens": [],

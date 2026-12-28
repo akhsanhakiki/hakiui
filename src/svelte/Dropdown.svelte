@@ -83,9 +83,9 @@
       aria-label={$$restProps["aria-label"]} aria-haspopup="listbox" aria-expanded={open} on:click={toggle}>
       <span class="haki-dropdown__value">{selected?.label ?? placeholder ?? "Select an option"}</span>
     </button>
-    <div bind:this={menu} class="haki-dropdown__menu haki-menu-panel" hidden={!open}>
+    <div bind:this={menu} class="haki-dropdown__menu haki-menu-panel" role="listbox" aria-label={$$restProps["aria-label"] ?? placeholder ?? "Options"} hidden={!open}>
       {#each options as option (option.value)}
-        <button type="button" class="haki-dropdown__item" aria-current={option.value === value ? "true" : undefined}
+        <button type="button" class="haki-dropdown__item" role="option" aria-selected={option.value === value} aria-current={option.value === value ? "true" : undefined}
           disabled={option.disabled} on:click={() => choose(option.value)}>
           {option.label}
           {#if option.value === value}<span aria-hidden="true">✓</span>{/if}

@@ -43,7 +43,7 @@
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "Rail mode: 56px wide, items show icons only."
+          "description": "Rail mode: 60px wide, items show icons only."
         },
         {
           "name": "footer",
@@ -60,11 +60,25 @@
           "description": "Brand / new-chat area at the top."
         },
         {
+          "name": "logo",
+          "type": "ReactNode",
+          "required": false,
+          "default": null,
+          "description": "Symbol that stays when the sidebar folds. The fold button then sits at the foot."
+        },
+        {
           "name": "onCollapsedChange",
           "type": "((collapsed: boolean) => void)",
           "required": false,
           "default": null,
           "description": ""
+        },
+        {
+          "name": "variant",
+          "type": "\"panel\" | \"plain\"",
+          "required": false,
+          "default": "panel",
+          "description": "`plain` has no frame, corners, shadow or fill, for a menu that shares the page's ground."
         },
         {
           "name": "width",
@@ -153,7 +167,8 @@
     "file": "src/svelte/Sidebar.svelte",
     "props": [
       "className",
-      "as"
+      "as",
+      "variant"
     ],
     "notInReact": [
       "as"

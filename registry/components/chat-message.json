@@ -3,7 +3,7 @@
   "title": "ChatMessage",
   "description": "Message bubble for user or assistant turns, with streaming caret.",
   "package": "@hakistudio/hakiui",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "internalDeps": [],
   "npmDeps": [],
   "tokens": [

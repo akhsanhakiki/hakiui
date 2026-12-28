@@ -39,7 +39,7 @@
   --haki-placeholder: #737373;
   --haki-icon: #A3A3A3;
   --haki-border-hover: #D4D4D4;
-  --haki-border-active: #A3A3A3;
+  --haki-border-active: #737373;
   --haki-disabled-bg: color-mix(in srgb, var(--input) 40%, var(--bg));
   --haki-disabled-text: #A3A3A3;
   --haki-track-lift: 0%;
@@ -109,7 +109,7 @@
   --haki-placeholder: #737373;
   --haki-icon: #A3A3A3;
   --haki-border-hover: #D4D4D4;
-  --haki-border-active: #A3A3A3;
+  --haki-border-active: #737373;
   --haki-disabled-bg: color-mix(in srgb, var(--input) 40%, var(--bg));
   --haki-disabled-text: #A3A3A3;
   --haki-track-lift: 0%;

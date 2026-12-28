@@ -1,5 +1,6 @@
 import React, {
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -62,6 +63,8 @@ export const Autocomplete = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const fieldId = useId();
+  const listId = `${fieldId}-list`;
   const menuRef = useRef<HTMLDivElement>(null);
   const isClosingRef = useRef(false);
   // isOpen = portal mounted; isEntered = slide/fade-in target
@@ -84,7 +87,7 @@ export const Autocomplete = ({
       icon: 20,
       option: "px-2 py-1",
       optionLabel: "text-sm",
-      optionDescription: "text-[11px]",
+      optionDescription: "text-xs",
       check: 14,
       menu: "p-2.5",
     },
@@ -153,7 +156,14 @@ export const Autocomplete = ({
   };
 
   const openMenu = () => {
-    if (isOpen) return;
+    if (isOpen) {
+      // Reopened while it was still closing.
+      if (isClosingRef.current) {
+        isClosingRef.current = false;
+        setIsEntered(true);
+      }
+      return;
+    }
     if (!measureMenuLayout()) return;
     isClosingRef.current = false;
     setIsEntered(false);
@@ -189,6 +199,38 @@ export const Autocomplete = ({
     onChange?.(nextValue);
     setQuery("");
     requestClose();
+  };
+
+  const activeIndex = filteredOptions.findIndex((option) => option.value === hoveredValue);
+  const isShowing = isOpen && !isClosingRef.current;
+
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      openMenu();
+      const count = filteredOptions.length;
+      if (!count) return;
+      const down = event.key === "ArrowDown";
+      // The first press lands on the current choice, or on the nearest end.
+      const selected = filteredOptions.findIndex((option) => option.value === selectedValue);
+      const next = activeIndex >= 0
+        ? (activeIndex + (down ? 1 : -1) + count) % count
+        : selected >= 0 ? selected : down ? 0 : count - 1;
+      setHoveredValue(filteredOptions[next]!.value);
+      menuRef.current?.querySelectorAll("[role=option]")[next]?.scrollIntoView?.({ block: "nearest" });
+    } else if (event.key === "Enter" && isShowing && activeIndex >= 0) {
+      event.preventDefault();
+      handleSelect(filteredOptions[activeIndex]!.value);
+    } else if (event.key === "Escape" && isShowing) {
+      event.preventDefault();
+      event.stopPropagation();
+      setQuery("");
+      requestClose();
+    } else if (event.key === "Tab") {
+      setQuery("");
+      requestClose();
+    }
   };
 
   // Mount closed under the field, then enter next frame so the transition
@@ -297,14 +339,19 @@ export const Autocomplete = ({
             {emptyMessage}
           </div>
         ) : (
-          <ul className="haki-stagger m-0 list-none p-0">
-            {filteredOptions.map((option) => {
+          <ul id={listId} role="listbox" aria-label={label ?? placeholder} className="haki-stagger m-0 list-none p-0">
+            {filteredOptions.map((option, index) => {
               const isSelected = option.value === selectedValue;
               const isHovered = hoveredValue === option.value;
               return (
-                <li key={option.value} className="m-0 p-0">
+                <li key={option.value} role="none" className="m-0 p-0">
                   <button
                     type="button"
+                    role="option"
+                    id={`${listId}-${index}`}
+                    aria-selected={isSelected}
+                    tabIndex={-1}
+                    onMouseDown={(event) => event.preventDefault()}
                     onClick={() => handleSelect(option.value)}
                     onMouseEnter={() => setHoveredValue(option.value)}
                     onMouseLeave={() =>
@@ -359,7 +406,7 @@ export const Autocomplete = ({
   return (
     <div className={`flex flex-col gap-1.5 w-full ${className}`}>
       {label && (
-        <label className="block text-sm font-medium text-(--text)">
+        <label htmlFor={fieldId} className="block text-sm font-medium text-(--text)">
           {label}
         </label>
       )}
@@ -378,13 +425,23 @@ export const Autocomplete = ({
           />
           <input
             ref={inputRef}
-            aria-label={label ?? placeholder}
+            id={fieldId}
+            aria-label={label ? undefined : placeholder}
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={isShowing}
+            aria-controls={isShowing && filteredOptions.length > 0 ? listId : undefined}
+            aria-activedescendant={isShowing && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
+            autoComplete="off"
             type="text"
             disabled={disabled}
             value={displayValue}
             onFocus={openMenu}
+            onClick={openMenu}
+            onKeyDown={handleKeyDown}
             onChange={(event) => {
               openMenu();
+              setHoveredValue(null);
               setQuery(event.target.value);
               onInputChange?.(event.target.value);
             }}

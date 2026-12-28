@@ -3,7 +3,7 @@
   "title": "Drawer",
   "description": "Edge-anchored panel from left, right, top, or bottom.",
   "package": "@hakistudio/hakiui",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "internalDeps": [],
   "npmDeps": [
     "lucide-react"

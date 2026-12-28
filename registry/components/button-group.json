@@ -3,7 +3,7 @@
   "title": "ButtonGroup",
   "description": "Joins sibling buttons into one segmented control.",
   "package": "@hakistudio/hakiui",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "internalDeps": [],
   "npmDeps": [],
   "tokens": [],

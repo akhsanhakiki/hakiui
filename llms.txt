@@ -1,6 +1,6 @@
-# @hakistudio/hakiui v2.13.1
+# @hakistudio/hakiui v2.14.0
 
-> HakiUI's themable UI kit: React, Svelte and plain HTML components that share one set of CSS-variable tokens, with built-in motion tokens and light/dark modes. Install: `npm install @hakistudio/hakiui@2.13.1`.
+> HakiUI's themable UI kit: React, Svelte and plain HTML components that share one set of CSS-variable tokens, with built-in motion tokens and light/dark modes. Install: `npm install @hakistudio/hakiui@2.14.0`.
 
 Read `llms-full.txt` before writing code: it is the complete prop reference, token table and rules. Prop names not listed there do not exist; do not guess from shadcn, MUI or Chakra.
 
@@ -12,8 +12,8 @@ Read `llms-full.txt` before writing code: it is the complete prop reference, tok
 - [ai/DESIGN.md](ai/DESIGN.md): principles and do/don't rules
 - [ai/THEMES.md](ai/THEMES.md): palettes, accents and UI styles (glass, liquid glass, clay, neo-brutalism, noir); one skill per style in ai/styles/<style>/SKILL.md
 - [ai/hakiui.mdc](ai/hakiui.mdc): Cursor rule  |  [ai/SKILL.md](ai/SKILL.md): Claude skill  |  [ai/AGENTS.snippet.md](ai/AGENTS.snippet.md): AGENTS.md snippet
-- [MCP setup](https://hakiui.akhsanhakiki.com/docs/mcp): with Node.js 20 or newer, start the stdio server with `npx --yes --package=@hakistudio/hakiui@2.13.1 hakiui mcp serve`
-- Copy source into your app: `npx --yes --package=@hakistudio/hakiui@2.13.1 hakiui init --framework react`, then `npx --yes --package=@hakistudio/hakiui@2.13.1 hakiui add button`
+- [MCP setup](https://hakiui.akhsanhakiki.com/docs/mcp): with Node.js 20 or newer, start the stdio server with `npx --yes --package=@hakistudio/hakiui@2.14.0 hakiui mcp serve`
+- Copy source into your app: `npx --yes --package=@hakistudio/hakiui@2.14.0 hakiui init --framework react`, then `npx --yes --package=@hakistudio/hakiui@2.14.0 hakiui add button`
 
 ## Components
 - Disclosure: Accordion

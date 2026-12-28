@@ -3888,8 +3888,10 @@ img{max-width:100%;height:auto}a{color:inherit}
           container.setAttribute("data-value", value);
           if (field) field.value = value;
           each(menu, "[data-haki-dropdown-item]", function (item) {
-            if (item.getAttribute("data-haki-dropdown-item") === value) item.setAttribute("aria-current", "true");
+            var on = item.getAttribute("data-haki-dropdown-item") === value;
+            if (on) item.setAttribute("aria-current", "true");
             else item.removeAttribute("aria-current");
+            item.setAttribute("aria-selected", on ? "true" : "false");
           });
         }
 
@@ -3918,6 +3920,14 @@ img{max-width:100%;height:auto}a{color:inherit}
 
         trigger.setAttribute("aria-haspopup", "listbox");
         trigger.setAttribute("aria-expanded", "false");
+        menu.setAttribute("role", "listbox");
+        if (!menu.hasAttribute("aria-label") && !menu.hasAttribute("aria-labelledby")) {
+          menu.setAttribute("aria-label", trigger.getAttribute("aria-label") || "Options");
+        }
+        each(menu, "[data-haki-dropdown-item]", function (item) {
+          item.setAttribute("role", "option");
+          item.setAttribute("aria-selected", item.getAttribute("aria-current") === "true" ? "true" : "false");
+        });
         menu.hidden = true;
 
         trigger.addEventListener("click", function (event) {
@@ -4481,6 +4491,7 @@ img{max-width:100%;height:auto}a{color:inherit}
   //   <input class="haki-input" placeholder="Search…" />
   // </div>
   // Fires `hakiui:input` ({ text }) while typing and `hakiui:change` ({ value, label }).
+  var autocompleteCount = 0;
   function initAutocomplete(root) {
     each(root, "[data-haki-autocomplete]", function (container) {
       once(container, "autocomplete", function () {
@@ -4492,9 +4503,12 @@ img{max-width:100%;height:auto}a{color:inherit}
         var list = document.createElement("ul");
         list.className = "haki-autocomplete__list";
         list.setAttribute("role", "listbox");
+        list.id = "haki-autocomplete-" + (++autocompleteCount);
+        list.setAttribute("aria-label", input.getAttribute("aria-label") || input.placeholder || "Options");
         list.hidden = true;
         container.appendChild(list);
         input.setAttribute("role", "combobox");
+        input.setAttribute("aria-controls", list.id);
         input.setAttribute("aria-autocomplete", "list");
         input.setAttribute("aria-expanded", "false");
         var active = -1;
@@ -4508,14 +4522,16 @@ img{max-width:100%;height:auto}a{color:inherit}
           list.innerHTML = shown.length
             ? shown.map(function (o, i) {
                 return '<li class="haki-autocomplete__option' + (i === active ? " haki-autocomplete__option--active" : "") +
-                  '" role="option" data-i="' + i + '" aria-selected="' + (o.value === chosen ? "true" : "false") + '">' +
+                  '" role="option" id="' + list.id + "-" + i + '" data-i="' + i + '" aria-selected="' + (o.value === chosen ? "true" : "false") + '">' +
                   '<span class="haki-autocomplete__label">' + esc(o.label) + "</span>" +
                   (o.description ? '<span class="haki-autocomplete__desc">' + esc(o.description) + "</span>" : "") + "</li>";
               }).join("")
             : '<li class="haki-autocomplete__empty">' + esc(empty) + "</li>";
+          if (active >= 0 && shown[active]) input.setAttribute("aria-activedescendant", list.id + "-" + active);
+          else input.removeAttribute("aria-activedescendant");
         }
         function open() { render(); reveal(list); input.setAttribute("aria-expanded", "true"); }
-        function close() { conceal(list); active = -1; input.setAttribute("aria-expanded", "false"); }
+        function close() { conceal(list); active = -1; input.removeAttribute("aria-activedescendant"); input.setAttribute("aria-expanded", "false"); }
         function choose(o) {
           chosen = o.value;
           input.value = o.label;
@@ -4533,8 +4549,9 @@ img{max-width:100%;height:auto}a{color:inherit}
             e.preventDefault();
             if (!isOpen(list)) open();
             if (!shown.length) return;
-            active = (active + (e.key === "ArrowDown" ? 1 : -1) + shown.length) % shown.length;
+            active = active < 0 && e.key === "ArrowUp" ? shown.length - 1 : (active + (e.key === "ArrowDown" ? 1 : -1) + shown.length) % shown.length;
             render();
+            if (list.children[active].scrollIntoView) list.children[active].scrollIntoView({ block: "nearest" });
           } else if (e.key === "Enter" && active >= 0 && shown[active]) {
             e.preventDefault();
             choose(shown[active]);

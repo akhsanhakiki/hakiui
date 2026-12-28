@@ -1,1 +1,1 @@
-<script lang="ts">import Base from "./_Base.svelte"; export let className = ""; export let as = "aside";</script><Base component="sidebar" {as} {className} {...$$restProps}><slot /></Base>
+<script lang="ts">import Base from "./_Base.svelte"; export let className = ""; export let as = "aside"; export let variant: "panel" | "plain" = "panel";</script><Base component={variant === "plain" ? "sidebar haki-sidebar--plain" : "sidebar"} {as} {className} {...$$restProps}><slot /></Base>

@@ -283,7 +283,7 @@ export function appearanceVariables(mode: ThemeMode, shadow?: ShadowConfig): Rec
     "--haki-placeholder": dark ? "#A3A3A3" : "#737373",
     "--haki-icon": dark ? "#A3A3A3" : "#A3A3A3",
     "--haki-border-hover": dark ? "#737373" : "#D4D4D4",
-    "--haki-border-active": dark ? "#A3A3A3" : "#A3A3A3",
+    "--haki-border-active": dark ? "#A3A3A3" : "#737373",
     "--haki-disabled-bg": "color-mix(in srgb, var(--input) 40%, var(--bg))",
     "--haki-disabled-text": dark ? "#737373" : "#A3A3A3",
     // The unfilled track of a switch, slider or progress bar. Dark neutrals put

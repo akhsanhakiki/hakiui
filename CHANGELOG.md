@@ -2,6 +2,16 @@
 
 Dates are the npm release dates. Older versions are listed on [npm](https://www.npmjs.com/package/@hakistudio/hakiui?activeTab=versions).
 
+## 2.14.0 (2026-12-28)
+
+- Input: a page's own `input:focus-visible` rule no longer adds a second ring inside the field. Field focus rings reach 3:1 in every palette.
+- Autocomplete (React): arrow keys, Enter and Escape work, and screen readers hear the active option.
+- Dropdown: options announce which one is selected. The arrow is 16px and sits 12px from the edge.
+- Sidebar: new `logo` keeps your symbol when the menu folds, and `variant="plain"` removes the frame. Icons no longer move when it folds.
+- Table: new `density="compact"` with 36px rows, and `numeric` for right-aligned figures.
+- Badge: white labels on solid status badges are readable in dark mode.
+- Alert and toast: the close button is 24px, and 44px on touch screens.
+
 ## 2.13.1 (2026-12-27)
 
 - `setup` loads HakiUI after the app's own CSS, so the starter variables in new Vite apps no longer change HakiUI's colours.

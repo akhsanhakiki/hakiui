@@ -1,6 +1,6 @@
 # HakiUI: DESIGN.md
 
-Use this file as the source of truth for any UI built with @hakistudio/hakiui v2.13.1. Everything below is generated from the package tokens.
+Use this file as the source of truth for any UI built with @hakistudio/hakiui v2.14.0. Everything below is generated from the package tokens.
 
 ## Principles
 1. Tokens over magic: colors, radius, fonts and motion come from CSS variables. Never hard-code hex.

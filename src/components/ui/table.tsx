@@ -5,6 +5,8 @@ export interface TableProps {
   children: ReactNode;
   radius?: Radius;
   variant?: "default" | "rounded";
+  /** `compact` sets 36px rows for work screens with many records. */
+  density?: "default" | "compact";
   maxHeight?: number | string;
   className?: string;
   style?: CSSProperties;
@@ -14,6 +16,7 @@ export const Table = ({
   children,
   radius,
   variant = "default",
+  density = "default",
   maxHeight,
   className,
   style,
@@ -35,7 +38,7 @@ export const Table = ({
 
   return (
     <div
-      className={`haki-table w-full${variant === "rounded" ? " haki-table--rounded" : ""}${hasMaxHeight ? " haki-table--scrollable" : ""}${className ? ` ${className}` : ""}`}
+      className={`haki-table w-full${variant === "rounded" ? " haki-table--rounded" : ""}${density === "compact" ? " haki-table--compact" : ""}${hasMaxHeight ? " haki-table--scrollable" : ""}${className ? ` ${className}` : ""}`}
       style={mergedStyle}
     >
       <table className="w-full text-left">{children}</table>
@@ -43,11 +46,17 @@ export const Table = ({
   );
 };
 
-export const TableColumn = ({ children }: { children: ReactNode }) => (
-  <th className="font-medium font-sans">{children}</th>
+export interface TableCellProps {
+  children?: ReactNode;
+  /** Right-aligns numbers and gives every digit the same width. Set it on the column too. */
+  numeric?: boolean;
+}
+
+export const TableColumn = ({ children, numeric }: TableCellProps) => (
+  <th className="font-medium font-sans" data-numeric={numeric || undefined}>{children}</th>
 );
 
-export const TableCell = ({ children }: { children: ReactNode }) => <td>{children}</td>;
+export const TableCell = ({ children, numeric }: TableCellProps) => <td data-numeric={numeric || undefined}>{children}</td>;
 
 export const TableRow = ({ children }: { children: ReactNode }) => <tr>{children}</tr>;
 

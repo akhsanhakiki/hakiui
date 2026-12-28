@@ -3,7 +3,7 @@
   "title": "Modal",
   "description": "Centered dialog that blocks the page.",
   "package": "@hakistudio/hakiui",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "internalDeps": [],
   "npmDeps": [
     "lucide-react"

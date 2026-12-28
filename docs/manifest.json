@@ -1,6 +1,6 @@
 {
   "package": "@hakistudio/hakiui",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "components": [
     {
       "name": "accordion",

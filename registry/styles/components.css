@@ -133,6 +133,10 @@
   color: var(--ui-on-primary);
 }
 
+/* Pale status colours of dark themes are deepened so the white label reads. */
+.haki-badge--solid:is(.haki-badge--neutral, .haki-badge--success, .haki-badge--warning, .haki-badge--danger) {
+  background: oklch(from var(--haki-badge-color) min(l, var(--haki-solid-l, .55)) c h);
+}
 .haki-badge--outline {
   background: transparent;
   border: 1px solid color-mix(in srgb, var(--haki-badge-color) 55%, transparent);
@@ -216,6 +220,9 @@
 .haki-input-shell:not([data-disabled]):not([data-invalid]):hover { box-shadow: inset 0 0 0 2px var(--haki-border-hover); }
 .haki-input:focus, .haki-input:focus-visible, .haki-input-shell:not([data-disabled]):not([data-invalid]):focus-within { outline: none; box-shadow: inset 0 0 0 2px var(--haki-border-active); }
 .haki-input__value { flex: 1; width: 100%; min-width: 0; padding: 0 4px; margin: 0; border: 0; outline: none; background: transparent; font: inherit; color: var(--text); caret-color: var(--ui-primary); }
+/* The shell draws the focus ring. A page's own input:focus-visible rule must not add a second one. */
+.haki-input-shell .haki-input__value:is(:focus, :focus-visible) { outline: none !important; box-shadow: none !important; border: 0 !important; }
+@media (forced-colors: active) { .haki-input-shell:focus-within, .haki-input:focus { outline: 2px solid Highlight; } }
 .haki-input::placeholder, .haki-input__value::placeholder { color: var(--haki-placeholder); opacity: 1; }
 .haki-input__adornment { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; color: var(--haki-icon); }
 .haki-input__adornment > svg { width: 20px; height: 20px; }
@@ -509,6 +516,11 @@ button.haki-input-shell { cursor: pointer; text-align: left; }
   background: transparent;
   border-bottom: 1px solid var(--border);
 }
+
+.haki-table--compact tbody tr { height: 36px; }
+.haki-table--compact th { height: 32px; }
+.haki-table--compact :is(th, td) { padding-inline: 12px; }
+.haki-table :is(th, td)[data-numeric] { text-align: right; font-variant-numeric: tabular-nums; }
 
 .haki-table tbody tr:last-child td {
   border-bottom: 0;
@@ -1314,6 +1326,9 @@ body > .haki-menu__content, body > .haki-model-selector__content { position:fixe
 .haki-pagination__page:focus-visible, .haki-pagination__btn:focus-visible, .haki-modal__close:focus-visible,
 .haki-alert__close:focus-visible, .haki-chip:focus-visible, .haki-stepper__btn:focus-visible { outline:2px solid var(--haki-accent-ink); outline-offset:2px; }
 .haki-focus:focus-visible { outline:2px solid var(--haki-accent-ink) !important; outline-offset:2px !important; }
+.haki-focus--inset:focus-visible { outline-offset:-2px !important; }
+.haki-dismiss { position:relative; display:grid; width:24px; height:24px; margin:-2px -4px 0 0; place-items:center; }
+@media (pointer:coarse) { .haki-dismiss::after { content:""; position:absolute; inset:-10px; } }
 
 /* ----------------------------------------------------------- motion presets
  * Enter/exit presets driven by the --haki-duration-*, --haki-ease-* and
@@ -1670,9 +1685,9 @@ body > .haki-menu__content, body > .haki-model-selector__content { position:fixe
 }
 .haki-menu__content { min-width: 10.5rem; padding: 6px; }
 .haki-menu__item:hover:not(:disabled), .haki-model-selector__option:hover:not(:disabled), .haki-dropdown__item:hover { background: var(--bg-soft); }
-.haki-dropdown__trigger { width: fit-content; max-width: 100%; height: 36px; padding: 0 14px 0 16px; gap: 8px; border: 1px solid var(--border); background: var(--surface); border-radius: var(--haki-radius-control); box-shadow: var(--haki-shadow-xs); font: 500 14px/20px var(--ui-font); color: var(--text); }
-.haki-dropdown__trigger--sm, .haki-dropdown__trigger.haki-input--sm { height: 32px; padding: 0 10px 0 12px; gap: 6px; font-size: 13px; }
-.haki-dropdown__trigger--lg, .haki-dropdown__trigger.haki-input--lg { height: 40px; padding: 0 16px 0 18px; }
+.haki-dropdown__trigger { width: fit-content; max-width: 100%; height: 36px; padding: 0 11px 0 16px; gap: 8px; border: 1px solid var(--border); background: var(--surface); border-radius: var(--haki-radius-control); box-shadow: var(--haki-shadow-xs); font: 500 14px/20px var(--ui-font); color: var(--text); }
+.haki-dropdown__trigger--sm, .haki-dropdown__trigger.haki-input--sm { height: 32px; padding: 0 11px 0 12px; gap: 6px; font-size: 13px; }
+.haki-dropdown__trigger--lg, .haki-dropdown__trigger.haki-input--lg { height: 40px; padding: 0 11px 0 18px; }
 .haki-dropdown__trigger:not(:disabled):hover { border-color: var(--haki-border-hover); }
 .haki-dropdown__trigger:focus-visible,
 .haki-dropdown__trigger[aria-expanded="true"] { outline: none; border-color: var(--haki-border-active); box-shadow: var(--haki-shadow-xs), 0 0 0 3px color-mix(in srgb, var(--haki-border-active) 28%, transparent); }
@@ -1696,7 +1711,7 @@ body > .haki-menu__content, body > .haki-model-selector__content { position:fixe
 .haki-input__currency .haki-dropdown__menu { left: auto; right: 0; min-width: 12.5rem; }
 .haki-dropdown__chevron { display: inline-flex; flex-shrink: 0; color: var(--text-muted); transition: transform var(--haki-duration-base, 220ms) var(--haki-ease-out, ease); }
 .haki-dropdown__chevron[data-open] { transform: rotate(180deg); }
-.haki-dropdown__chevron svg { width: 14px; height: 14px; }
+.haki-dropdown__chevron svg { width: 16px; height: 16px; }
 .haki-dropdown__value[data-empty] { color: var(--text-muted); }
 .haki-card, .haki-calendar, .haki-notification, .haki-toast { border-radius: var(--haki-radius-card); box-shadow: var(--haki-shadow-card); }
 .haki-dialog-panel, .haki-modal__panel { max-height: calc(100dvh - 32px); border: 1px solid var(--border); border-radius: var(--haki-radius-panel); background: var(--bg); box-shadow: var(--haki-shadow-menu); }
@@ -1715,6 +1730,16 @@ body > .haki-menu__content, body > .haki-model-selector__content { position:fixe
 .haki-sidebar-surface, .haki-sidebar { border: 1px solid var(--surface); border-radius: var(--haki-radius-panel); background: var(--bg-soft); box-shadow: var(--haki-shadow-sidebar); overflow: hidden; }
 .haki-sidebar { width: 260px; }
 .haki-sidebar--collapsed { width: 60px; }
+.haki-sidebar--plain { border-color: transparent; border-radius: 0; background: transparent; box-shadow: none; }
+/* One icon column, open or folded: 1 + 8 + 11 + half of 20 = 30, the middle of the 60px rail. */
+.haki-sidebar__item, .haki-sidebar--collapsed .haki-sidebar__item { justify-content: flex-start; gap: 8px; min-height: 36px; padding: 8px 11px; }
+.haki-sidebar__icon { display: flex; width: 20px; justify-content: center; }
+.haki-sidebar__section-title { padding-inline: 11px; white-space: nowrap; }
+.haki-sidebar__footer { padding: 8px; }
+.haki-sidebar--collapsed .haki-sidebar__section-title { display: block; visibility: hidden; }
+.haki-sidebar--collapsed .haki-sidebar__item-content { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.haki-sidebar__item { position: relative; }
+.haki-sidebar__item:focus-visible { outline: 2px solid var(--haki-accent-ink); outline-offset: -2px; }
 .haki-sidebar__item { font-size: 14px; line-height: 20px; }
 .haki-sidebar__item[aria-current="page"] { background: var(--ui-primary-bg); color: var(--ui-on-primary); }
 .haki-sidebar__item[aria-current="page"] .haki-sidebar__icon,

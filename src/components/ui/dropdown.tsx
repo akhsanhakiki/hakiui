@@ -91,7 +91,7 @@ export const Dropdown = ({
     sm: {
       option: "px-2 py-1",
       optionLabel: "text-sm",
-      optionDescription: "text-[11px]",
+      optionDescription: "text-xs",
       check: 14,
       menu: "p-2.5",
     },
@@ -325,15 +325,17 @@ export const Dropdown = ({
         }}
         aria-hidden={!isEntered}
       >
-        <ul className="m-0 list-none p-0">
+        <ul id={`${fieldId}-list`} role="listbox" aria-label={ariaLabel ?? label ?? placeholder} className="m-0 list-none p-0">
           {options.map((option) => {
             const isSelected = option.value === selectedValue;
             const isHovered = hoveredValue === option.value && !option.disabled;
 
             return (
-              <li key={option.value} className="m-0 p-0">
+              <li key={option.value} role="none" className="m-0 p-0">
                 <button
                   type="button"
+                  role="option"
+                  aria-selected={isSelected}
                   disabled={option.disabled}
                   onClick={() => handleSelect(option.value)}
                   onFocus={() => setHoveredValue(option.value)}
@@ -411,6 +413,7 @@ export const Dropdown = ({
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
+        aria-controls={isOpen ? `${fieldId}-list` : undefined}
       >
         <span className="haki-dropdown__value" data-empty={selectedOption ? undefined : ""}>
           {selectedOption?.tone && <span className="haki-status-dot" data-tone={selectedOption.tone} aria-hidden />}

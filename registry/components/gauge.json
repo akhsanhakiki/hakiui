@@ -3,7 +3,7 @@
   "title": "Gauge",
   "description": "A segmented semicircular meter with a centered value and caption.",
   "package": "@hakistudio/hakiui",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "internalDeps": [],
   "npmDeps": [],
   "tokens": [],

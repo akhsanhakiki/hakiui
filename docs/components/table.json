@@ -31,6 +31,13 @@
           "description": ""
         },
         {
+          "name": "density",
+          "type": "\"default\" | \"compact\"",
+          "required": false,
+          "default": "default",
+          "description": "`compact` sets 36px rows for work screens with many records."
+        },
+        {
           "name": "maxHeight",
           "type": "string | number",
           "required": false,
@@ -62,11 +69,27 @@
     },
     {
       "name": "TableColumn",
-      "props": []
+      "props": [
+        {
+          "name": "numeric",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Right-aligns numbers and gives every digit the same width. Set it on the column too."
+        }
+      ]
     },
     {
       "name": "TableCell",
-      "props": []
+      "props": [
+        {
+          "name": "numeric",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "description": "Right-aligns numbers and gives every digit the same width. Set it on the column too."
+        }
+      ]
     },
     {
       "name": "TableRow",
@@ -85,7 +108,8 @@
     "file": "src/svelte/Table.svelte",
     "props": [
       "className",
-      "as"
+      "as",
+      "density"
     ],
     "notInReact": [
       "as"

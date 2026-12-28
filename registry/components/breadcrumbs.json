@@ -3,7 +3,7 @@
   "title": "Breadcrumbs",
   "description": "Path of ancestors leading to the current page.",
   "package": "@hakistudio/hakiui",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "internalDeps": [],
   "npmDeps": [
     "lucide-react"

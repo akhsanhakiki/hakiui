@@ -75,7 +75,7 @@ export const Alert = ({
         <button
           type="button"
           onClick={dismiss}
-          className="haki-focus haki-press shrink-0 rounded p-0.5 text-(--text-muted) transition-colors hover:text-(--text)"
+          className="haki-focus haki-press haki-dismiss shrink-0 rounded text-(--text-muted) transition-colors hover:text-(--text)"
           aria-label="Dismiss alert"
         >
           <XCircle size={15} />

@@ -1,1 +1,1 @@
-<script lang="ts">import Base from "./_Base.svelte"; export let className = ""; export let as = "td";</script><Base component="table__cell" {as} {className} {...$$restProps}><slot /></Base>
+<script lang="ts">import Base from "./_Base.svelte"; export let className = ""; export let as = "td"; export let numeric = false;</script><Base component="table__cell" {as} {className} data-numeric={numeric || undefined} {...$$restProps}><slot /></Base>

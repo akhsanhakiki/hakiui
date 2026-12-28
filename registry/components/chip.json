@@ -3,7 +3,7 @@
   "title": "Chip",
   "description": "Compact, optionally removable or clickable token.",
   "package": "@hakistudio/hakiui",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "internalDeps": [],
   "npmDeps": [
     "lucide-react"

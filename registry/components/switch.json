@@ -3,7 +3,7 @@
   "title": "Switch",
   "description": "Immediate on/off toggle.",
   "package": "@hakistudio/hakiui",
-  "version": "2.13.1",
+  "version": "2.14.0",
   "internalDeps": [],
   "npmDeps": [],
   "tokens": [],
