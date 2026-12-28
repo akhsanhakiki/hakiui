@@ -37,4 +37,4 @@ jobs:
       - run: npm run build --if-present
 
       # npm provenance requires a public source repository.
-      - run: npm publish --access public --provenance=false
+      - run: npm publish --access public --provenance=false --loglevel verbose
