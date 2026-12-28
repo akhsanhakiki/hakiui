@@ -47,7 +47,7 @@ Then compose the view, 12 columns, gap 12 to 16:
 
 - **One lead card** of 5 to 8 columns, holding the decision, its evidence and its button. A headline there is 24 to 32, never the 60 of a poster.
 - **Two or three different kinds of support** beside it: a list with faces, a time strip, a gauge, a day calendar, a picture of the item. Never three of one kind.
-- **One contrast**, for the figure or the next step: a picture, a soft gradient, a pastel, a map, or near black.
+- **One contrast**, for the figure or the next step: a picture, a map, near black, or a tint of the brand colour. Never a second strong hue.
 - **Rows** 52 to 64 high with an icon, photograph or initials first, then name and second line, state in words, the figure right, the action last.
 - Large figures 36 to 64, weight 400 to 500, always with what they compare to.
 

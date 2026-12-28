@@ -2,7 +2,7 @@
 
 A dashboard answers one question on one screen. An app carries a piece of work from start to finish over many screens, and the same people come back tomorrow. It wins by behaving the same everywhere: someone who has learned one screen can use the next without looking for anything. So design the frame and the repeating parts once, and let each screen be a small variation. One screen in the brief? Use [dashboard.md](dashboard.md) instead.
 
-When to open the others: [dashboard.md](dashboard.md), sections 1 and 3, for the screen with the hardest decision. [dashboard-data.md](dashboard-data.md) when you build tables, charts and states. [visual.md](visual.md) for the one signature drawing. [feel.md](feel.md) and [finish.md](finish.md) after the screens work.
+When to open the others: [frame.md](frame.md) first, for menu, logo, colour, light and dark. [dashboard.md](dashboard.md), sections 1 and 3, for the screen with the hardest decision. [dashboard-data.md](dashboard-data.md) when you build tables, charts and states. [visual.md](visual.md) for the one signature drawing. [feel.md](feel.md) and [finish.md](finish.md) after the screens work.
 
 ## 1. Map the work before any screen
 
@@ -32,12 +32,13 @@ This is the default: sidebar and sheet, for many records and stages. Compare it 
 | ---------- |  |                           | |          | |
 | Activity   |  +---------------------------+ +----------+ |
 | Settings   |        fills the window; panels scroll      |
+| Fold       |                                             |
 +------------+---------------------------------------------+
  220 to 270
 ```
 
 - The **sidebar and top bar share one neutral ground**; the page is a sheet set into it. The eye then reads one frame and one work area, without lines everywhere.
-- **Two levels, never mixed.** Outside a record the sidebar lists records and administration. Inside one it lists that record's overview, its stages in working order, then activity and settings. The way out is always top left.
+- **Two levels, never mixed.** Outside a record the sidebar lists records and administration. Inside one it lists that record's overview, its stages in working order, then activity and settings. The way out is always top left. Logo, menu order and the rail: [frame.md](frame.md).
 - The **record switcher** in the top bar names the record and what tells it from its twin (the year, the site). It opens a search.
 - A **count beside a sidebar item** means "this many need you", nothing else, and equals the rows behind it. A stage that is finished shows a check. Large backlogs count in the unit people finish: "3 groups", not "201".
 - The top bar holds what is global: search, notifications, the person's menu with theme and sign out. What belongs to one page sits in that page's header.
@@ -47,13 +48,13 @@ This is the default: sidebar and sheet, for many records and stages. Compare it 
 
 For the sidebar frame only; with another frame take its variables, parts and measures.
 
-`assets/app-frame.html` is this frame, already working: the measures of section 6 as variables, the folding sidebar, drawer, bottom bar, page head, panels that scroll inside, table, status words, buttons, light and dark. With no project yet, copy it (`cp`) and build inside it. In a framework or an existing project, carry over its variables and `fold()`. Change the hue, brand, font, icons and words to suit the subject; keep the measures.
+`assets/app-frame.html` is this frame, already working: the measures of section 6 as variables, the folding sidebar, logo, theme choice, dropdown, drawer, bottom bar, page head, panels that scroll inside, table, status words, buttons, light and dark. With no project yet, copy it (`cp`) and build inside it. In a framework or an existing project, carry over its variables and `fold()`. Change the hue, brand, font, icons and words to suit the subject; keep the measures.
 
 | Window | Sidebar | Also |
 |---|---|---|
 | 1200 and wider | Open, 240 | The person can fold it |
 | 760 to 1199 | A rail of icons, 64 | The person can open it; two columns become one below 1024 |
-| Under 760 | Gone; a drawer behind the menu button | A bottom bar for the three to five places used all day |
+| Under 760 | Gone; a drawer behind the menu button | The floating bar of [frame.md](frame.md) |
 
 What must survive your changes: one button and `Ctrl` or `⌘ B` fold it, each width remembers its own choice, and icons stay where they are. Nothing animates `width`, `margin` or `grid-template-columns`; the page is laid out once and then slides. Only the region that changed is drawn again, or it loses its hover, focus and motion.
 
@@ -100,7 +101,7 @@ Consistency is what makes a work app look professional. These are the variables 
 | What | Value |
 |---|---|
 | Space | 4, 8, 12, 16, 24. Icon to word 8. Between buttons 8. Cells 12 by 16. Inside every panel 16. Between panels 16. Sheet edge 24, on a phone 16 |
-| Height of everything pressed or typed in | One: 36, on touch 44. Buttons, fields, selects, menu items, icon buttons |
+| Height of everything pressed or typed in | One: 32, on touch 36 drawn and 44 to press. In rows 28. See [frame.md](frame.md) |
 | Panel head | 48, title left, one figure or link right |
 | Text | Four sizes: 12 for heads and second lines, 14 for the rest, 16 for the job in hand, 20 for the title. One figure size more, 32 to 44, for the overview's lead and contrast cards only. Two weights, 400 and 600. One text face with tabular numbers |
 | Corners | Three: controls 8, panels one value from 12 to 20, sheet 4 more |
@@ -110,21 +111,21 @@ One `panel(title, figure, body, actions)` makes every box in the app, so its wor
 **Buttons.** Three kinds and no more: primary (filled), secondary (hairline), quiet (no edge, for tools and links).
 
 - One primary on a screen, on the action that moves the work forward. None when it is someone else's turn.
-- Actions are the last row of the panel they belong to, on the right, primary at the far right, secondary to its left. Dialogs the same. On a phone they fill the width, primary on top.
+- Actions are the last row of the panel they belong to, on the right, primary at the far right, secondary to its left. Dialogs the same. On a phone they share one line.
 - What a choice leads to is written above the row, not between the buttons.
 - In a table the action has its own column of one width, so the buttons line up.
 - A label is a verb with its object, two to four words, and does not wrap.
 
 **Colour.** The person sees it eight hours a day, so the ground is neutral: canvas, sheet and panel are three steps of one grey with a breath of one hue. A saturated or pastel frame round the work is the usual mistake; it fights every status and every picture on the sheet.
 
-- One brand colour, dark enough for white text, on the primary button, the counts and the progress line. Nowhere else.
+- One brand colour, dark enough for white text. Where it may stand, and what never shares it: [frame.md](frame.md).
 - Red only for what *this* person must act on. Waiting is grey with a clock. Done is a green check beside ordinary text. No coloured chips for normal states.
 - Pictures and drawings use the same few hues as the brand colour and the neutrals. If a drawing brings a fifth hue, change the drawing.
-- Colours are named by job, so dark is only a second set of values. There the sheet is lighter than the canvas and panels lighter than the sheet.
+- Colours are named by job, so dark is only a second set of values.
 
 **Character** comes from the composition: a lead, two or three different kinds of support and one contrast card on the overview (section 3 of [looks.md](looks.md)), a different lead on each screen, faces, pictures of the items and textured data. Add one signature view of the record in its own shape (the crate with its objects, the site plan, the week), shaded, not flat. It passes "What a drawing may cost" of [visual.md](visual.md) on wide screens too: the next action stays in view beside it.
 
-**Measure it.** Load [scripts/audit-page.js](../scripts/audit-page.js) in the page and call `auditPage()` on every screen; there is no need to read the file. It lists the sizes, gaps, corners, primary buttons and coloured large areas really in use. Every line starts with `ok`, or you can say why not.
+**Measure it.** `node <this-skill>/scripts/look.mjs <file or address> --work` on every screen checks menu, folding, sizes, gaps, primary buttons, colours and the phone bar. Fix every FAIL; fix the other lines or say why not. With only a browser tool, load [scripts/audit-page.js](../scripts/audit-page.js) and call `auditPage()`.
 
 ## 7. Behaviour
 
@@ -140,7 +141,7 @@ One `panel(title, figure, body, actions)` makes every box in the app, so its wor
 Decide what people do away from the desk: usually approve, answer, photograph, look up. Those work fully; the rest stays readable.
 
 - The top bar keeps three things: menu, record name, one tool. Everything else moves into the menu. Nothing wraps to a second line over the page.
-- The bottom bar shows where you are and the counts. The page ends above it.
+- The phone bar is one row with five spots at most and shows where you are. The page ends above it.
 - Table rows become two-line items: name and status, then the figure that decides. Do not ship a desk table that scrolls sideways.
 - An item opens full screen with back, and its decision stays in thumb reach.
 - Steps show "Step 2 of 3: Limits" and open into a list.

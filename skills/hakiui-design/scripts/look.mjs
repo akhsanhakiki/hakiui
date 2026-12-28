@@ -3,6 +3,7 @@
 //   node look.mjs index.html                         1440x900 and a 390x844 phone
 //   node look.mjs http://localhost:3000/orders --out shots --size 1024x768
 //   node look.mjs index.html --click "Start washer 3"   presses this first (repeat for more steps)
+//   node look.mjs index.html --work                a dashboard or app: also checks menu, sizes, colours, phone bar
 //   node look.mjs index.html --find "$40"            says how many screens down these words are
 // Saves <name>-<width>.png (first screen) and <name>-<width>-full.png, then prints what check-page.js found.
 // Needs Node 22 and any Chrome, Chromium, Edge or Brave. It never uses your profile. CHROME_PATH picks another.
@@ -58,6 +59,20 @@ export function contrast(image, ink, boxes) {
   return all.length ? { faint: all[Math.floor(all.length * 0.1)], half: all[all.length >> 1] } : null;
 }
 
+// what is wrong with the menu bar at the foot of a phone: rows, spots, their size, the current place
+const phoneBar = `(() => {
+  const box = (e) => e.getBoundingClientRect(), seen = (e) => { const r = box(e); return r.width > 0 && r.height > 0 && r.top < innerHeight && !e.closest("[inert]") && getComputedStyle(e).visibility === "visible"; };
+  const bar = [...document.querySelectorAll("body *")].find((e) => { const r = box(e); return getComputedStyle(e).position === "fixed" && r.width > innerWidth * 0.6 && r.height > 30 && r.height < 200 && r.bottom > innerHeight - 60 && r.top < innerHeight - 20 && e.querySelectorAll("a, button").length > 1; });
+  if (!bar) return [];
+  const spots = [...bar.querySelectorAll("a, button")].filter(seen), middle = spots.map((e) => box(e).top + box(e).height / 2), small = spots.filter((e) => box(e).width < 43.5 || box(e).height < 43.5), out = [];
+  if (spots.length < 3) return [];   // a record's own bar: back and its actions
+  if (spots.length > 5) out.push(spots.length + " spots, five at most: move the rest behind More");
+  if (Math.max(...middle) - Math.min(...middle) > 30) out.push("more than one row: keep one");
+  if (small.length) out.push(small.length + " spots under 44 to press");
+  if (!bar.querySelector("[aria-current]")) out.push("nothing marks the current place (aria-current)");
+  return out;
+})()`;
+
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 /** Opens `url` at each size and hands the page to `visit`. */
@@ -111,9 +126,9 @@ export async function look(url, sizes, visit, browser = findBrowser()) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const stop = (message) => { console.error(message); process.exit(2); };
-  const [page, ...rest] = process.argv.slice(2), clicks = [], sizes = [], finds = [];
+  const work = process.argv.includes("--work"), [page, ...rest] = process.argv.slice(2).filter((a) => a !== "--work"), clicks = [], sizes = [], finds = [];
   let out = "shots";
-  if (!page || page === "--help") stop(readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 8).map((l) => l.slice(3)).join("\n"));
+  if (!page || page === "--help") stop(readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 9).map((l) => l.slice(3)).join("\n"));
   for (let i = 0; i < rest.length; i += 2) {
     if (rest[i + 1] === undefined) stop(`${rest[i]} needs a value`);
     if (rest[i] === "--out") out = rest[i + 1];
@@ -156,7 +171,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const group = (title, list) => list.length ? `${title} (${list.length})\n${list.slice(0, 5).map((l) => `       ${l}`).join("\n")}` : "";
     const pictures = [group("FAIL words too faint on what lies behind them", faint), group("LOOK words may be too faint in places", unsure)].filter(Boolean);
     const broken = [...errors].map((e) => `FAIL error in the console\n       ${e}`).join("\n");
-    const lines = [broken, ...pictures, pictures.length && /^ok/.test(report) ? "" : report].filter(Boolean).join("\n") + (places && `\n${places}`);
+    let frame = "";
+    if (work) {
+      await run(readFileSync(join(here, "audit-page.js"), "utf8"));
+      const found = (await run("auditPage()")).split("\n").filter((l) => !l.startsWith("ok"));
+      if (width <= 600) found.push(...(await run(phoneBar)).map((fault) => `FAIL phone bar: ${fault} (references/frame.md)`));
+      frame = found.length ? `Work screen. A FAIL is not finished work: only the person can waive it. Fix the other lines or say why not:\n${found.sort((a, b) => b.startsWith("FAIL") - a.startsWith("FAIL")).join("\n")}` : "ok   work screen: nothing to say";
+    }
+    const lines = [broken, ...pictures, pictures.length && /^ok/.test(report) ? "" : report, frame].filter(Boolean).join("\n") + (places && `\n${places}`);
     bad ||= /^FAIL/m.test(lines);
     console.log(`\n${width}x${height}  ${file}.png, ${file}-full.png\n${lines}`);
   }).catch((e) => stop(e.message));

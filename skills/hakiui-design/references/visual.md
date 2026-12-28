@@ -21,11 +21,11 @@ Choose the one that shows the product best and that you can finish to the level 
 
 **Palette.** The subject gives the hue, the references give the amounts: a neutral ground, one vivid colour, colour in light and pictures. Check the pairs you invent: no large saturated field against another, no pastel ground under a heavy dark headline, no bright red, yellow or green area bigger than a card. Red is for what is wrong now. Keep one signal colour for "act now" and spend it nowhere else.
 
-**Words on colour are white.** Labels and icons on a dark or strong fill (orange, red, blue, green) are white, never black. Under 4.5:1, deepen the fill: orange `#ff6a2b` becomes `#d4440a`. Dark words only on light fills: yellow, lime, pastel.
+**Words on colour are white.** Labels and icons on a dark or strong fill are white, never black. Under 4.5:1, deepen the fill: orange `#ff6a2b` becomes `#d4440a`. Dark words only on light fills: yellow, lime, pastel.
 
 **Type.** Quiet and well set beats characterful. Pick the face for how it reads at 14px and 64px; weight 400 to 600. A face with a trade in it belongs in the mark or one word. The largest size is at least four times the body size on a page and about twice on a work screen. Two sizes that look alike become one.
 
-**The subject's own shape.** One idea from the reader's world decides how something works: chairs picked on the salon's floor plan, a tray that fills as you order. Keep it to one element, inside a finished layout. It is not a theme for the page, a pun for each heading or a costume for the interface. Show state on it: how full, what gap, which door is open. A part that carries no fact and anchors nothing is decoration; remove it. A product someone is asked to buy is shown as [product.md](product.md) explains; drawn scenery never replaces a photograph.
+**The subject's own shape.** One idea from the reader's world decides how something works: chairs picked on the salon's floor plan, a tray that fills as you order. Keep it to one element, inside a finished layout. It is not a theme for the page, a pun for each heading or a costume for the interface. Show state on it: how full, which door is open. A part that carries no fact is decoration; remove it. A product someone is asked to buy is shown as [product.md](product.md) explains; drawn scenery never replaces a photograph.
 
 **One data drawing.** Choose the single comparison the decision rests on and make it the memorable thing. Absence is the hard part: what is missing must have a shape of its own, not be a smaller number.
 
@@ -33,7 +33,7 @@ Choose the one that shows the product best and that you can finish to the level 
 
 **Density and rhythm.** Alternate: something huge, something dense, some space. Equal bands with equal padding read as a form. Align drawings to a shared baseline so they compare.
 
-**Eight hours.** On a work screen colour is spent on state and one lead card. Body text stays at 7:1 where you can, never under 4.5:1. Nothing moves unless something is really happening, and it moves slowly. Positions stay put as data changes. Signal colour on a normal day should be nearly absent.
+**Eight hours.** On a work screen positions stay put as data changes, and nothing moves unless something is really happening. Signal colour on a normal day is nearly absent.
 
 ### Where drawings go wrong
 
@@ -55,7 +55,7 @@ A drawing earns its height when it answers sooner than words would. Before marku
 
 Over the limit, in this order: crop it, flatten it to a strip, move it below the answer, drop it on the phone. Crop at a natural edge: a cut through a word or a number reads as a fault, and a strip that scrolls shows it does. Keep one piece large enough to be named without its label, so the phone version still belongs to this product.
 
-**These limits are for the phone only.** On a wide screen the drawing gets its full moment: at least half the window's width, or a third of its height, near the action it serves. A page whose drawing is a row of small pictures at both sizes has lost its signature. On a landing page the drawing also returns in a second section, doing another job there.
+**These limits are for the phone.** On a work screen a drawing exists only if [frame.md](frame.md) allows it. On a wide page it gets its full moment: at least half the window's width, or a third of its height, near the action it serves. A page whose drawing is a row of small pictures at both sizes has lost its signature. On a landing page the drawing also returns in a second section, doing another job there.
 
 **Say it as well.** The drawing shows the situation and a sentence gives the instruction. "Load berth 4 last" is written out even when the picture makes it plain.
 
@@ -70,4 +70,4 @@ The finished one has the poster's idea and the table's facts. Do not reuse these
 
 ## 5. Compare, then go again
 
-Take pictures with `scripts/look.mjs`. Put them beside the sheet from [looks.md](looks.md), the project's own best screen or a reference the person named. Write what is weaker, concretely: scale, depth, detail, alignment, the drawing, the phone. Fix the worst two and repeat, at least two rounds. In one of those rounds compare with the plainest version you can imagine, a heading, a list and a button: if a hurried reader on a phone would get the answer sooner from that, the drawing is costing too much. Then shrink the screenshot to a thumbnail: if it could be any admin page, go back to step 1.
+Take pictures with `scripts/look.mjs`. Put them beside the sheet from [looks.md](looks.md), the project's own best screen or a reference the person named. Write what is weaker, concretely: scale, depth, detail, alignment, the drawing, the phone. Fix the worst two and repeat, at least two rounds. In one of those rounds compare with the plainest version you can imagine, a heading, a list and a button: if a hurried reader on a phone would get the answer sooner from that, the drawing is costing too much. Then shrink it to a thumbnail: if it could be any admin page, go back to step 1.

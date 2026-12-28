@@ -15,6 +15,7 @@ On a desk (1024 wide and 640 high, or more) a work screen fills the window exact
 - **The decision is never what gets cut.** The lead's heading, reason and buttons show in full at 1440 by 780; lists and histories beside it give way.
 - **Spare height goes to what can use it:** a chart, drawing, map, day grid or lane grows; rows may grow to about 88. Never one short list in a tall white box.
 - **What is cut must show that it is cut:** a 40px fade at that edge, and the full count in the head ("12 claims").
+- **At most two panels scroll** beside the menu. One that shows fewer than four rows does not scroll: it shows them and links to all.
 - **One scroller inside another, never.** A long word is shortened with `text-overflow` only where the full text can be opened.
 - A redraw keeps each body's scroll position. A body that scrolls takes the keyboard (`tabindex="0"`, `role="region"`, a label) and has `overscroll-behavior: contain`.
 - Below that size, zoomed in and on a phone, it is one normal page with natural heights.

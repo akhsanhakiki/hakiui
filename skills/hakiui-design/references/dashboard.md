@@ -1,6 +1,6 @@
 # dashboard: a screen people work in
 
-A dashboard is read to decide something. Design from the decision back to the pixels. Read [dashboard-data.md](dashboard-data.md) for tables, numbers, charts, states and phone before building. If the work needs several screens with navigation between them, start from [app.md](app.md) and use this file for its hardest screen.
+A dashboard is read to decide something. Design from the decision back to the pixels. Read [dashboard-data.md](dashboard-data.md) for tables, numbers, charts, states and phone before building, and [frame.md](frame.md) before choosing a look. If the work needs several screens with navigation between them, start from [app.md](app.md) and use this file for its hardest screen.
 
 ## 1. Answer five questions first
 
@@ -11,6 +11,8 @@ Write them in `BRIEF.md`. Take answers from the brief and code; where you must a
 3. **What do they decide next?** A verb and an object: pull this box, approve this claim, call this customer.
 4. **What makes one case more urgent than another?** Time left, money at risk, people affected.
 5. **What evidence would they ask for before acting?**
+
+Then see how this trade shows it today ([frame.md](frame.md)).
 
 If question 3 has no answer, the screen is a report. Say so, and design it as a document with one finding per section.
 
@@ -31,7 +33,7 @@ If question 3 has no answer, the screen is a report. Say so, and design it as a 
 | **Work shown as a place** | Stations, stages or bays, with work sitting in them. | A process where the bottleneck is the decision. | Work does not queue or move between stages. |
 | **Assistant beside the record** | The record in full, with proposed action, its sources and approve / edit / reject next to it. | Software drafts, a person decides one case at a time. | Bulk triage; use exceptions first. |
 
-Two can combine: exceptions first as the lead, a row-by-day underneath as evidence. Pick one as the skeleton. Three is a sign the screen serves several people; split it.
+Two can combine: exceptions first as the lead, a row-by-day underneath as evidence. Pick one as the skeleton. In doubt, exceptions first: rows of words. Three is a sign the screen serves several people; split it.
 
 ## Before building: choose the look
 
@@ -69,5 +71,6 @@ The default is a row of four numbers, each with a percentage change, over a line
 
 - Cover the screen for five seconds, look, and name the next action. If you cannot, the lead is not leading.
 - Put another industry's words in. If it still works, the structure ignored the job.
-- At 1440 by 780 and by 1200 the screen ends at the window's edge, the page does not scroll and nothing is cut without a fade. `auditPage()` from [audit-page.js](../scripts/audit-page.js) checks it.
-- Run `scripts/look.mjs`, the two comparison rounds in [visual.md](visual.md), run the checker, then [finish.md](finish.md).
+- Squint: the strongest colour is the next thing to press.
+- At 1440 by 780 and by 1200 the screen ends at the window's edge, the page does not scroll and nothing is cut without a fade.
+- Run `scripts/look.mjs` with `--work`: it also checks menu, folding, sizes, colours and the phone bar. A FAIL there is never left with a reason. Then the two comparison rounds in [visual.md](visual.md), run the checker, then [finish.md](finish.md).

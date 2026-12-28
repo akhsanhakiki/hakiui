@@ -105,14 +105,28 @@
     const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth;
     if (wide > 1) { const e = all.filter((n) => !inScroller(n, "X") && n.getBoundingClientRect().right + scrollX > document.documentElement.clientWidth + 1).pop(); add("FAIL", "the page scrolls sideways", e ?? "page", `${wide}px`); }
 
+    // An invisible ::before or ::after that widens the place to press counts as part of the control.
+    const spread = (e) => ["::before", "::after"].map((p) => { const s = styles(e, p); return s.content !== "none" && s.position === "absolute" && styles(e).position !== "static" && s.pointerEvents !== "none" ? [parseFloat(s.width) || 0, parseFloat(s.height) || 0] : [0, 0]; });
     const controls = all.filter((e) => e.matches("a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=slider], [role=tab], [role=switch], [tabindex='0']") && !e.closest("[inert]") && !e.matches(":disabled"));
     for (const e of controls) {
       const target = e.closest("label") || (e.id && document.querySelector(`label[for="${CSS.escape(e.id)}"]`)) || e, r = e.getBoundingClientRect(), t = target.getBoundingClientRect();
-      const [w, h] = [Math.max(r.width, target === e ? 0 : t.width), Math.max(r.height, target === e ? 0 : t.height)], limit = touch ? 43.5 : 23.5, narrow = words(target).length > 2 ? 23.5 : limit;
+      const extra = spread(e), [w, h] = [Math.max(r.width, target === e ? 0 : t.width, ...extra.map((x) => x[0])), Math.max(r.height, target === e ? 0 : t.height, ...extra.map((x) => x[1]))], limit = touch ? 43.5 : 23.5, narrow = words(target).length > 2 ? 23.5 : limit;
       if (!readerOnly(e) && e.matches(":not([tabindex]), a, button, input, select, textarea, summary, [role]") && !(styles(e).display === "inline" && e.closest("p, li, dd, td, figcaption, small")) && (h < limit || w < narrow)) add("FAIL", `hard to press, under ${touch ? 44 : 24}px`, e, `${Math.round(w)}x${Math.round(h)}`);
       const named = words(e) || e.title || e.labels?.length || e.getAttribute("aria-labelledby") || e.querySelector("img[alt]:not([alt='']), svg title, [aria-label]") || (e.tagName === "INPUT" && (/^(submit|reset)$/.test(e.type) || (e.type === "button" && e.value)));
       if (!named) add("FAIL", "a control without a name", `${where(e)} ${e.outerHTML.slice(0, 60)}`);
       if (touch && e.matches("input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]), select, textarea") && parseFloat(styles(e).fontSize) < 16) add("FAIL", "a field that makes a phone zoom in, under 16px", e);
+    }
+
+    // A dropdown's arrow needs air: 12px from the edge is right, under 8 looks like a mistake.
+    for (const e of all.filter((n) => n.matches("select:not([multiple]):not([size])") && !readerOnly(n) && opacity(n) > 0.05)) {
+      const s = styles(e);
+      if (!/^(none|base-select)$/.test(s.appearance)) add("FAIL", "a dropdown with the browser's own arrow: use appearance none and draw one, 12px from the edge", e);
+      else if (parseFloat(s.paddingRight) < 28) add("FAIL", "a dropdown without room for its arrow, right padding 36", e, s.paddingRight);
+    }
+    for (const e of all.filter((n) => n.matches("button[aria-haspopup], button[aria-expanded], [role=combobox]") && n.textContent.trim())) {
+      const last = [...e.querySelectorAll("svg")].filter(shown).pop(), b = e.getBoundingClientRect(), s = styles(e), framed = rgba(s.backgroundColor)[3] > 0.05 || parseFloat(s.borderRightWidth) || s.boxShadow !== "none";
+      const air = last && b.right - last.getBoundingClientRect().right;
+      if (last && framed && last.getBoundingClientRect().left > b.left + b.width / 2 && air < 7.5) add("FAIL", "an arrow stuck to the edge of its button, 12px is right", e, `${Math.round(air)}px`);
     }
 
     for (const e of all.filter((n) => n.tagName === "IMG")) {

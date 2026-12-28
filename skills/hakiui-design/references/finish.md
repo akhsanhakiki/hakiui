@@ -32,7 +32,7 @@ Start with `node <this-skill>/scripts/look.mjs <file or address>`. Fix every FAI
 - With reduced motion on, the final state shows at once and everything still works.
 
 **Across screens, in an app**
-- Section 10 of [app.md](app.md) passes, and [scripts/audit-page.js](../scripts/audit-page.js) says `ok` on every line of every screen.
+- Section 10 of [app.md](app.md) passes, and `look.mjs --work` stays silent on every screen.
 
 **Performance**
 - Pictures have width, height and a modern format; below the fold they load lazily.

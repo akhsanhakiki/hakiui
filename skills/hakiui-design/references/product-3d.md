@@ -40,7 +40,7 @@ Do not start the page until the model stands on its own. The foot touches the gr
 
 Look at it at full size beside a photograph of a real object of the same kind, and write down the five things that look least real: proportion, edges, flat faces, joins, material. Fix them and repeat, at least two rounds. The usual list after round one: edges too sharp, everything equally shiny, no seam, the label too large, the shadow detached.
 
-Then cover the page idea and ask: would someone take this for a photograph at 400 px? If the answer is no after three rounds, render in Blender or change to an image model, and keep 3D for the part that has to move.
+Then cover the page idea and ask: would someone take this for a photograph at 400 px? **Time:** try at 600px with few samples; one full render last. After 15 minutes, stop and use the best. If the answer is no after three rounds, render in Blender or change to an image model, and keep 3D for the part that has to move.
 
 ## 5. The live scene
 
