@@ -127,9 +127,16 @@ npx @hakistudio/hakiui mcp claude     # or cursor, vscode, codex
 
 The full reference is [llms-full.txt](llms-full.txt). See the [MCP guide](https://hakiui.akhsanhakiki.com/docs/mcp) for each client.
 
-## Free and paid
+## Free templates and icons
 
-Everything in this repository is free, for personal and commercial work. The [website](https://hakiui.akhsanhakiki.com/pricing) also has 500 free original icons and 5 free templates. The paid bundle adds the rest of the icons and templates.
+Everything in this repository is free, for personal and commercial work. The website also has:
+
+- [41 templates](https://hakiui.akhsanhakiki.com/templates) with source in React, Svelte and HTML
+- [2,000 original icons](https://hakiui.akhsanhakiki.com/icons) as SVG
+
+Both are free to use in your own work and for clients. Please don't resell them as a set.
+
+If HakiUI helps you, a star helps other people find it.
 
 The icon font inside this package is a different set. It is based on Material Symbols by Google.
 
